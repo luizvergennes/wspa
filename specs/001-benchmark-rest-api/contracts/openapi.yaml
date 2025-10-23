@@ -1,0 +1,738 @@
+openapi: 3.1.0
+info:
+  title: WSPA Benchmark REST API
+  version: 1.0.0
+  description: |
+    REST API for benchmarking frontend applications across multiple web server configurations.
+    Allows creation of reusable benchmark configurations, registration of Docker-based servers,
+    execution of load tests with real-time monitoring, and comparative analysis of results.
+
+    **Features**:
+    - Create and manage benchmark configurations with load profiles
+    - Register web server containers (Apache, Nginx, LiteSpeed, custom)
+    - Execute tests with Simple (HTTP stress) or Custom (Playwright) modes
+    - Monitor tests in real-time during execution
+    - Compare results across servers and test runs
+
+    **Local Development**: No authentication required - designed for local environments.
+  contact:
+    name: WSPA Development Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: Benchmarks
+    description: Benchmark configuration management
+  - name: Servers
+    description: Web server container registration
+  - name: Test Runs
+    description: Test execution and monitoring
+
+paths:
+  /benchmarks:
+    get:
+      summary: List all benchmark configurations
+      operationId: listBenchmarks
+      tags: [Benchmarks]
+      responses:
+        '200':
+          description: List of benchmarks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BenchmarkConfig'
+    post:
+      summary: Create new benchmark configuration
+      operationId: createBenchmark
+      tags: [Benchmarks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBenchmarkRequest'
+      responses:
+        '201':
+          description: Benchmark created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BenchmarkConfig'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /benchmarks/{benchmarkId}:
+    parameters:
+      - $ref: '#/components/parameters/BenchmarkId'
+    get:
+      summary: Get benchmark configuration by ID
+      operationId: getBenchmark
+      tags: [Benchmarks]
+      responses:
+        '200':
+          description: Benchmark details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BenchmarkConfig'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update benchmark configuration
+      operationId: updateBenchmark
+      tags: [Benchmarks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBenchmarkRequest'
+      responses:
+        '200':
+          description: Benchmark updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BenchmarkConfig'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete benchmark configuration
+      operationId: deleteBenchmark
+      tags: [Benchmarks]
+      responses:
+        '204':
+          description: Benchmark deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /servers:
+    get:
+      summary: List all registered server configurations
+      operationId: listServers
+      tags: [Servers]
+      responses:
+        '200':
+          description: List of server configurations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServerConfig'
+    post:
+      summary: Register new server configuration
+      operationId: createServer
+      tags: [Servers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateServerRequest'
+      responses:
+        '201':
+          description: Server registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServerConfig'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /servers/{serverId}:
+    parameters:
+      - $ref: '#/components/parameters/ServerId'
+    get:
+      summary: Get server configuration by ID
+      operationId: getServer
+      tags: [Servers]
+      responses:
+        '200':
+          description: Server details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServerConfig'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update server configuration
+      operationId: updateServer
+      tags: [Servers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateServerRequest'
+      responses:
+        '200':
+          description: Server updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServerConfig'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete server configuration
+      operationId: deleteServer
+      tags: [Servers]
+      responses:
+        '204':
+          description: Server deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /test-runs:
+    get:
+      summary: List test runs with optional filters
+      operationId: listTestRuns
+      tags: [Test Runs]
+      parameters:
+        - name: benchmarkId
+          in: query
+          description: Filter by benchmark ID
+          schema:
+            type: string
+        - name: serverId
+          in: query
+          description: Filter by server ID
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            $ref: '#/components/schemas/TestRunStatus'
+      responses:
+        '200':
+          description: List of test runs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TestRun'
+    post:
+      summary: Start new test run
+      operationId: startTestRun
+      tags: [Test Runs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTestRunRequest'
+      responses:
+        '201':
+          description: Test run started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TestRun'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Too many concurrent tests running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /test-runs/{testRunId}:
+    parameters:
+      - $ref: '#/components/parameters/TestRunId'
+    get:
+      summary: Get test run details
+      operationId: getTestRun
+      tags: [Test Runs]
+      responses:
+        '200':
+          description: Test run details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TestRun'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /test-runs/{testRunId}/metrics:
+    parameters:
+      - $ref: '#/components/parameters/TestRunId'
+    get:
+      summary: Get current/final metrics for test run
+      operationId: getTestRunMetrics
+      tags: [Test Runs]
+      description: |
+        Returns current metrics for RUNNING tests (real-time monitoring) or final metrics for COMPLETED tests.
+        For ongoing tests, metrics update continuously. Clients should poll every 2 seconds.
+      responses:
+        '200':
+          description: Current or final metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      testRunId:
+                        type: string
+                      status:
+                        $ref: '#/components/schemas/TestRunStatus'
+                      elapsedTime:
+                        type: integer
+                        description: Seconds elapsed since test start
+                      estimatedCompletion:
+                        type: string
+                        format: date-time
+                        description: Estimated completion time (RUNNING only)
+                      metrics:
+                        $ref: '#/components/schemas/PerformanceMetrics'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /test-runs/{testRunId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/TestRunId'
+    post:
+      summary: Cancel running test
+      operationId: cancelTestRun
+      tags: [Test Runs]
+      responses:
+        '200':
+          description: Test run cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TestRun'
+        '400':
+          description: Test not in cancellable state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /test-runs/compare:
+    get:
+      summary: Compare test results
+      operationId: compareTestRuns
+      tags: [Test Runs]
+      parameters:
+        - name: testRunIds
+          in: query
+          required: true
+          description: Comma-separated test run IDs to compare
+          schema:
+            type: string
+            example: "id1,id2,id3"
+      responses:
+        '200':
+          description: Comparison data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        testRunId:
+                          type: string
+                        serverName:
+                          type: string
+                        metrics:
+                          $ref: '#/components/schemas/PerformanceMetrics'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+components:
+  parameters:
+    BenchmarkId:
+      name: benchmarkId
+      in: path
+      required: true
+      description: Benchmark configuration ID
+      schema:
+        type: string
+        example: "507f1f77bcf86cd799439011"
+    ServerId:
+      name: serverId
+      in: path
+      required: true
+      description: Server configuration ID
+      schema:
+        type: string
+        example: "507f1f77bcf86cd799439012"
+    TestRunId:
+      name: testRunId
+      in: path
+      required: true
+      description: Test run ID
+      schema:
+        type: string
+        example: "507f1f77bcf86cd799439013"
+
+  schemas:
+    BenchmarkConfig:
+      type: object
+      required: [id, name, description, loadProfile, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          description: Unique benchmark identifier
+          example: "507f1f77bcf86cd799439011"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Homepage Load Test"
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: "Stress test for homepage under load"
+        loadProfile:
+          $ref: '#/components/schemas/LoadProfile'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LoadProfile:
+      type: object
+      required: [duration, testType, concurrency]
+      properties:
+        duration:
+          type: integer
+          minimum: 1
+          maximum: 86400
+          description: Test duration in seconds
+          example: 60
+        testType:
+          type: string
+          enum: [SIMPLE, CUSTOM]
+          description: SIMPLE for HTTP stress testing, CUSTOM for Playwright automation
+        concurrency:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          description: Number of concurrent requests/users
+          example: 100
+        scriptPath:
+          type: string
+          description: Path to Playwright script (required for CUSTOM type)
+          example: "/tests/custom-load.spec.ts"
+
+    CreateBenchmarkRequest:
+      type: object
+      required: [name, description, loadProfile]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        loadProfile:
+          $ref: '#/components/schemas/LoadProfile'
+
+    UpdateBenchmarkRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        loadProfile:
+          $ref: '#/components/schemas/LoadProfile'
+
+    ServerConfig:
+      type: object
+      required: [id, name, containerImage, route, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          example: "507f1f77bcf86cd799439012"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Nginx Production Config"
+        containerImage:
+          type: string
+          pattern: '^[a-z0-9._/-]+(:[\\w.-]+)?$'
+          description: Docker image name and tag
+          example: "nginx:1.25-alpine"
+        route:
+          type: string
+          pattern: '^/.*$'
+          description: Target route to benchmark (must start with /)
+          example: "/app"
+        containerOptions:
+          type: object
+          nullable: true
+          description: Docker container creation options (JSON)
+          example:
+            HostConfig:
+              Memory: 536870912
+              NanoCpus: 1000000000
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateServerRequest:
+      type: object
+      required: [name, containerImage, route]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        containerImage:
+          type: string
+          pattern: '^[a-z0-9._/-]+(:[\\w.-]+)?$'
+        route:
+          type: string
+          pattern: '^/.*$'
+        containerOptions:
+          type: object
+          nullable: true
+
+    UpdateServerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        containerImage:
+          type: string
+          pattern: '^[a-z0-9._/-]+(:[\\w.-]+)?$'
+        route:
+          type: string
+          pattern: '^/.*$'
+        containerOptions:
+          type: object
+          nullable: true
+
+    TestRun:
+      type: object
+      required: [id, benchmarkId, serverId, status, startTime, createdAt]
+      properties:
+        id:
+          type: string
+          example: "507f1f77bcf86cd799439013"
+        benchmarkId:
+          type: string
+        serverId:
+          type: string
+        status:
+          $ref: '#/components/schemas/TestRunStatus'
+        containerId:
+          type: string
+          nullable: true
+          description: Docker container ID (if running)
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+          nullable: true
+        metrics:
+          $ref: '#/components/schemas/PerformanceMetrics'
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+          maxLength: 1000
+        createdAt:
+          type: string
+          format: date-time
+
+    TestRunStatus:
+      type: string
+      enum: [PENDING, RUNNING, COMPLETED, FAILED, CANCELLED]
+      description: |
+        - PENDING: Test queued but not started
+        - RUNNING: Test currently executing
+        - COMPLETED: Test finished successfully
+        - FAILED: Test encountered error
+        - CANCELLED: Test manually cancelled
+
+    StartTestRunRequest:
+      type: object
+      required: [benchmarkId, serverId]
+      properties:
+        benchmarkId:
+          type: string
+          description: ID of benchmark configuration to use
+        serverId:
+          type: string
+          description: ID of server to test against
+
+    PerformanceMetrics:
+      type: object
+      required: [totalRequests, successfulRequests, failedRequests, avgResponseTime, minResponseTime, maxResponseTime, p50ResponseTime, p95ResponseTime, p99ResponseTime, throughput, errorRate]
+      properties:
+        totalRequests:
+          type: integer
+          description: Total HTTP requests executed
+        successfulRequests:
+          type: integer
+          description: Requests with 2xx/3xx status codes
+        failedRequests:
+          type: integer
+          description: Requests with 4xx/5xx or timeout
+        avgResponseTime:
+          type: number
+          format: float
+          description: Average response time in milliseconds
+        minResponseTime:
+          type: number
+          format: float
+          description: Minimum response time in milliseconds
+        maxResponseTime:
+          type: number
+          format: float
+          description: Maximum response time in milliseconds
+        p50ResponseTime:
+          type: number
+          format: float
+          description: 50th percentile (median) in milliseconds
+        p95ResponseTime:
+          type: number
+          format: float
+          description: 95th percentile in milliseconds
+        p99ResponseTime:
+          type: number
+          format: float
+          description: 99th percentile in milliseconds
+        throughput:
+          type: number
+          format: float
+          description: Requests per second
+        errorRate:
+          type: number
+          format: float
+          description: Percentage of failed requests
+        responseTimeHistogram:
+          type: object
+          description: Binned response time distribution
+          example:
+            "0-10": 120
+            "10-50": 4800
+            "50-100": 900
+            "100-200": 120
+            "200+": 60
+        statusCodeCounts:
+          type: object
+          description: Count of responses by HTTP status code
+          example:
+            "200": 5940
+            "500": 60
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Error code or type
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: object
+          nullable: true
+          description: Additional error details (validation errors, etc.)
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "NOT_FOUND"
+            message: "Resource not found"
+
+    ValidationError:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "VALIDATION_ERROR"
+            message: "Invalid request parameters"
+            details:
+              issues:
+                - field: "loadProfile.duration"
+                  message: "Must be between 1 and 86400"
