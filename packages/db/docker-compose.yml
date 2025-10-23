@@ -1,0 +1,23 @@
+name: wspa
+
+services:
+  mongodb:
+    image: mongo
+    container_name: wspa-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: wspa
+      MONGO_INITDB_ROOT_PASSWORD: wspa-dev
+      MONGO_INITDB_DATABASE: wspa
+    volumes:
+      - wspa_mongodb_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/wspa --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  wspa_mongodb_data:
