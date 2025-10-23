@@ -9,3 +9,87 @@ datasource db {
   provider = "mongodb"
   url      = env("DATABASE_URL")
 }
+
+// Benchmark Configuration Models
+model BenchmarkConfig {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  description String
+  loadProfile LoadProfile
+  testRuns    TestRun[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("benchmark_configs")
+}
+
+type LoadProfile {
+  duration    Int
+  testType    TestType
+  concurrency Int
+  scriptPath  String?
+}
+
+enum TestType {
+  SIMPLE
+  CUSTOM
+}
+
+// Server Configuration Model
+model ServerConfig {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  name             String   @unique
+  containerImage   String
+  route            String
+  containerOptions Json?
+  testRuns         TestRun[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("server_configs")
+}
+
+// Test Run Model
+model TestRun {
+  id          String               @id @default(auto()) @map("_id") @db.ObjectId
+  benchmarkId String               @db.ObjectId
+  serverId    String               @db.ObjectId
+  status      TestRunStatus
+  containerId String?
+  startTime   DateTime
+  endTime     DateTime?
+  metrics     PerformanceMetrics?
+  errorMessage String?
+  createdAt   DateTime             @default(now())
+
+  benchmark   BenchmarkConfig @relation(fields: [benchmarkId], references: [id])
+  server      ServerConfig    @relation(fields: [serverId], references: [id])
+
+  @@index([benchmarkId, serverId, createdAt])
+  @@index([status])
+  @@map("test_runs")
+}
+
+enum TestRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+type PerformanceMetrics {
+  totalRequests        Int
+  successfulRequests   Int
+  failedRequests       Int
+  avgResponseTime      Float
+  minResponseTime      Float
+  maxResponseTime      Float
+  p50ResponseTime      Float
+  p95ResponseTime      Float
+  p99ResponseTime      Float
+  throughput           Float
+  errorRate            Float
+  responseTimeHistogram Json
+  statusCodeCounts     Json
+}
