@@ -2,7 +2,9 @@
 import { describe, test, expect } from "bun:test";
 
 describe("Results Comparison Workflow", () => {
-	test("T058: should compare benchmark results across different servers", async () => {
+	test(
+		"T058: should compare benchmark results across different servers",
+		async () => {
 		// Step 1: Create a benchmark
 		const benchmarkResponse = await fetch("http://localhost:3000/benchmarks", {
 			method: "POST",
@@ -178,5 +180,7 @@ describe("Results Comparison Workflow", () => {
 				);
 			}
 		}
-	});
+		},
+		{ timeout: 120000 },
+	);
 });

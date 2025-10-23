@@ -1,14 +1,16 @@
 import "dotenv/config";
+import Bun from "bun";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { logger } from "hono/logger";
+import { requestLogger } from "./middleware/logging";
 import benchmarkRouter from "./routes/benchmark";
 import serverRouter from "./routes/server";
 import testRunRouter from "./routes/test-run";
 
 const app = new Hono();
 
-app.use(logger());
+// T065: Request logging middleware
+app.use("*", requestLogger);
 app.use(
   "/*",
   cors({
@@ -18,6 +20,28 @@ app.use(
 );
 
 app.get("/", (c) => c.text("OK"));
+
+// T070: API documentation endpoint
+app.get("/api/docs", async (c) => {
+  try {
+    // Navigate from apps/server to repo root, then to specs
+    const openapiPath =
+      "../../specs/001-benchmark-rest-api/contracts/openapi.yaml";
+    const openapiSpec = await Bun.file(openapiPath).text();
+
+    return c.text(openapiSpec, 200, {
+      "Content-Type": "application/x-yaml",
+    });
+  } catch (error) {
+    return c.json(
+      {
+        error: "Failed to load API documentation",
+        message: error instanceof Error ? error.message : "Unknown error",
+      },
+      500
+    );
+  }
+});
 
 // T021: Register benchmark routes
 app.route("/benchmarks", benchmarkRouter);

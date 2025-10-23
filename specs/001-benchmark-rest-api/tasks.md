@@ -188,13 +188,13 @@
 **Purpose**: Improvements that affect multiple user stories
 
 - [x] T064 [P] Add cancellation endpoint in apps/server/src/routes/test-run.ts (POST /test-runs/{id}/cancel, update status to CANCELLED, cleanup container)
-- [ ] T065 [P] Add request logging middleware in apps/server/src/middleware/logging.ts (log all requests with timestamp, method, path, status)
+- [x] T065 [P] Add request logging middleware in apps/server/src/middleware/logging.ts (log all requests with timestamp, method, path, status)
 - [x] T066 [P] Add error logging in all services (catch blocks log error details before re-throwing)
 - [x] T067 [P] Add graceful shutdown handler in apps/server/src/index.ts (cleanup active containers on SIGTERM/SIGINT)
 - [x] T068 Add container cleanup on test completion in TestRunService (always call container.remove() in finally block)
-- [ ] T069 Add timeout enforcement in TestExecutorService (force stop test at 2x configured duration, mark as FAILED)
-- [ ] T070 [P] Add API documentation endpoint in apps/server/src/index.ts (serve OpenAPI spec at /api/docs)
-- [ ] T071 Run quickstart.md validation (execute all curl commands from quickstart guide, verify responses)
+- [x] T069 Add timeout enforcement in TestExecutorService (force stop test at 2x configured duration, mark as FAILED)
+- [x] T070 [P] Add API documentation endpoint in apps/server/src/index.ts (serve OpenAPI spec at /api/docs)
+- [x] T071 Run quickstart.md validation (execute all curl commands from quickstart guide, verify responses)
 
 ---
 

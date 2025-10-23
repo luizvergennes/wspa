@@ -14,19 +14,35 @@ export type TestConfig = {
 export class TestExecutorService {
   /**
    * Execute a load test based on configuration
+   * T069: Enforces timeout at 2x configured duration
    */
   async executeTest(config: TestConfig): Promise<TestResult[]> {
-    if (config.testType === "SIMPLE") {
-      return this.executeSimpleTest(config);
-    }
-    if (config.testType === "CUSTOM") {
-      if (!config.scriptPath) {
-        throw new Error("scriptPath is required for CUSTOM test type");
-      }
-      return await this.executeCustomTest(config);
+    const maxDuration = config.duration * 2 * 1000; // 2x duration in milliseconds
+
+    // Create timeout promise that rejects after maxDuration
+    const timeoutPromise = new Promise<TestResult[]>((_, reject) => {
+      setTimeout(() => {
+        reject(
+          new Error(
+            `Test execution timed out after ${maxDuration / 1000}s (2x configured duration)`
+          )
+        );
+      }, maxDuration);
+    });
+
+    // Race between test execution and timeout
+    const testPromise =
+      config.testType === "SIMPLE"
+        ? this.executeSimpleTest(config)
+        : config.testType === "CUSTOM"
+          ? this.executeCustomTest(config)
+          : Promise.reject(new Error(`Unknown test type: ${config.testType}`));
+
+    if (config.testType === "CUSTOM" && !config.scriptPath) {
+      throw new Error("scriptPath is required for CUSTOM test type");
     }
 
-    throw new Error(`Unknown test type: ${config.testType}`);
+    return Promise.race([testPromise, timeoutPromise]);
   }
 
   /**

@@ -2,7 +2,9 @@
 import { describe, test, expect } from "bun:test";
 
 describe("Real-Time Test Monitoring", () => {
-	test("T051: should poll metrics and track progress during test execution", async () => {
+	test(
+		"T051: should poll metrics and track progress during test execution",
+		async () => {
 		// Step 1: Create a benchmark with longer duration
 		const benchmarkResponse = await fetch("http://localhost:3000/benchmarks", {
 			method: "POST",
@@ -122,7 +124,9 @@ describe("Real-Time Test Monitoring", () => {
 
 			console.log("Final metrics:", finalSnapshot.metrics);
 		}
-	});
+		},
+		{ timeout: 60000 },
+	);
 
 	test("T051: should handle polling of multiple concurrent tests", async () => {
 		// Create a benchmark

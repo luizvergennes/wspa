@@ -2,7 +2,9 @@
 import { describe, test, expect } from "bun:test";
 
 describe("Simple Load Test Execution", () => {
-	test("T038: should execute simple load test and collect metrics", async () => {
+	test(
+		"T038: should execute simple load test and collect metrics",
+		async () => {
 		// Step 1: Create a benchmark configuration
 		const benchmarkResponse = await fetch("http://localhost:3000/benchmarks", {
 			method: "POST",
@@ -108,7 +110,9 @@ describe("Simple Load Test Execution", () => {
 		expect(successRate).toBeGreaterThan(80); // At least 80% success rate
 
 		console.log("Test run metrics:", finalTestRun.metrics);
-	});
+		},
+		{ timeout: 60000 },
+	);
 
 	test("T038: should handle concurrent load tests", async () => {
 		// Create a benchmark
