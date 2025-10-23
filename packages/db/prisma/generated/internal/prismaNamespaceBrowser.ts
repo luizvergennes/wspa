@@ -59,10 +59,18 @@ export type ModelName = (typeof ModelName)[keyof typeof ModelName]
  * Enums
  */
 
+export const TransactionIsolationLevel = runtime.makeStrictEnum({
+  Serializable: 'Serializable'
+} as const)
+
+export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
 export const BenchmarkConfigScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  loadProfile: 'loadProfile',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -91,6 +99,7 @@ export const TestRunScalarFieldEnum = {
   containerId: 'containerId',
   startTime: 'startTime',
   endTime: 'endTime',
+  metrics: 'metrics',
   errorMessage: 'errorMessage',
   createdAt: 'createdAt'
 } as const
@@ -106,10 +115,10 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
 } as const
 
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

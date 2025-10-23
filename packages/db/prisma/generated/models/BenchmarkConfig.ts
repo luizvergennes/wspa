@@ -27,6 +27,7 @@ export type BenchmarkConfigMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  loadProfile: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -35,6 +36,7 @@ export type BenchmarkConfigMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  loadProfile: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -43,6 +45,7 @@ export type BenchmarkConfigCountAggregateOutputType = {
   id: number
   name: number
   description: number
+  loadProfile: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -53,6 +56,7 @@ export type BenchmarkConfigMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  loadProfile?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -61,6 +65,7 @@ export type BenchmarkConfigMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  loadProfile?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -69,6 +74,7 @@ export type BenchmarkConfigCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  loadProfile?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -150,6 +156,7 @@ export type BenchmarkConfigGroupByOutputType = {
   id: string
   name: string
   description: string
+  loadProfile: string
   createdAt: Date
   updatedAt: Date
   _count: BenchmarkConfigCountAggregateOutputType | null
@@ -179,7 +186,7 @@ export type BenchmarkConfigWhereInput = {
   id?: Prisma.StringFilter<"BenchmarkConfig"> | string
   name?: Prisma.StringFilter<"BenchmarkConfig"> | string
   description?: Prisma.StringFilter<"BenchmarkConfig"> | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileCompositeFilter, Prisma.LoadProfileObjectEqualityInput>
+  loadProfile?: Prisma.StringFilter<"BenchmarkConfig"> | string
   createdAt?: Prisma.DateTimeFilter<"BenchmarkConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BenchmarkConfig"> | Date | string
   testRuns?: Prisma.TestRunListRelationFilter
@@ -189,7 +196,7 @@ export type BenchmarkConfigOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  loadProfile?: Prisma.LoadProfileOrderByInput
+  loadProfile?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   testRuns?: Prisma.TestRunOrderByRelationAggregateInput
@@ -197,21 +204,22 @@ export type BenchmarkConfigOrderByWithRelationInput = {
 
 export type BenchmarkConfigWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  name?: string
   AND?: Prisma.BenchmarkConfigWhereInput | Prisma.BenchmarkConfigWhereInput[]
   OR?: Prisma.BenchmarkConfigWhereInput[]
   NOT?: Prisma.BenchmarkConfigWhereInput | Prisma.BenchmarkConfigWhereInput[]
+  name?: Prisma.StringFilter<"BenchmarkConfig"> | string
   description?: Prisma.StringFilter<"BenchmarkConfig"> | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileCompositeFilter, Prisma.LoadProfileObjectEqualityInput>
+  loadProfile?: Prisma.StringFilter<"BenchmarkConfig"> | string
   createdAt?: Prisma.DateTimeFilter<"BenchmarkConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BenchmarkConfig"> | Date | string
   testRuns?: Prisma.TestRunListRelationFilter
-}, "id" | "name">
+}, "id">
 
 export type BenchmarkConfigOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  loadProfile?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BenchmarkConfigCountOrderByAggregateInput
@@ -226,6 +234,7 @@ export type BenchmarkConfigScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"BenchmarkConfig"> | string
   name?: Prisma.StringWithAggregatesFilter<"BenchmarkConfig"> | string
   description?: Prisma.StringWithAggregatesFilter<"BenchmarkConfig"> | string
+  loadProfile?: Prisma.StringWithAggregatesFilter<"BenchmarkConfig"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BenchmarkConfig"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BenchmarkConfig"> | Date | string
 }
@@ -234,7 +243,7 @@ export type BenchmarkConfigCreateInput = {
   id?: string
   name: string
   description: string
-  loadProfile: Prisma.XOR<Prisma.LoadProfileCreateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile: string
   createdAt?: Date | string
   updatedAt?: Date | string
   testRuns?: Prisma.TestRunCreateNestedManyWithoutBenchmarkInput
@@ -244,25 +253,27 @@ export type BenchmarkConfigUncheckedCreateInput = {
   id?: string
   name: string
   description: string
-  loadProfile: Prisma.XOR<Prisma.LoadProfileCreateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile: string
   createdAt?: Date | string
   updatedAt?: Date | string
   testRuns?: Prisma.TestRunUncheckedCreateNestedManyWithoutBenchmarkInput
 }
 
 export type BenchmarkConfigUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testRuns?: Prisma.TestRunUpdateManyWithoutBenchmarkNestedInput
 }
 
 export type BenchmarkConfigUncheckedUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testRuns?: Prisma.TestRunUncheckedUpdateManyWithoutBenchmarkNestedInput
@@ -272,38 +283,34 @@ export type BenchmarkConfigCreateManyInput = {
   id?: string
   name: string
   description: string
-  loadProfile: Prisma.XOR<Prisma.LoadProfileCreateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type BenchmarkConfigUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BenchmarkConfigUncheckedUpdateManyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type LoadProfileObjectEqualityInput = {
-  duration: number
-  testType: $Enums.TestType
-  concurrency: number
-  scriptPath?: string | null
 }
 
 export type BenchmarkConfigCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  loadProfile?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -312,6 +319,7 @@ export type BenchmarkConfigMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  loadProfile?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -320,6 +328,7 @@ export type BenchmarkConfigMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  loadProfile?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -327,13 +336,6 @@ export type BenchmarkConfigMinOrderByAggregateInput = {
 export type BenchmarkConfigScalarRelationFilter = {
   is?: Prisma.BenchmarkConfigWhereInput
   isNot?: Prisma.BenchmarkConfigWhereInput
-}
-
-export type LoadProfileCreateInput = {
-  duration: number
-  testType: $Enums.TestType
-  concurrency: number
-  scriptPath?: string | null
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -362,7 +364,7 @@ export type BenchmarkConfigCreateWithoutTestRunsInput = {
   id?: string
   name: string
   description: string
-  loadProfile: Prisma.XOR<Prisma.LoadProfileCreateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -371,7 +373,7 @@ export type BenchmarkConfigUncheckedCreateWithoutTestRunsInput = {
   id?: string
   name: string
   description: string
-  loadProfile: Prisma.XOR<Prisma.LoadProfileCreateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -393,17 +395,19 @@ export type BenchmarkConfigUpdateToOneWithWhereWithoutTestRunsInput = {
 }
 
 export type BenchmarkConfigUpdateWithoutTestRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BenchmarkConfigUncheckedUpdateWithoutTestRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  loadProfile?: Prisma.XOR<Prisma.LoadProfileUpdateEnvelopeInput, Prisma.LoadProfileCreateInput>
+  loadProfile?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -443,19 +447,36 @@ export type BenchmarkConfigSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   name?: boolean
   description?: boolean
-  loadProfile?: boolean | Prisma.LoadProfileDefaultArgs<ExtArgs>
+  loadProfile?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   testRuns?: boolean | Prisma.BenchmarkConfig$testRunsArgs<ExtArgs>
   _count?: boolean | Prisma.BenchmarkConfigCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["benchmarkConfig"]>
 
+export type BenchmarkConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  name?: boolean
+  description?: boolean
+  loadProfile?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+}, ExtArgs["result"]["benchmarkConfig"]>
 
+export type BenchmarkConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  name?: boolean
+  description?: boolean
+  loadProfile?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+}, ExtArgs["result"]["benchmarkConfig"]>
 
 export type BenchmarkConfigSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
+  loadProfile?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
@@ -465,6 +486,8 @@ export type BenchmarkConfigInclude<ExtArgs extends runtime.Types.Extensions.Inte
   testRuns?: boolean | Prisma.BenchmarkConfig$testRunsArgs<ExtArgs>
   _count?: boolean | Prisma.BenchmarkConfigCountOutputTypeDefaultArgs<ExtArgs>
 }
+export type BenchmarkConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type BenchmarkConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $BenchmarkConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BenchmarkConfig"
@@ -475,12 +498,11 @@ export type $BenchmarkConfigPayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     name: string
     description: string
+    loadProfile: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["benchmarkConfig"]>
-  composites: {
-    loadProfile: Prisma.$LoadProfilePayload
-  }
+  composites: {}
 }
 
 export type BenchmarkConfigGetPayload<S extends boolean | null | undefined | BenchmarkConfigDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$BenchmarkConfigPayload, S>
@@ -597,6 +619,30 @@ export interface BenchmarkConfigDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends BenchmarkConfigCreateManyArgs>(args?: Prisma.SelectSubset<T, BenchmarkConfigCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many BenchmarkConfigs and returns the data saved in the database.
+   * @param {BenchmarkConfigCreateManyAndReturnArgs} args - Arguments to create many BenchmarkConfigs.
+   * @example
+   * // Create many BenchmarkConfigs
+   * const benchmarkConfig = await prisma.benchmarkConfig.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many BenchmarkConfigs and only return the `id`
+   * const benchmarkConfigWithIdOnly = await prisma.benchmarkConfig.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends BenchmarkConfigCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, BenchmarkConfigCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BenchmarkConfigPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a BenchmarkConfig.
    * @param {BenchmarkConfigDeleteArgs} args - Arguments to delete one BenchmarkConfig.
    * @example
@@ -661,6 +707,36 @@ export interface BenchmarkConfigDelegate<ExtArgs extends runtime.Types.Extension
   updateMany<T extends BenchmarkConfigUpdateManyArgs>(args: Prisma.SelectSubset<T, BenchmarkConfigUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Update zero or more BenchmarkConfigs and returns the data updated in the database.
+   * @param {BenchmarkConfigUpdateManyAndReturnArgs} args - Arguments to update many BenchmarkConfigs.
+   * @example
+   * // Update many BenchmarkConfigs
+   * const benchmarkConfig = await prisma.benchmarkConfig.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more BenchmarkConfigs and only return the `id`
+   * const benchmarkConfigWithIdOnly = await prisma.benchmarkConfig.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends BenchmarkConfigUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, BenchmarkConfigUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BenchmarkConfigPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Create or update one BenchmarkConfig.
    * @param {BenchmarkConfigUpsertArgs} args - Arguments to update or create a BenchmarkConfig.
    * @example
@@ -678,29 +754,6 @@ export interface BenchmarkConfigDelegate<ExtArgs extends runtime.Types.Extension
    * })
    */
   upsert<T extends BenchmarkConfigUpsertArgs>(args: Prisma.SelectSubset<T, BenchmarkConfigUpsertArgs<ExtArgs>>): Prisma.Prisma__BenchmarkConfigClient<runtime.Types.Result.GetResult<Prisma.$BenchmarkConfigPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-  /**
-   * Find zero or more BenchmarkConfigs that matches the filter.
-   * @param {BenchmarkConfigFindRawArgs} args - Select which filters you would like to apply.
-   * @example
-   * const benchmarkConfig = await prisma.benchmarkConfig.findRaw({
-   *   filter: { age: { $gt: 25 } }
-   * })
-   */
-  findRaw(args?: Prisma.BenchmarkConfigFindRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
-
-  /**
-   * Perform aggregation operations on a BenchmarkConfig.
-   * @param {BenchmarkConfigAggregateRawArgs} args - Select which aggregations you would like to apply.
-   * @example
-   * const benchmarkConfig = await prisma.benchmarkConfig.aggregateRaw({
-   *   pipeline: [
-   *     { $match: { status: "registered" } },
-   *     { $group: { _id: "$country", total: { $sum: 1 } } }
-   *   ]
-   * })
-   */
-  aggregateRaw(args?: Prisma.BenchmarkConfigAggregateRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
 
 
   /**
@@ -875,6 +928,7 @@ export interface BenchmarkConfigFieldRefs {
   readonly id: Prisma.FieldRef<"BenchmarkConfig", 'String'>
   readonly name: Prisma.FieldRef<"BenchmarkConfig", 'String'>
   readonly description: Prisma.FieldRef<"BenchmarkConfig", 'String'>
+  readonly loadProfile: Prisma.FieldRef<"BenchmarkConfig", 'String'>
   readonly createdAt: Prisma.FieldRef<"BenchmarkConfig", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BenchmarkConfig", 'DateTime'>
 }
@@ -1109,6 +1163,24 @@ export type BenchmarkConfigCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * BenchmarkConfig createManyAndReturn
+ */
+export type BenchmarkConfigCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BenchmarkConfig
+   */
+  select?: Prisma.BenchmarkConfigSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the BenchmarkConfig
+   */
+  omit?: Prisma.BenchmarkConfigOmit<ExtArgs> | null
+  /**
+   * The data used to create many BenchmarkConfigs.
+   */
+  data: Prisma.BenchmarkConfigCreateManyInput | Prisma.BenchmarkConfigCreateManyInput[]
+}
+
+/**
  * BenchmarkConfig update
  */
 export type BenchmarkConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1138,6 +1210,32 @@ export type BenchmarkConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.I
  * BenchmarkConfig updateMany
  */
 export type BenchmarkConfigUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update BenchmarkConfigs.
+   */
+  data: Prisma.XOR<Prisma.BenchmarkConfigUpdateManyMutationInput, Prisma.BenchmarkConfigUncheckedUpdateManyInput>
+  /**
+   * Filter which BenchmarkConfigs to update
+   */
+  where?: Prisma.BenchmarkConfigWhereInput
+  /**
+   * Limit how many BenchmarkConfigs to update.
+   */
+  limit?: number
+}
+
+/**
+ * BenchmarkConfig updateManyAndReturn
+ */
+export type BenchmarkConfigUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BenchmarkConfig
+   */
+  select?: Prisma.BenchmarkConfigSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the BenchmarkConfig
+   */
+  omit?: Prisma.BenchmarkConfigOmit<ExtArgs> | null
   /**
    * The data used to update BenchmarkConfigs.
    */
@@ -1216,34 +1314,6 @@ export type BenchmarkConfigDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many BenchmarkConfigs to delete.
    */
   limit?: number
-}
-
-/**
- * BenchmarkConfig findRaw
- */
-export type BenchmarkConfigFindRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
-   */
-  filter?: runtime.InputJsonValue
-  /**
-   * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
-}
-
-/**
- * BenchmarkConfig aggregateRaw
- */
-export type BenchmarkConfigAggregateRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
-   */
-  pipeline?: runtime.InputJsonValue[]
-  /**
-   * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
 }
 
 /**

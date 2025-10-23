@@ -2,32 +2,37 @@ import { z } from "zod";
 
 // T008: Zod validation schemas for Benchmark
 
+const maxDuration = 86_400;
+const maxConcurrent = 10_000;
+const maxNameSize = 100;
+const maxDescriptionSize = 500;
+
 export const LoadProfileSchema = z
-	.object({
-		duration: z.number().int().min(1).max(86400),
-		testType: z.enum(["SIMPLE", "CUSTOM"]),
-		concurrency: z.number().int().min(1).max(10000),
-		scriptPath: z.string().optional(),
-	})
-	.refine((data) => data.testType !== "CUSTOM" || data.scriptPath, {
-		message: "scriptPath is required when testType is CUSTOM",
-		path: ["scriptPath"],
-	})
-	.refine((data) => data.testType === "CUSTOM" || !data.scriptPath, {
-		message: "scriptPath should not be set when testType is SIMPLE",
-		path: ["scriptPath"],
-	});
+  .object({
+    duration: z.number().int().min(1).max(maxDuration),
+    testType: z.enum(["SIMPLE", "CUSTOM"]),
+    concurrency: z.number().int().min(1).max(maxConcurrent),
+    scriptPath: z.string().optional(),
+  })
+  .refine((data) => data.testType !== "CUSTOM" || data.scriptPath, {
+    message: "scriptPath is required when testType is CUSTOM",
+    path: ["scriptPath"],
+  })
+  .refine((data) => data.testType === "CUSTOM" || !data.scriptPath, {
+    message: "scriptPath should not be set when testType is SIMPLE",
+    path: ["scriptPath"],
+  });
 
 export const CreateBenchmarkSchema = z.object({
-	name: z.string().min(1).max(100),
-	description: z.string().min(1).max(500),
-	loadProfile: LoadProfileSchema,
+  name: z.string().min(1).max(maxNameSize),
+  description: z.string().min(1).max(maxDescriptionSize),
+  loadProfile: LoadProfileSchema,
 });
 
 export const UpdateBenchmarkSchema = z.object({
-	name: z.string().min(1).max(100).optional(),
-	description: z.string().min(1).max(500).optional(),
-	loadProfile: LoadProfileSchema.optional(),
+  name: z.string().min(1).max(maxNameSize).optional(),
+  description: z.string().min(1).max(maxDescriptionSize).optional(),
+  loadProfile: LoadProfileSchema.optional(),
 });
 
 export type CreateBenchmarkInput = z.infer<typeof CreateBenchmarkSchema>;

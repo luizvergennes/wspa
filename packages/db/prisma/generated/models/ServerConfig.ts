@@ -28,6 +28,7 @@ export type ServerConfigMinAggregateOutputType = {
   name: string | null
   containerImage: string | null
   route: string | null
+  containerOptions: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -37,6 +38,7 @@ export type ServerConfigMaxAggregateOutputType = {
   name: string | null
   containerImage: string | null
   route: string | null
+  containerOptions: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +60,7 @@ export type ServerConfigMinAggregateInputType = {
   name?: true
   containerImage?: true
   route?: true
+  containerOptions?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +70,7 @@ export type ServerConfigMaxAggregateInputType = {
   name?: true
   containerImage?: true
   route?: true
+  containerOptions?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -159,7 +163,7 @@ export type ServerConfigGroupByOutputType = {
   name: string
   containerImage: string
   route: string
-  containerOptions: runtime.JsonValue | null
+  containerOptions: string | null
   createdAt: Date
   updatedAt: Date
   _count: ServerConfigCountAggregateOutputType | null
@@ -190,7 +194,7 @@ export type ServerConfigWhereInput = {
   name?: Prisma.StringFilter<"ServerConfig"> | string
   containerImage?: Prisma.StringFilter<"ServerConfig"> | string
   route?: Prisma.StringFilter<"ServerConfig"> | string
-  containerOptions?: Prisma.JsonNullableFilter<"ServerConfig">
+  containerOptions?: Prisma.StringNullableFilter<"ServerConfig"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ServerConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ServerConfig"> | Date | string
   testRuns?: Prisma.TestRunListRelationFilter
@@ -201,7 +205,7 @@ export type ServerConfigOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   containerImage?: Prisma.SortOrder
   route?: Prisma.SortOrder
-  containerOptions?: Prisma.SortOrder
+  containerOptions?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   testRuns?: Prisma.TestRunOrderByRelationAggregateInput
@@ -209,24 +213,24 @@ export type ServerConfigOrderByWithRelationInput = {
 
 export type ServerConfigWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  name?: string
   AND?: Prisma.ServerConfigWhereInput | Prisma.ServerConfigWhereInput[]
   OR?: Prisma.ServerConfigWhereInput[]
   NOT?: Prisma.ServerConfigWhereInput | Prisma.ServerConfigWhereInput[]
+  name?: Prisma.StringFilter<"ServerConfig"> | string
   containerImage?: Prisma.StringFilter<"ServerConfig"> | string
   route?: Prisma.StringFilter<"ServerConfig"> | string
-  containerOptions?: Prisma.JsonNullableFilter<"ServerConfig">
+  containerOptions?: Prisma.StringNullableFilter<"ServerConfig"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ServerConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ServerConfig"> | Date | string
   testRuns?: Prisma.TestRunListRelationFilter
-}, "id" | "name">
+}, "id">
 
 export type ServerConfigOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   containerImage?: Prisma.SortOrder
   route?: Prisma.SortOrder
-  containerOptions?: Prisma.SortOrder
+  containerOptions?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ServerConfigCountOrderByAggregateInput
@@ -242,7 +246,7 @@ export type ServerConfigScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"ServerConfig"> | string
   containerImage?: Prisma.StringWithAggregatesFilter<"ServerConfig"> | string
   route?: Prisma.StringWithAggregatesFilter<"ServerConfig"> | string
-  containerOptions?: Prisma.JsonNullableWithAggregatesFilter<"ServerConfig">
+  containerOptions?: Prisma.StringNullableWithAggregatesFilter<"ServerConfig"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ServerConfig"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ServerConfig"> | Date | string
 }
@@ -252,7 +256,7 @@ export type ServerConfigCreateInput = {
   name: string
   containerImage: string
   route: string
-  containerOptions?: runtime.InputJsonValue | null
+  containerOptions?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   testRuns?: Prisma.TestRunCreateNestedManyWithoutServerInput
@@ -263,27 +267,29 @@ export type ServerConfigUncheckedCreateInput = {
   name: string
   containerImage: string
   route: string
-  containerOptions?: runtime.InputJsonValue | null
+  containerOptions?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   testRuns?: Prisma.TestRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerConfigUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testRuns?: Prisma.TestRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerConfigUncheckedUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   testRuns?: Prisma.TestRunUncheckedUpdateManyWithoutServerNestedInput
@@ -294,25 +300,27 @@ export type ServerConfigCreateManyInput = {
   name: string
   containerImage: string
   route: string
-  containerOptions?: runtime.InputJsonValue | null
+  containerOptions?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ServerConfigUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ServerConfigUncheckedUpdateManyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -332,6 +340,7 @@ export type ServerConfigMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   containerImage?: Prisma.SortOrder
   route?: Prisma.SortOrder
+  containerOptions?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -341,6 +350,7 @@ export type ServerConfigMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   containerImage?: Prisma.SortOrder
   route?: Prisma.SortOrder
+  containerOptions?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -348,6 +358,10 @@ export type ServerConfigMinOrderByAggregateInput = {
 export type ServerConfigScalarRelationFilter = {
   is?: Prisma.ServerConfigWhereInput
   isNot?: Prisma.ServerConfigWhereInput
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type ServerConfigCreateNestedOneWithoutTestRunsInput = {
@@ -369,7 +383,7 @@ export type ServerConfigCreateWithoutTestRunsInput = {
   name: string
   containerImage: string
   route: string
-  containerOptions?: runtime.InputJsonValue | null
+  containerOptions?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -379,7 +393,7 @@ export type ServerConfigUncheckedCreateWithoutTestRunsInput = {
   name: string
   containerImage: string
   route: string
-  containerOptions?: runtime.InputJsonValue | null
+  containerOptions?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -401,19 +415,21 @@ export type ServerConfigUpdateToOneWithWhereWithoutTestRunsInput = {
 }
 
 export type ServerConfigUpdateWithoutTestRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ServerConfigUncheckedUpdateWithoutTestRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   containerImage?: Prisma.StringFieldUpdateOperationsInput | string
   route?: Prisma.StringFieldUpdateOperationsInput | string
-  containerOptions?: runtime.InputJsonValue | runtime.InputJsonValue | null
+  containerOptions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -461,7 +477,25 @@ export type ServerConfigSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.ServerConfigCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serverConfig"]>
 
+export type ServerConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  name?: boolean
+  containerImage?: boolean
+  route?: boolean
+  containerOptions?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+}, ExtArgs["result"]["serverConfig"]>
 
+export type ServerConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  name?: boolean
+  containerImage?: boolean
+  route?: boolean
+  containerOptions?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+}, ExtArgs["result"]["serverConfig"]>
 
 export type ServerConfigSelectScalar = {
   id?: boolean
@@ -478,6 +512,8 @@ export type ServerConfigInclude<ExtArgs extends runtime.Types.Extensions.Interna
   testRuns?: boolean | Prisma.ServerConfig$testRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ServerConfigCountOutputTypeDefaultArgs<ExtArgs>
 }
+export type ServerConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ServerConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $ServerConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ServerConfig"
@@ -489,7 +525,7 @@ export type $ServerConfigPayload<ExtArgs extends runtime.Types.Extensions.Intern
     name: string
     containerImage: string
     route: string
-    containerOptions: runtime.JsonValue | null
+    containerOptions: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["serverConfig"]>
@@ -610,6 +646,30 @@ export interface ServerConfigDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends ServerConfigCreateManyArgs>(args?: Prisma.SelectSubset<T, ServerConfigCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ServerConfigs and returns the data saved in the database.
+   * @param {ServerConfigCreateManyAndReturnArgs} args - Arguments to create many ServerConfigs.
+   * @example
+   * // Create many ServerConfigs
+   * const serverConfig = await prisma.serverConfig.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ServerConfigs and only return the `id`
+   * const serverConfigWithIdOnly = await prisma.serverConfig.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ServerConfigCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ServerConfigCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServerConfigPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ServerConfig.
    * @param {ServerConfigDeleteArgs} args - Arguments to delete one ServerConfig.
    * @example
@@ -674,6 +734,36 @@ export interface ServerConfigDelegate<ExtArgs extends runtime.Types.Extensions.I
   updateMany<T extends ServerConfigUpdateManyArgs>(args: Prisma.SelectSubset<T, ServerConfigUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Update zero or more ServerConfigs and returns the data updated in the database.
+   * @param {ServerConfigUpdateManyAndReturnArgs} args - Arguments to update many ServerConfigs.
+   * @example
+   * // Update many ServerConfigs
+   * const serverConfig = await prisma.serverConfig.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ServerConfigs and only return the `id`
+   * const serverConfigWithIdOnly = await prisma.serverConfig.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ServerConfigUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ServerConfigUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServerConfigPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Create or update one ServerConfig.
    * @param {ServerConfigUpsertArgs} args - Arguments to update or create a ServerConfig.
    * @example
@@ -691,29 +781,6 @@ export interface ServerConfigDelegate<ExtArgs extends runtime.Types.Extensions.I
    * })
    */
   upsert<T extends ServerConfigUpsertArgs>(args: Prisma.SelectSubset<T, ServerConfigUpsertArgs<ExtArgs>>): Prisma.Prisma__ServerConfigClient<runtime.Types.Result.GetResult<Prisma.$ServerConfigPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-  /**
-   * Find zero or more ServerConfigs that matches the filter.
-   * @param {ServerConfigFindRawArgs} args - Select which filters you would like to apply.
-   * @example
-   * const serverConfig = await prisma.serverConfig.findRaw({
-   *   filter: { age: { $gt: 25 } }
-   * })
-   */
-  findRaw(args?: Prisma.ServerConfigFindRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
-
-  /**
-   * Perform aggregation operations on a ServerConfig.
-   * @param {ServerConfigAggregateRawArgs} args - Select which aggregations you would like to apply.
-   * @example
-   * const serverConfig = await prisma.serverConfig.aggregateRaw({
-   *   pipeline: [
-   *     { $match: { status: "registered" } },
-   *     { $group: { _id: "$country", total: { $sum: 1 } } }
-   *   ]
-   * })
-   */
-  aggregateRaw(args?: Prisma.ServerConfigAggregateRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
 
 
   /**
@@ -889,7 +956,7 @@ export interface ServerConfigFieldRefs {
   readonly name: Prisma.FieldRef<"ServerConfig", 'String'>
   readonly containerImage: Prisma.FieldRef<"ServerConfig", 'String'>
   readonly route: Prisma.FieldRef<"ServerConfig", 'String'>
-  readonly containerOptions: Prisma.FieldRef<"ServerConfig", 'Json'>
+  readonly containerOptions: Prisma.FieldRef<"ServerConfig", 'String'>
   readonly createdAt: Prisma.FieldRef<"ServerConfig", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ServerConfig", 'DateTime'>
 }
@@ -1124,6 +1191,24 @@ export type ServerConfigCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * ServerConfig createManyAndReturn
+ */
+export type ServerConfigCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServerConfig
+   */
+  select?: Prisma.ServerConfigSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServerConfig
+   */
+  omit?: Prisma.ServerConfigOmit<ExtArgs> | null
+  /**
+   * The data used to create many ServerConfigs.
+   */
+  data: Prisma.ServerConfigCreateManyInput | Prisma.ServerConfigCreateManyInput[]
+}
+
+/**
  * ServerConfig update
  */
 export type ServerConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1153,6 +1238,32 @@ export type ServerConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
  * ServerConfig updateMany
  */
 export type ServerConfigUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update ServerConfigs.
+   */
+  data: Prisma.XOR<Prisma.ServerConfigUpdateManyMutationInput, Prisma.ServerConfigUncheckedUpdateManyInput>
+  /**
+   * Filter which ServerConfigs to update
+   */
+  where?: Prisma.ServerConfigWhereInput
+  /**
+   * Limit how many ServerConfigs to update.
+   */
+  limit?: number
+}
+
+/**
+ * ServerConfig updateManyAndReturn
+ */
+export type ServerConfigUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServerConfig
+   */
+  select?: Prisma.ServerConfigSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServerConfig
+   */
+  omit?: Prisma.ServerConfigOmit<ExtArgs> | null
   /**
    * The data used to update ServerConfigs.
    */
@@ -1231,34 +1342,6 @@ export type ServerConfigDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many ServerConfigs to delete.
    */
   limit?: number
-}
-
-/**
- * ServerConfig findRaw
- */
-export type ServerConfigFindRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
-   */
-  filter?: runtime.InputJsonValue
-  /**
-   * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
-}
-
-/**
- * ServerConfig aggregateRaw
- */
-export type ServerConfigAggregateRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
-   */
-  pipeline?: runtime.InputJsonValue[]
-  /**
-   * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
 }
 
 /**

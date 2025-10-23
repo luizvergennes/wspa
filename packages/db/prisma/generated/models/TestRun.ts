@@ -31,6 +31,7 @@ export type TestRunMinAggregateOutputType = {
   containerId: string | null
   startTime: Date | null
   endTime: Date | null
+  metrics: string | null
   errorMessage: string | null
   createdAt: Date | null
 }
@@ -43,6 +44,7 @@ export type TestRunMaxAggregateOutputType = {
   containerId: string | null
   startTime: Date | null
   endTime: Date | null
+  metrics: string | null
   errorMessage: string | null
   createdAt: Date | null
 }
@@ -55,6 +57,7 @@ export type TestRunCountAggregateOutputType = {
   containerId: number
   startTime: number
   endTime: number
+  metrics: number
   errorMessage: number
   createdAt: number
   _all: number
@@ -69,6 +72,7 @@ export type TestRunMinAggregateInputType = {
   containerId?: true
   startTime?: true
   endTime?: true
+  metrics?: true
   errorMessage?: true
   createdAt?: true
 }
@@ -81,6 +85,7 @@ export type TestRunMaxAggregateInputType = {
   containerId?: true
   startTime?: true
   endTime?: true
+  metrics?: true
   errorMessage?: true
   createdAt?: true
 }
@@ -93,6 +98,7 @@ export type TestRunCountAggregateInputType = {
   containerId?: true
   startTime?: true
   endTime?: true
+  metrics?: true
   errorMessage?: true
   createdAt?: true
   _all?: true
@@ -178,6 +184,7 @@ export type TestRunGroupByOutputType = {
   containerId: string | null
   startTime: Date
   endTime: Date | null
+  metrics: string | null
   errorMessage: string | null
   createdAt: Date
   _count: TestRunCountAggregateOutputType | null
@@ -211,7 +218,7 @@ export type TestRunWhereInput = {
   containerId?: Prisma.StringNullableFilter<"TestRun"> | string | null
   startTime?: Prisma.DateTimeFilter<"TestRun"> | Date | string
   endTime?: Prisma.DateTimeNullableFilter<"TestRun"> | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCompositeFilter, Prisma.PerformanceMetricsObjectEqualityInput> | null
+  metrics?: Prisma.StringNullableFilter<"TestRun"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"TestRun"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TestRun"> | Date | string
   benchmark?: Prisma.XOR<Prisma.BenchmarkConfigScalarRelationFilter, Prisma.BenchmarkConfigWhereInput>
@@ -223,11 +230,11 @@ export type TestRunOrderByWithRelationInput = {
   benchmarkId?: Prisma.SortOrder
   serverId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  containerId?: Prisma.SortOrder
+  containerId?: Prisma.SortOrderInput | Prisma.SortOrder
   startTime?: Prisma.SortOrder
-  endTime?: Prisma.SortOrder
-  metrics?: Prisma.PerformanceMetricsOrderByInput
-  errorMessage?: Prisma.SortOrder
+  endTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  metrics?: Prisma.SortOrderInput | Prisma.SortOrder
+  errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   benchmark?: Prisma.BenchmarkConfigOrderByWithRelationInput
   server?: Prisma.ServerConfigOrderByWithRelationInput
@@ -244,7 +251,7 @@ export type TestRunWhereUniqueInput = Prisma.AtLeast<{
   containerId?: Prisma.StringNullableFilter<"TestRun"> | string | null
   startTime?: Prisma.DateTimeFilter<"TestRun"> | Date | string
   endTime?: Prisma.DateTimeNullableFilter<"TestRun"> | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCompositeFilter, Prisma.PerformanceMetricsObjectEqualityInput> | null
+  metrics?: Prisma.StringNullableFilter<"TestRun"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"TestRun"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TestRun"> | Date | string
   benchmark?: Prisma.XOR<Prisma.BenchmarkConfigScalarRelationFilter, Prisma.BenchmarkConfigWhereInput>
@@ -256,10 +263,11 @@ export type TestRunOrderByWithAggregationInput = {
   benchmarkId?: Prisma.SortOrder
   serverId?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  containerId?: Prisma.SortOrder
+  containerId?: Prisma.SortOrderInput | Prisma.SortOrder
   startTime?: Prisma.SortOrder
-  endTime?: Prisma.SortOrder
-  errorMessage?: Prisma.SortOrder
+  endTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  metrics?: Prisma.SortOrderInput | Prisma.SortOrder
+  errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.TestRunCountOrderByAggregateInput
   _max?: Prisma.TestRunMaxOrderByAggregateInput
@@ -277,6 +285,7 @@ export type TestRunScalarWhereWithAggregatesInput = {
   containerId?: Prisma.StringNullableWithAggregatesFilter<"TestRun"> | string | null
   startTime?: Prisma.DateTimeWithAggregatesFilter<"TestRun"> | Date | string
   endTime?: Prisma.DateTimeNullableWithAggregatesFilter<"TestRun"> | Date | string | null
+  metrics?: Prisma.StringNullableWithAggregatesFilter<"TestRun"> | string | null
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"TestRun"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TestRun"> | Date | string
 }
@@ -287,7 +296,7 @@ export type TestRunCreateInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
   benchmark: Prisma.BenchmarkConfigCreateNestedOneWithoutTestRunsInput
@@ -302,17 +311,18 @@ export type TestRunUncheckedCreateInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
 
 export type TestRunUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   benchmark?: Prisma.BenchmarkConfigUpdateOneRequiredWithoutTestRunsNestedInput
@@ -320,13 +330,14 @@ export type TestRunUpdateInput = {
 }
 
 export type TestRunUncheckedUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   benchmarkId?: Prisma.StringFieldUpdateOperationsInput | string
   serverId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -339,29 +350,31 @@ export type TestRunCreateManyInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
 
 export type TestRunUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TestRunUncheckedUpdateManyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   benchmarkId?: Prisma.StringFieldUpdateOperationsInput | string
   serverId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -376,22 +389,6 @@ export type TestRunOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type PerformanceMetricsObjectEqualityInput = {
-  totalRequests: number
-  successfulRequests: number
-  failedRequests: number
-  avgResponseTime: number
-  minResponseTime: number
-  maxResponseTime: number
-  p50ResponseTime: number
-  p95ResponseTime: number
-  p99ResponseTime: number
-  throughput: number
-  errorRate: number
-  responseTimeHistogram: runtime.InputJsonValue
-  statusCodeCounts: runtime.InputJsonValue
-}
-
 export type TestRunCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   benchmarkId?: Prisma.SortOrder
@@ -400,6 +397,7 @@ export type TestRunCountOrderByAggregateInput = {
   containerId?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  metrics?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -412,6 +410,7 @@ export type TestRunMaxOrderByAggregateInput = {
   containerId?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  metrics?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -424,6 +423,7 @@ export type TestRunMinOrderByAggregateInput = {
   containerId?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  metrics?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -512,34 +512,12 @@ export type TestRunUncheckedUpdateManyWithoutServerNestedInput = {
   deleteMany?: Prisma.TestRunScalarWhereInput | Prisma.TestRunScalarWhereInput[]
 }
 
-export type PerformanceMetricsCreateInput = {
-  totalRequests: number
-  successfulRequests: number
-  failedRequests: number
-  avgResponseTime: number
-  minResponseTime: number
-  maxResponseTime: number
-  p50ResponseTime: number
-  p95ResponseTime: number
-  p99ResponseTime: number
-  throughput: number
-  errorRate: number
-  responseTimeHistogram: runtime.InputJsonValue
-  statusCodeCounts: runtime.InputJsonValue
-}
-
 export type EnumTestRunStatusFieldUpdateOperationsInput = {
   set?: $Enums.TestRunStatus
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-  unset?: boolean
-}
-
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
-  unset?: boolean
 }
 
 export type TestRunCreateWithoutBenchmarkInput = {
@@ -548,7 +526,7 @@ export type TestRunCreateWithoutBenchmarkInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
   server: Prisma.ServerConfigCreateNestedOneWithoutTestRunsInput
@@ -561,7 +539,7 @@ export type TestRunUncheckedCreateWithoutBenchmarkInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
@@ -602,6 +580,7 @@ export type TestRunScalarWhereInput = {
   containerId?: Prisma.StringNullableFilter<"TestRun"> | string | null
   startTime?: Prisma.DateTimeFilter<"TestRun"> | Date | string
   endTime?: Prisma.DateTimeNullableFilter<"TestRun"> | Date | string | null
+  metrics?: Prisma.StringNullableFilter<"TestRun"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"TestRun"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TestRun"> | Date | string
 }
@@ -612,7 +591,7 @@ export type TestRunCreateWithoutServerInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
   benchmark: Prisma.BenchmarkConfigCreateNestedOneWithoutTestRunsInput
@@ -625,7 +604,7 @@ export type TestRunUncheckedCreateWithoutServerInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
@@ -662,40 +641,43 @@ export type TestRunCreateManyBenchmarkInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
 
 export type TestRunUpdateWithoutBenchmarkInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   server?: Prisma.ServerConfigUpdateOneRequiredWithoutTestRunsNestedInput
 }
 
 export type TestRunUncheckedUpdateWithoutBenchmarkInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   serverId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TestRunUncheckedUpdateManyWithoutBenchmarkInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   serverId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -707,40 +689,43 @@ export type TestRunCreateManyServerInput = {
   containerId?: string | null
   startTime: Date | string
   endTime?: Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableCreateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: string | null
   errorMessage?: string | null
   createdAt?: Date | string
 }
 
 export type TestRunUpdateWithoutServerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   benchmark?: Prisma.BenchmarkConfigUpdateOneRequiredWithoutTestRunsNestedInput
 }
 
 export type TestRunUncheckedUpdateWithoutServerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   benchmarkId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TestRunUncheckedUpdateManyWithoutServerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   benchmarkId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumTestRunStatusFieldUpdateOperationsInput | $Enums.TestRunStatus
   containerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  metrics?: Prisma.XOR<Prisma.PerformanceMetricsNullableUpdateEnvelopeInput, Prisma.PerformanceMetricsCreateInput> | null
+  metrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -755,14 +740,42 @@ export type TestRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   containerId?: boolean
   startTime?: boolean
   endTime?: boolean
-  metrics?: boolean | Prisma.PerformanceMetricsDefaultArgs<ExtArgs>
+  metrics?: boolean
   errorMessage?: boolean
   createdAt?: boolean
   benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
   server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["testRun"]>
 
+export type TestRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  benchmarkId?: boolean
+  serverId?: boolean
+  status?: boolean
+  containerId?: boolean
+  startTime?: boolean
+  endTime?: boolean
+  metrics?: boolean
+  errorMessage?: boolean
+  createdAt?: boolean
+  benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["testRun"]>
 
+export type TestRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  benchmarkId?: boolean
+  serverId?: boolean
+  status?: boolean
+  containerId?: boolean
+  startTime?: boolean
+  endTime?: boolean
+  metrics?: boolean
+  errorMessage?: boolean
+  createdAt?: boolean
+  benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["testRun"]>
 
 export type TestRunSelectScalar = {
   id?: boolean
@@ -772,12 +785,21 @@ export type TestRunSelectScalar = {
   containerId?: boolean
   startTime?: boolean
   endTime?: boolean
+  metrics?: boolean
   errorMessage?: boolean
   createdAt?: boolean
 }
 
 export type TestRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "benchmarkId" | "serverId" | "status" | "containerId" | "startTime" | "endTime" | "metrics" | "errorMessage" | "createdAt", ExtArgs["result"]["testRun"]>
 export type TestRunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
+}
+export type TestRunIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
+}
+export type TestRunIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   benchmark?: boolean | Prisma.BenchmarkConfigDefaultArgs<ExtArgs>
   server?: boolean | Prisma.ServerConfigDefaultArgs<ExtArgs>
 }
@@ -796,12 +818,11 @@ export type $TestRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     containerId: string | null
     startTime: Date
     endTime: Date | null
+    metrics: string | null
     errorMessage: string | null
     createdAt: Date
   }, ExtArgs["result"]["testRun"]>
-  composites: {
-    metrics: Prisma.$PerformanceMetricsPayload | null
-  }
+  composites: {}
 }
 
 export type TestRunGetPayload<S extends boolean | null | undefined | TestRunDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$TestRunPayload, S>
@@ -918,6 +939,30 @@ export interface TestRunDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends TestRunCreateManyArgs>(args?: Prisma.SelectSubset<T, TestRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many TestRuns and returns the data saved in the database.
+   * @param {TestRunCreateManyAndReturnArgs} args - Arguments to create many TestRuns.
+   * @example
+   * // Create many TestRuns
+   * const testRun = await prisma.testRun.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many TestRuns and only return the `id`
+   * const testRunWithIdOnly = await prisma.testRun.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TestRunCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TestRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TestRunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a TestRun.
    * @param {TestRunDeleteArgs} args - Arguments to delete one TestRun.
    * @example
@@ -982,6 +1027,36 @@ export interface TestRunDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   updateMany<T extends TestRunUpdateManyArgs>(args: Prisma.SelectSubset<T, TestRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Update zero or more TestRuns and returns the data updated in the database.
+   * @param {TestRunUpdateManyAndReturnArgs} args - Arguments to update many TestRuns.
+   * @example
+   * // Update many TestRuns
+   * const testRun = await prisma.testRun.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more TestRuns and only return the `id`
+   * const testRunWithIdOnly = await prisma.testRun.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TestRunUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TestRunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TestRunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Create or update one TestRun.
    * @param {TestRunUpsertArgs} args - Arguments to update or create a TestRun.
    * @example
@@ -999,29 +1074,6 @@ export interface TestRunDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * })
    */
   upsert<T extends TestRunUpsertArgs>(args: Prisma.SelectSubset<T, TestRunUpsertArgs<ExtArgs>>): Prisma.Prisma__TestRunClient<runtime.Types.Result.GetResult<Prisma.$TestRunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-  /**
-   * Find zero or more TestRuns that matches the filter.
-   * @param {TestRunFindRawArgs} args - Select which filters you would like to apply.
-   * @example
-   * const testRun = await prisma.testRun.findRaw({
-   *   filter: { age: { $gt: 25 } }
-   * })
-   */
-  findRaw(args?: Prisma.TestRunFindRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
-
-  /**
-   * Perform aggregation operations on a TestRun.
-   * @param {TestRunAggregateRawArgs} args - Select which aggregations you would like to apply.
-   * @example
-   * const testRun = await prisma.testRun.aggregateRaw({
-   *   pipeline: [
-   *     { $match: { status: "registered" } },
-   *     { $group: { _id: "$country", total: { $sum: 1 } } }
-   *   ]
-   * })
-   */
-  aggregateRaw(args?: Prisma.TestRunAggregateRawArgs): Prisma.PrismaPromise<Prisma.JsonObject>
 
 
   /**
@@ -1201,6 +1253,7 @@ export interface TestRunFieldRefs {
   readonly containerId: Prisma.FieldRef<"TestRun", 'String'>
   readonly startTime: Prisma.FieldRef<"TestRun", 'DateTime'>
   readonly endTime: Prisma.FieldRef<"TestRun", 'DateTime'>
+  readonly metrics: Prisma.FieldRef<"TestRun", 'String'>
   readonly errorMessage: Prisma.FieldRef<"TestRun", 'String'>
   readonly createdAt: Prisma.FieldRef<"TestRun", 'DateTime'>
 }
@@ -1435,6 +1488,28 @@ export type TestRunCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * TestRun createManyAndReturn
+ */
+export type TestRunCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TestRun
+   */
+  select?: Prisma.TestRunSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TestRun
+   */
+  omit?: Prisma.TestRunOmit<ExtArgs> | null
+  /**
+   * The data used to create many TestRuns.
+   */
+  data: Prisma.TestRunCreateManyInput | Prisma.TestRunCreateManyInput[]
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TestRunIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * TestRun update
  */
 export type TestRunUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1476,6 +1551,36 @@ export type TestRunUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many TestRuns to update.
    */
   limit?: number
+}
+
+/**
+ * TestRun updateManyAndReturn
+ */
+export type TestRunUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TestRun
+   */
+  select?: Prisma.TestRunSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TestRun
+   */
+  omit?: Prisma.TestRunOmit<ExtArgs> | null
+  /**
+   * The data used to update TestRuns.
+   */
+  data: Prisma.XOR<Prisma.TestRunUpdateManyMutationInput, Prisma.TestRunUncheckedUpdateManyInput>
+  /**
+   * Filter which TestRuns to update
+   */
+  where?: Prisma.TestRunWhereInput
+  /**
+   * Limit how many TestRuns to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TestRunIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1542,34 +1647,6 @@ export type TestRunDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many TestRuns to delete.
    */
   limit?: number
-}
-
-/**
- * TestRun findRaw
- */
-export type TestRunFindRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
-   */
-  filter?: runtime.InputJsonValue
-  /**
-   * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
-}
-
-/**
- * TestRun aggregateRaw
- */
-export type TestRunAggregateRawArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
-   */
-  pipeline?: runtime.InputJsonValue[]
-  /**
-   * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
-   */
-  options?: runtime.InputJsonValue
 }
 
 /**

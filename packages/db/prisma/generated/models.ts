@@ -7,8 +7,6 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/LoadProfile'
-export type * from './models/PerformanceMetrics'
 export type * from './models/BenchmarkConfig'
 export type * from './models/ServerConfig'
 export type * from './models/TestRun'

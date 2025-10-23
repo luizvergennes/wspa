@@ -1,116 +1,150 @@
-// T030: ServerService - CRUD operations for server configurations
-import { PrismaClient } from "@wspa/db/prisma/generated";
+import prisma from "@wspa/db";
+import type { PrismaClient } from "node_modules/@wspa/db/prisma/generated/client";
+import { PrismaClientKnownRequestError } from "node_modules/@wspa/db/prisma/generated/internal/prismaNamespace";
 import type {
-	CreateServerInput,
-	UpdateServerInput,
+  CreateServerInput,
+  UpdateServerInput,
 } from "../schemas/server.schema";
 import { NotFoundError } from "../types/errors";
 
 export class ServerService {
-	private prisma: PrismaClient;
+  private readonly prisma: PrismaClient;
 
-	constructor(prisma: PrismaClient) {
-		this.prisma = prisma;
-	}
+  constructor(prismaPar: PrismaClient) {
+    this.prisma = prismaPar;
+  }
 
-	/**
-	 * Create a new server configuration
-	 */
-	async create(data: CreateServerInput) {
-		try {
-			const server = await this.prisma.serverConfig.create({
-				data: {
-					name: data.name,
-					containerImage: data.containerImage,
-					route: data.route,
-					containerOptions: data.containerOptions || null,
-				},
-			});
+  /**
+   * Create a new server configuration
+   */
+  async create(data: CreateServerInput) {
+    try {
+      const server = await this.prisma.serverConfig.create({
+        data: {
+          name: data.name,
+          containerImage: data.containerImage,
+          route: data.route,
+          containerOptions: data.containerOptions
+            ? JSON.stringify(data.containerOptions)
+            : null,
+        },
+      });
 
-			return server;
-		} catch (error: any) {
-			// Handle unique constraint violation
-			if (error.code === "P2002") {
-				throw new Error(`Server with name "${data.name}" already exists`);
-			}
-			throw error;
-		}
-	}
+      return {
+        ...server,
+        containerOptions: server.containerOptions
+          ? JSON.parse(server.containerOptions)
+          : null,
+      };
+    } catch (error: unknown) {
+      // Handle unique constraint violation
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new Error(`Server with name "${data.name}" already exists`);
+      }
+      throw error;
+    }
+  }
 
-	/**
-	 * Find server by ID
-	 */
-	async findById(id: string) {
-		const server = await this.prisma.serverConfig.findUnique({
-			where: { id },
-		});
+  /**
+   * Find server by ID
+   */
+  async findById(id: string) {
+    const server = await this.prisma.serverConfig.findUnique({
+      where: { id },
+    });
 
-		if (!server) {
-			throw new NotFoundError(
-				`Server with ID ${id} not found`,
-				"ServerConfig",
-			);
-		}
+    if (!server) {
+      throw new NotFoundError(`Server with ID ${id} not found`, "ServerConfig");
+    }
 
-		return server;
-	}
+    return {
+      ...server,
+      containerOptions: server.containerOptions
+        ? JSON.parse(server.containerOptions)
+        : null,
+    };
+  }
 
-	/**
-	 * Find all servers
-	 */
-	async findAll() {
-		const servers = await this.prisma.serverConfig.findMany({
-			orderBy: { createdAt: "desc" },
-		});
+  /**
+   * Find all servers
+   */
+  async findAll() {
+    const servers = await this.prisma.serverConfig.findMany({
+      orderBy: { createdAt: "desc" },
+    });
 
-		return servers;
-	}
+    return servers.map((s) => ({
+      ...s,
+      containerOptions: s.containerOptions
+        ? JSON.parse(s.containerOptions)
+        : null,
+    }));
+  }
 
-	/**
-	 * Update server by ID
-	 */
-	async update(id: string, data: UpdateServerInput) {
-		try {
-			// Check if server exists
-			await this.findById(id);
+  /**
+   * Update server by ID
+   */
+  async update(id: string, data: UpdateServerInput) {
+    try {
+      // Check if server exists
+      await this.findById(id);
 
-			const server = await this.prisma.serverConfig.update({
-				where: { id },
-				data: {
-					...(data.name && { name: data.name }),
-					...(data.containerImage && { containerImage: data.containerImage }),
-					...(data.route && { route: data.route }),
-					...(data.containerOptions !== undefined && {
-						containerOptions: data.containerOptions,
-					}),
-				},
-			});
+      const updateData: Record<string, string | null> = {};
+      if (data.name) {
+        updateData.name = data.name;
+      }
+      if (data.containerImage) {
+        updateData.containerImage = data.containerImage;
+      }
+      if (data.route) {
+        updateData.route = data.route;
+      }
+      if (data.containerOptions !== undefined) {
+        updateData.containerOptions = data.containerOptions
+          ? JSON.stringify(data.containerOptions)
+          : null;
+      }
 
-			return server;
-		} catch (error: any) {
-			// Handle unique constraint violation
-			if (error.code === "P2002") {
-				throw new Error(`Server with name "${data.name}" already exists`);
-			}
-			throw error;
-		}
-	}
+      const server = await this.prisma.serverConfig.update({
+        where: { id },
+        data: updateData,
+      });
 
-	/**
-	 * Delete server by ID
-	 */
-	async delete(id: string) {
-		// Check if server exists
-		await this.findById(id);
+      return {
+        ...server,
+        containerOptions: server.containerOptions
+          ? JSON.parse(server.containerOptions)
+          : null,
+      };
+    } catch (error: unknown) {
+      // Handle unique constraint violation
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new Error(`Server with name "${data.name}" already exists`);
+      }
+      throw error;
+    }
+  }
 
-		await this.prisma.serverConfig.delete({
-			where: { id },
-		});
+  /**
+   * Delete server by ID
+   */
+  async delete(id: string) {
+    // Check if server exists
+    await this.findById(id);
 
-		return true;
-	}
+    await this.prisma.serverConfig.delete({
+      where: { id },
+    });
+
+    return true;
+  }
 }
 
 // Singleton instance
-const prisma = new PrismaClient();
 export const serverService = new ServerService(prisma);

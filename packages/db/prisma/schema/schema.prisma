@@ -1,33 +1,26 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated"
+  provider     = "prisma-client"
+  output       = "../generated"
   moduleFormat = "esm"
-  runtime = "bun"
+  runtime      = "bun"
 }
 
 datasource db {
-  provider = "mongodb"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 // Benchmark Configuration Models
 model BenchmarkConfig {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  name        String   @unique
+  id          String    @id @default(cuid())
+  name        String
   description String
-  loadProfile LoadProfile
+  loadProfile String // JSON string: { duration, testType, concurrency, scriptPath? }
   testRuns    TestRun[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@map("benchmark_configs")
-}
-
-type LoadProfile {
-  duration    Int
-  testType    TestType
-  concurrency Int
-  scriptPath  String?
 }
 
 enum TestType {
@@ -37,33 +30,33 @@ enum TestType {
 
 // Server Configuration Model
 model ServerConfig {
-  id               String   @id @default(auto()) @map("_id") @db.ObjectId
-  name             String   @unique
+  id               String    @id @default(cuid())
+  name             String
   containerImage   String
   route            String
-  containerOptions Json?
+  containerOptions String? // JSON string
   testRuns         TestRun[]
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@map("server_configs")
 }
 
 // Test Run Model
 model TestRun {
-  id          String               @id @default(auto()) @map("_id") @db.ObjectId
-  benchmarkId String               @db.ObjectId
-  serverId    String               @db.ObjectId
-  status      TestRunStatus
-  containerId String?
-  startTime   DateTime
-  endTime     DateTime?
-  metrics     PerformanceMetrics?
+  id           String        @id @default(cuid())
+  benchmarkId  String
+  serverId     String
+  status       TestRunStatus
+  containerId  String?
+  startTime    DateTime
+  endTime      DateTime?
+  metrics      String? // JSON string: PerformanceMetrics
   errorMessage String?
-  createdAt   DateTime             @default(now())
+  createdAt    DateTime      @default(now())
 
-  benchmark   BenchmarkConfig @relation(fields: [benchmarkId], references: [id])
-  server      ServerConfig    @relation(fields: [serverId], references: [id])
+  benchmark BenchmarkConfig @relation(fields: [benchmarkId], references: [id])
+  server    ServerConfig    @relation(fields: [serverId], references: [id])
 
   @@index([benchmarkId, serverId, createdAt])
   @@index([status])
@@ -76,20 +69,4 @@ enum TestRunStatus {
   COMPLETED
   FAILED
   CANCELLED
-}
-
-type PerformanceMetrics {
-  totalRequests        Int
-  successfulRequests   Int
-  failedRequests       Int
-  avgResponseTime      Float
-  minResponseTime      Float
-  maxResponseTime      Float
-  p50ResponseTime      Float
-  p95ResponseTime      Float
-  p99ResponseTime      Float
-  throughput           Float
-  errorRate            Float
-  responseTimeHistogram Json
-  statusCodeCounts     Json
 }

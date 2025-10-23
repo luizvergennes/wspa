@@ -1,2 +1,4 @@
 [install]
-linker = "isolated"
+# Changed from "isolated" to "hardlink" for better compatibility with Dockerode
+# The isolated linker causes issues with @grpc/proto-loader and other deep dependencies
+linker = "hoisted"

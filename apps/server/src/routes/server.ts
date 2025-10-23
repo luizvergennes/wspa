@@ -8,10 +8,14 @@ import {
 import { serverService } from "../services/server.service";
 import {
 	NotFoundError,
-	ValidationError,
 	formatErrorResponse,
 } from "../types/errors";
-import { z } from "zod";
+
+const badRequestErrorCode = 400;
+const notFoundErrorCode = 404;
+const internalErrorCode = 500;
+const createdSuccessfullyCode = 201;
+const noContentCode = 204;
 
 const serverRouter = new Hono();
 
@@ -26,7 +30,7 @@ serverRouter.post(
 					message: "Invalid request parameters",
 					details: { issues: result.error.issues },
 				},
-				400,
+				badRequestErrorCode,
 			);
 		}
 	}),
@@ -35,21 +39,22 @@ serverRouter.post(
 			const data = c.req.valid("json");
 			const server = await serverService.create(data);
 
-			return c.json({ data: server }, 201);
-		} catch (error: any) {
+			return c.json({ data: server }, createdSuccessfullyCode);
+		} catch (error: unknown) {
+		// biome-ignore lint: Error logging is fine here.
 			console.error("Error creating server:", error);
 
-			if (error.message.includes("already exists")) {
+			if (error instanceof Error && error.message.includes("already exists")) {
 				return c.json(
 					{
 						error: "VALIDATION_ERROR",
 						message: error.message,
 					},
-					400,
+					badRequestErrorCode,
 				);
 			}
 
-			return c.json(formatErrorResponse(error), 500);
+			return c.json(formatErrorResponse(error), internalErrorCode);
 		}
 	},
 );
@@ -59,9 +64,10 @@ serverRouter.get("/", async (c) => {
 	try {
 		const servers = await serverService.findAll();
 		return c.json({ data: servers });
-	} catch (error: any) {
+	} catch (error: unknown) {
+	// biome-ignore lint: Error logging is fine here.
 		console.error("Error listing servers:", error);
-		return c.json(formatErrorResponse(error), 500);
+		return c.json(formatErrorResponse(error), internalErrorCode);
 	}
 });
 
@@ -72,14 +78,15 @@ serverRouter.get("/:id", async (c) => {
 		const server = await serverService.findById(id);
 
 		return c.json({ data: server });
-	} catch (error: any) {
+	} catch (error: unknown) {
+	// biome-ignore lint: Error logging is fine here.
 		console.error("Error getting server:", error);
 
 		if (error instanceof NotFoundError) {
-			return c.json(formatErrorResponse(error), 404);
+			return c.json(formatErrorResponse(error), notFoundErrorCode);
 		}
 
-		return c.json(formatErrorResponse(error), 500);
+		return c.json(formatErrorResponse(error), internalErrorCode);
 	}
 });
 
@@ -94,7 +101,7 @@ serverRouter.put(
 					message: "Invalid request parameters",
 					details: { issues: result.error.issues },
 				},
-				400,
+				badRequestErrorCode,
 			);
 		}
 	}),
@@ -106,24 +113,25 @@ serverRouter.put(
 			const server = await serverService.update(id, data);
 
 			return c.json({ data: server });
-		} catch (error: any) {
+		} catch (error: unknown) {
+		// biome-ignore lint: Error logging is fine here.
 			console.error("Error updating server:", error);
 
 			if (error instanceof NotFoundError) {
-				return c.json(formatErrorResponse(error), 404);
+				return c.json(formatErrorResponse(error), notFoundErrorCode);
 			}
 
-			if (error.message.includes("already exists")) {
+			if (error instanceof Error && error.message.includes("already exists")) {
 				return c.json(
 					{
 						error: "VALIDATION_ERROR",
 						message: error.message,
 					},
-					400,
+					badRequestErrorCode,
 				);
 			}
 
-			return c.json(formatErrorResponse(error), 500);
+			return c.json(formatErrorResponse(error), internalErrorCode);
 		}
 	},
 );
@@ -134,15 +142,16 @@ serverRouter.delete("/:id", async (c) => {
 		const id = c.req.param("id");
 		await serverService.delete(id);
 
-		return c.body(null, 204);
-	} catch (error: any) {
+		return c.body(null, noContentCode);
+	} catch (error: unknown) {
+	// biome-ignore lint: Error logging is fine here.
 		console.error("Error deleting server:", error);
 
 		if (error instanceof NotFoundError) {
-			return c.json(formatErrorResponse(error), 404);
+			return c.json(formatErrorResponse(error), notFoundErrorCode);
 		}
 
-		return c.json(formatErrorResponse(error), 500);
+		return c.json(formatErrorResponse(error), internalErrorCode);
 	}
 });
 

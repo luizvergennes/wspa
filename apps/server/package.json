@@ -10,15 +10,20 @@
     "start": "bun run dist/index.js"
   },
   "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@hono/zod-validator": "^0.7.4",
     "@wspa/db": "workspace:*",
+    "dockerode": "^4.0.9",
     "dotenv": "catalog:",
     "hono": "^4.8.2",
     "playwright": "^1.56.1",
+    "protobufjs": "^7.5.4",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:",
     "@types/bun": "^1.2.6",
-    "tsdown": "catalog:"
+    "@types/dockerode": "^3.3.44",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
   }
 }

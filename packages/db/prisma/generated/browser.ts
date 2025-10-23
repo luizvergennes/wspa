@@ -17,16 +17,6 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model LoadProfile
- * 
- */
-export type LoadProfile = Prisma.LoadProfileModel
-/**
- * Model PerformanceMetrics
- * 
- */
-export type PerformanceMetrics = Prisma.PerformanceMetricsModel
-/**
  * Model BenchmarkConfig
  * 
  */

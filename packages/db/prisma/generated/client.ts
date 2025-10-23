@@ -44,16 +44,6 @@ path.join(__dirname, "libquery_engine-darwin-arm64.dylib.node")
 path.join(process.cwd(), "prisma/generated/libquery_engine-darwin-arm64.dylib.node")
 
 /**
- * Model LoadProfile
- * 
- */
-export type LoadProfile = Prisma.LoadProfileModel
-/**
- * Model PerformanceMetrics
- * 
- */
-export type PerformanceMetrics = Prisma.PerformanceMetricsModel
-/**
  * Model BenchmarkConfig
  * 
  */

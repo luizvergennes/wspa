@@ -10,16 +10,14 @@ const app = new Hono();
 
 app.use(logger());
 app.use(
-	"/*",
-	cors({
-		origin: process.env.CORS_ORIGIN || "",
-		allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-	}),
+  "/*",
+  cors({
+    origin: process.env.CORS_ORIGIN || "",
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  })
 );
 
-app.get("/", (c) => {
-	return c.text("OK");
-});
+app.get("/", (c) => c.text("OK"));
 
 // T021: Register benchmark routes
 app.route("/benchmarks", benchmarkRouter);
@@ -31,18 +29,20 @@ app.route("/servers", serverRouter);
 app.route("/test-runs", testRunRouter);
 
 // T067: Graceful shutdown handler
-process.on("SIGTERM", async () => {
-	console.log("SIGTERM signal received: closing HTTP server");
-	// Additional cleanup logic would go here
-	// For now, just log the signal
-	process.exit(0);
+process.on("SIGTERM", () => {
+  // biome-ignore lint: Logging is fine here.
+  console.log("SIGTERM signal received: closing HTTP server");
+  // Additional cleanup logic would go here
+  // For now, just log the signal
+  process.exit(0);
 });
 
-process.on("SIGINT", async () => {
-	console.log("SIGINT signal received: closing HTTP server");
-	// Additional cleanup logic would go here
-	// For now, just log the signal
-	process.exit(0);
+process.on("SIGINT", () => {
+  // biome-ignore lint: Logging is fine here.
+  console.log("SIGINT signal received: closing HTTP server");
+  // Additional cleanup logic would go here
+  // For now, just log the signal
+  process.exit(0);
 });
 
 export default app;
