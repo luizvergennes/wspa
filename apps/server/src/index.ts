@@ -21,6 +21,15 @@ app.use(
 
 app.get("/", (c) => c.text("OK"));
 
+// Health check endpoint for dashboard connection monitoring
+app.get("/health", (c) =>
+  c.json({
+    status: "healthy",
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+  })
+);
+
 // T070: API documentation endpoint
 app.get("/api/docs", async (c) => {
   try {

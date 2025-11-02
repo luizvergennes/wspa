@@ -126,6 +126,17 @@ export class BenchmarkService {
     // Check if benchmark exists
     await this.findById(id);
 
+    // Check if there are any test runs using this benchmark
+    const testRunsCount = await this.prisma.testRun.count({
+      where: { benchmarkId: id },
+    });
+
+    if (testRunsCount > 0) {
+      throw new Error(
+        `Cannot delete benchmark: ${testRunsCount} test run${testRunsCount === 1 ? '' : 's'} ${testRunsCount === 1 ? 'is' : 'are'} using this benchmark. Delete the test runs first.`
+      );
+    }
+
     await this.prisma.benchmarkConfig.delete({
       where: { id },
     });

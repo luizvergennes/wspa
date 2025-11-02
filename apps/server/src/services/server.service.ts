@@ -138,6 +138,17 @@ export class ServerService {
     // Check if server exists
     await this.findById(id);
 
+    // Check if there are any test runs using this server
+    const testRunsCount = await this.prisma.testRun.count({
+      where: { serverId: id },
+    });
+
+    if (testRunsCount > 0) {
+      throw new Error(
+        `Cannot delete server: ${testRunsCount} test run${testRunsCount === 1 ? '' : 's'} ${testRunsCount === 1 ? 'is' : 'are'} using this server. Delete the test runs first.`
+      );
+    }
+
     await this.prisma.serverConfig.delete({
       where: { id },
     });
