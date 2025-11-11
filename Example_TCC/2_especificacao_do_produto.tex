@@ -1,0 +1,973 @@
+\chapter{ESPECIFICAÇÃO DO PRODUTO}
+\label{cap:espProd}
+Neste capítulo, são apresentadas (i) as tecnologias escolhidas para o desenvolvimento deste projeto; e (ii) as documentações acerca das mesmas, como levantamento de requisitos, casos de uso e diagramas de sequência, tanto do aplicativo móvel de guia, quanto para o aplicativo administrativo.
+
+\section{MVP}
+
+% Neste trabalho, foi desenvolvido o MVP de dois aplicativos, e uma aplicação que serve de \textit{back-end} para os mesmos.
+Neste trabalho, foi desenvolvido o MVP de dois aplicativos, e uma aplicação que serve de \textit{back-end} para ambos.
+O primeiro aplicativo é o guia digital, destinado aos visitantes do museu, na qual implementa as demandas discorridas deste trabalho. O segundo é um aplicativo como painel administrativo, que serve de configuração para o correto funcionamento do guia. A escolha por um aplicativo administrador, ao invés de uma administração na \textit {web}, é motivada pelo cadastro de  pontos de interesse por meio dos dispositivos beacons. O aplicativo administrador tem como vantagem viabilizar a busca por dispositivos próximos, possibilitando a seleção de um deles para cadastro.
+
+As tecnologias utilizadas no desenvolvimento são descritas nas próximas subseções e a documentação é detalhada.
+
+\subsection{Tecnologias}
+
+Nas subseções a seguir, são relatadas as tecnologias utilizadas neste trabalho, demonstrando os motivos de escolha para cada uma. A comparação entre as tecnologias foi efetuada pelos critérios de: preço, compatibilidade, atualizações e segurança.
+
+\subsubsection{Linguagem de Programação \textit{Front-End}}
+
+Visando o objetivo final deste trabalho, que consiste em atender a maior parte dos dispositivos móveis, foi optado por desenvolver tanto o aplicativo guia quanto o administrativo, em uma linguagem e \textit{framework} que suporte a geração de aplicativos para múltiplos sistemas operacionais, como o Android e IOS.
+
+Atualmente, existem diversas tecnologias que atendem esses requisitos, porém, levando-se em consideração o desempenho, os dois maiores \textit{frameworks} são React e Flutter \cite{Statista:Frameworks}. Os dois são gratuitos, código aberto e \textit{framework} das linguagens de programação Javascript e Dart respectivamente. 
+% Portanto, foi levado em consideração a crescente procura pelo mercado. Por esse motivo, o escolhido foi o Flutter, que é um \textit{framework} Dart da Google.
+
+Optou-se por desenvolver tanto o aplicativo guia quanto o administrativo com Flutter. A escolha pelo Flutter, que compila para código nativo, destaca-se pela eficiência e desempenho que oferece em comparação com a abordagem JIT (Just-In-Time, em português: na hora certa) utilizada pelo React Native.
+
+A compilação nativa do Flutter significa que o código é traduzido diretamente para as instruções específicas da arquitetura do processador do dispositivo alvo, resultando em um desempenho otimizado e uma execução mais eficiente do aplicativo. Essa abordagem elimina a necessidade de interpretação durante a execução, proporcionando tempos de resposta mais rápidos e uma experiência do usuário mais ágil.
+
+Em contraste, o React Native adota uma compilação JIT, que compila parte do código durante a execução do aplicativo. Embora essa abordagem seja flexível e permita atualizações dinâmicas, pode introduzir uma camada adicional de interpretação, impactando potencialmente a velocidade de execução e o desempenho em comparação com a compilação nativa direta.
+
+% Portanto, a escolha pelo Flutter, com sua compilação nativa, visa garantir uma experiência de usuário mais rápida e eficiente, especialmente em cenários onde o desempenho é uma consideração crucial para a satisfação do usuário.
+
+\subsubsection{Linguagem de Programação \textit{Back-End}}
+
+Atualmente, encontram-se várias linguagens de programação \textit{back-end}, entretanto, as principais linguagens possuem características em comum de um bom desempenho, uma comunidade ativa, segurança, e uma boa documentação. Verificando-se as linguagens de programação mais utilizadas, é possível selecionar as com capacidade de funcionamento em \textit{back-end}, e as mesmas em ordem de popularidade são: JavaScript, Python, PHP e C\#  \cite{Statista:Backend}. Por meio desta pesquisa, pôde-se notar a popularidade do Javascript e do Python. Então, a linguagem escolhida para a programação \textit{back-end} foi o Javascript, tendo em vista sua similaridade com o Dart do Flutter, utilizado no \textit{front-end}, e seu crescimento no mercado.
+
+O ambiente de desenvolvimento escolhido para programação do \textit{back-end} com Javascript foi o Node.JS, na qual conta com o superconjunto TypeScript, que possibilita um melhor desenvolvimento, permitindo visualizar pontos de melhoria e problemas de compilação, além de possuir funcionalidades da linguagem que ainda não estão disponíveis de forma nativa \cite{Microsoft:Typescript}.
+
+\subsubsection{Banco de Dados}
+
+O banco de dados escolhido para armazenamento de dados dos aplicativos foi o MongoDB. As razões pela escolha é a sua compatibilidade com os tipos de dados JavaScript, seu desempenho e escalabilidade.
+
+% O MongoDB é um banco de dados NoSQL, e armazena os dados em documentos semelhantes ao JSON, ao invés do uso de tabelas. Uma das vantagens que o MongoDB fornece, é uma facilidade maior em operações de CRUD (\textit{Create}, \textit{Read}, \textit{Update}, \textit{Delete}, em português: criação, leitura, atualização e exclusão), tendo em vista que neste formato de armazenamento, não é necessário realizar as verificações de colunas existentes no banco de dados SQL (\textit{Standard Query Language}, em português: linguagem de consulta padrão) \cite{MongoDB:WhatIs}.
+O MongoDB é um banco de dados NoSQL, e armazena os dados em documentos semelhantes ao JSON, ao invés do uso de tabelas. Uma das vantagens que o MongoDB fornece, é uma integração simplificada com a nuvem, permitindo que os desenvolvedores configurem e implantem seus bancos de dados com poucos passos, por meio do sistema MongoDB Cloud. A plataforma é projetada para fornecer uma experiência amigável, com recursos que facilitam os desenvolvedores desde o início.
+
+\subsubsection{Sintetização de Voz}
+
+Para realizar a reprodução dos textos armazenados, tanto para o aplicativo de guia digital, quanto para a simulação de \textit{tours} no painel administrativo, é necessário utilizar um sintetizador de voz, que é um sistema de computador utilizado para produzir artificialmente a voz humana.
+
+% Atualmente, existem diversas soluções no mercado, porém os pontos decisivos para escolha, foram os custos e a facilidade de implementação como medida paliativa para a criação do MVP, podendo ser alterado futuramente. Tendo em vista esses pontos, foi decidido pelo utilização do \textit{package} flutter\_tts, na qual permite o controle de velocidade, com opções de pausar e continuar, além de ser gratuito, pois utiliza o mecanismo de voz nativo do aparelho. \cite{Flutter:flutter_tts}
+Atualmente, existem diversas soluções no mercado, porém os pontos decisivos para escolha, foram os custos e uma implementação ágil como uma medida temporária para a criação do MVP, com a possibilidade de ajustes no futuro. Tendo em vista esses pontos, foi decidido pelo utilização do \textit{package} flutter\_tts, na qual permite o controle de velocidade, com opções de pausar e continuar, além de ser gratuito, pois utiliza o mecanismo de voz nativo do aparelho.
+% \cite{Flutter:flutter_tts}
+
+\subsubsection{Tecnologias de Implantação}
+
+% A tecnologia de implantação do back-end escolhida foi o Render, na qual é PaaS (Plataforma como serviço), onde oferece uma nuvem avançada e econômica. O mesmo, cria um ambiente de execução na nuvem a partir dos arquivos de configurações pré definidos, onde traz as dependências necessárias.
+
+% Para o banco de dados, foi utilizado o serviço de banco de dados MongoDB Cloud, que é um serviço na nuvem fornecido pela própria MongoDB, hospedado nos servidores da AWS (Amazon Web Services).
+
+A escolha da tecnologia de implantação do back-end escolhida foi o Render, uma Plataforma como Serviço (PaaS). O Render destaca-se pela agilidade de criação de um ambiente na nuvem, economizando tempo e recursos, criando um ambiente de execução na nuvem a partir dos arquivos de configurações pré definidos, trazendo as dependências necessárias.
+
+Para o banco de dados, a opção foi pelo serviço MongoDB Cloud, integrado diretamente aos servidores da AWS. Essa escolha destaca-se pela escalabilidade dinâmica e pelo modelo de preços flexível da AWS, oferecendo uma base sólida para hospedar serviços na nuvem de maneira simplificada por meio do MongoDB Cloud.
+
+A AWS proporciona escalabilidade dinâmica, permitindo ajustar os recursos conforme necessário, otimizando o desempenho e os custos. O MongoDB Cloud, por sua vez, facilita a hospedagem do banco de dados para o desenvolvedor, simplificando o processo e contribuindo para uma gestão mais acessível e eficaz dos dados na nuvem.
+
+Além disso, a AWS oferece serviços e recursos para proteger dados e aplicativos hospedados. Isso inclui controles de acesso, criptografia de dados, além de ferramentas avançadas para detectar e responder a potenciais ameaças de segurança. A presença global da AWS com data centers em diferentes continentes contribui para a resiliência do sistema, tornando os conteúdos hospedadas menos suscetíveis a falhas, graças à distribuição geográfica que reduz a probabilidade de eventos que afetem uma região específica causarem interrupções significativas.
+
+\subsubsection{Tecnologias de Comunicação}
+
+Essa tecnologia é responsável por realizar uma comunicação sem fio com o dispositivo móvel do visitante, tendo como funcionalidade a capacidade de enviar um sinal de ativação do guia, seja para ser ativado as falas automáticas ao visitante quando estiver próximo de uma obra, ou para mostrar os quizzes disponíveis ao mesmo.
+
+Tendo em vista essa necessidade, algumas tecnologias de comunicação sem fio que atendem esses pontos são geolocalização, Beacon e RFID. A geolocalização careceria de precisão na utilização de dispositivos celulares. Enquanto para o RFID, careceria de compatibilidade com celulares, tendo em vista que nem todo celular possui leitor RFID. Já para os dispositivos Beacons, atendem as demandas desse trabalho, compatível com qualquer dispositivo móvel capacitado de Bluetooth, e capaz de fornecer a localização com uma boa precisão. Além disso, é possível comparar as soluções propostas pelos serviços existentes, na qual sua maioria opta por dispositivos de Bluetooth com baixo consumo energético por meio de Beacons. Por isso, Beacon foi a tecnologia de comunicação sem fio escolhida.
+
+\subsection{Documentação dos aplicativos}
+
+Nas subseções seguintes, é descrito os casos de usos, requisitos dos aplicativos, diagramas de uso e design de telas, na qual estão segmentados em quatro segmentos: (i) aplicativo para visitantes; (ii) aplicativo para administradores; e (iii) documentação do back-end.
+
+\subsubsection{Aplicativo Guia}
+
+Nessa subseção, será verificado os requisitos funcionais, requisitos não funcionais, casos de uso, regras de negócio, diagramas de sequência e design de telas do aplicativo móvel para visitantes.
+
+\noindent
+\textbf{Especificação dos requisitos}
+
+O quadro \ref{tab:RequisitosFuncionaisGuiaDigital} apresenta os requisitos funcionais do aplicativo guia digital para os visitantes.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Requisitos funcionais do aplicativo guia digital}
+\label{tab:RequisitosFuncionaisGuiaDigital}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Requisito Funcional} & \textbf{Descrição} \\
+        \hline
+        01 & O aplicativo deve permitir ao usuário a configurar um idioma. \\
+        \hline
+        02 & O aplicativo deve permitir ao usuário a criar uma conta. \\
+        \hline
+        03 & O aplicativo deve permitir ao usuário a acessar sua conta. \\
+        \hline
+        04 & O aplicativo deve permitir ao usuário escolher um dos \textit{tours}. \\
+        \hline
+        05 & O aplicativo deve comentar sobre sobre a obra ao se aproximar de um ponto de sensoriamento. \\
+        \hline
+        06 & O aplicativo deve permitir ao usuário responder quizzes. \\
+        \hline
+        07 & O aplicativo deve permitir ao usuário favoritar obras. \\
+        \hline
+        08 & O aplicativo deve permitir ao usuário controlar o do áudio do guia. \\
+        \hline
+        09 & O aplicativo deve permitir ao usuário receber emblemas. \\
+        \hline
+        10 & O aplicativo deve permitir ao usuário consultar o seu desempenho dos quizzes. \\
+        \hline
+        11 & O aplicativo deve permitir ao usuário compartilhar os emblemas dos seus quizzes em redes sociais. \\
+        \hline
+        12 & O aplicativo deve permitir ao usuário consultar seus favoritos \\
+        \hline
+        13 & O aplicativo deve permitir ao usuário a gerenciar sua conta. \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Requisitos funcionais do aplicativo guia digital}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Requisito Funcional} & \textbf{Descrição} \\
+%         \hline
+%         01 & O aplicativo deve permitir ao usuário a configurar um idioma. \\
+%         \hline
+%         02 & O aplicativo deve permitir ao usuário a criar uma conta. \\
+%         \hline
+%         03 & O aplicativo deve permitir ao usuário a acessar sua conta. \\
+%         \hline
+%         04 & O aplicativo deve permitir ao usuário escolher um dos \textit{tours}. \\
+%         \hline
+%         05 & O aplicativo deve comentar sobre sobre a obra ao se aproximar de um ponto de sensoriamento. \\
+%         \hline
+%         06 & O aplicativo deve permitir ao usuário responder quizzes. \\
+%         \hline
+%         07 & O aplicativo deve permitir ao usuário favoritar obras. \\
+%         \hline
+%         08 & O aplicativo deve permitir ao usuário controlar o do áudio do guia. \\
+%         \hline
+%         09 & O aplicativo deve permitir ao usuário receber emblemas. \\
+%         \hline
+%         10 & O aplicativo deve permitir ao usuário consultar o seu desempenho dos quizzes. \\
+%         \hline
+%         11 & O aplicativo deve permitir ao usuário compartilhar os resultados das dos seus quizzes em redes sociais. \\
+%         \hline
+%         12 & O aplicativo deve permitir ao usuário avaliar o museu e o aplicativo.  \\
+%         \hline
+%         13 & O aplicativo deve permitir ao usuário realizar compras.  \\ 
+%         \hline
+%         14 & O aplicativo deve permitir ao usuário entrar em contato com o suporte. \\
+%         \hline
+%         05 & O aplicativo deve permitir ao usuário a gerenciar sua conta. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RequisitosFuncionaisGuiaDigital}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+O quadro \ref{tab:RequisitosNaoFuncionaisAplicativo} apresenta os requisitos não funcionais do aplicativo guia digital para os visitantes.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Requisitos não funcionais do aplicativo guia digital}
+\label{tab:RequisitosNaoFuncionaisAplicativo}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Requisito Não-funcional} & \textbf{Descrição} \\
+        \hline
+        01 & O aplicativo deve executar em celulares Android e IOS. \\
+        \hline
+        02 & O aplicativo deve permitir o usuário de percorrer o \textit{tour} do aplicativo apenas dentro do museu. \\
+        \hline
+        03 & O aplicativo deve executar conectado à internet. \\
+        \hline
+        04 & O aplicativo deve atender os padrões do idioma PT-BR. \\
+        \hline
+        05 & O aplicativo deve utilizar o banco de dados MongoDB no back-end. \\
+        \hline
+        06 & O back-end deve ser desenvolvido em Node.js. \\
+        \hline
+        07 & O front-end deve ser desenvolvido em Flutter. \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Requisitos não funcionais do aplicativo guia digital}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Requisito Não-funcional} & \textbf{Descrição} \\
+%         \hline
+%         01 & O aplicativo deve executar em celulares Android e IOS. \\
+%         \hline
+%         02 & O aplicativo deve permitir o usuário de percorrer o \textit{tour} do aplicativo apenas dentro do museu. \\
+%         \hline
+%         03 & O aplicativo deve executar conectado à internet. \\
+%         \hline
+%         04 & O aplicativo deve atender os padrões do idioma PT-BR. \\
+%         \hline
+%         05 & O aplicativo deve utilizar o banco de dados MongoDB no back-end. \\
+%         \hline
+%         06 & O back-end deve ser desenvolvido em Node.js. \\
+%         \hline
+%         07 & O front-end deve ser desenvolvido em Flutter. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RequisitosNaoFuncionaisAplicativo}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+O quadro \ref{tab:RegrasDeNegocioAplicativo} apresenta as regras de negócio do aplicativo guia digital para visitantes.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Regras de negócio do aplicativo guia digital para visitantes}
+\label{tab:RegrasDeNegocioAplicativo}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Regras de negócio} & \textbf{Descrição} \\
+        \hline
+        01 & Para realizar o cadastro, o usuário deve fornecer nome completo, email, cpf, data de nascimento, celular e endereço. \\
+        \hline
+        02 & Para se conectar, o usuário deve fornecer e-mail e senha. \\
+        \hline
+        03 & Para gerenciar sua conta, o usuário deve estar autenticado no aplicativo. \\
+        \hline
+        04 & Para favoritar uma obra, o usuário deve estar autenticado no aplicativo. \\
+        \hline
+        05 & Para iniciar o \textit{tour}, o usuário deve estar nas dependências do museu. \\
+        \hline
+        06 & O aplicativo deve possuir diferentes modalidades de \textit{tour}.  \\
+        \hline
+        07 & Para obter seu emblema, é necessário finalizar o quiz. \\
+        \hline
+        08 & Para visualizar a loja, o usuário deve estar autenticado. \\
+        \hline
+        09 & Para selecionar um idioma alternativo ao português, o usuário deve escolher nas configurações nativa do aparelho. \\
+        \hline
+        10 & Para  adicionar um cupom de desconto, o usuário deve estar autenticado e na página de pagamento com os produtos já adicionados. \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Regras de negócio do aplicativo guia digital para visitantes}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Regras de negócio} & \textbf{Descrição} \\
+%         \hline
+%         01 & Para realizar o cadastro, o usuário deve fornecer nome completo, email, cpf, data de nascimento, celular e endereço. \\
+%         \hline
+%         02 & Para se conectar, o usuário deve fornecer e-mail e senha. \\
+%         \hline
+%         03 & Para contatar o suporte o usuário deve abrir um ticket. \\
+%         \hline
+%         04 &  Para gerenciar sua conta, o usuário deve estar logado no sistema. \\
+%         \hline
+%         05 & Para favoritar uma obra, o usuário deve estar logado no sistema. \\
+%         \hline
+%         06 & Para avaliar o museu, o usuário deve ter completado o um \textit{tour}. \\
+%         \hline
+%         07 & Para iniciar o \textit{tour}, o usuário deve estar nas dependências do museu. \\
+%         \hline
+%         08 & O aplicativo deve possuir diferentes modalidades de \textit{tour}.  \\
+%         \hline
+%         09 & Para compartilhar seu desempenho dos quizzes, é necessário ter completado o mesmo. \\
+%         \hline
+%         10 & Para realizar uma compra, o usuário deve estar autenticado. \\
+%         \hline
+%         11 & Para selecionar um idioma alternativo ao português, o usuário deve escolher uma opção no menu. \\
+%         \hline
+%         12 & Caso o guia seja colocado próximo de um novo ponto de interesse com a execução de um áudio em andamento, o usuário deve poder escolher entre continuar com o áudio atual ou iniciar o texto do novo ponto. \\
+%         \hline
+%         13 & Para  adicionar um cupom de desconto, o usuário deve estar autenticado e na página de pagamento com os produtos já adicionados. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RegrasDeNegocioAplicativo}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+\newpage
+\noindent
+\textbf{Diagrama de casos de uso}
+
+A Figura \ref{fig:Aplicativo/DiagramasDeSequencia} apresenta o diagrama de casos de uso do aplicativo para visitantes. A expansão dos casos de uso podem ser consultadas no Apêndice A1 - expansão de casos de uso aplicativo para visitantes. 
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama de casos de uso do aplicativo para visitantes}
+    % \caption*{Fonte: Autor, 2022}
+    \fbox{
+         \parbox{0.975\textwidth}{
+            \centering
+            \includegraphics[width=0.975\textwidth]{images/Aplicativo/new2-DiagramaDeCasosDeUso.jpg}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:Aplicativo/DiagramasDeSequencia}
+\end{figure}
+
+% \noindent
+% \textbf{Diagrama de sequência}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC01} apresenta o diagrama de sequência do caso de uso UC01, referente a alteração de idioma padrão.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC01 - Alterar idioma padrão}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/new-UC01.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC01}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC02} apresenta o diagrama de sequência do caso de uso UC02, referente à criação de contas.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC02 - Criar conta}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC02.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC02}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC03} apresenta o diagrama de sequência do caso de uso UC03, referente à autenticação de administradores.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC03 - Autenticação}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC03.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC03}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC04} apresenta o diagrama de sequência do caso de uso UC04, referente à escolha do \textit{tour}.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC04 - Seleciona \textit{tour}}
+%     \fbox{
+%          \parbox{0.875\textwidth}{
+%             \centering
+%             \includegraphics[width=0.875\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC04.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC04}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC05} apresenta o diagrama de sequência do caso de uso UC05, referente à escutar as obras.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC05 - Escuta sobre a obra}
+%     \fbox{
+%          \parbox{0.775\textwidth}{
+%             \centering
+%             \includegraphics[width=0.775\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC05.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC05}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC06} apresenta o diagrama de sequência do caso de uso UC06, referente aos \texit{quizzes}.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC06 - Responder \texit{quizzes}}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC06.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC06}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC07} apresenta o diagrama de sequência do caso de uso UC07, referente a favoritas as obras.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC07 - Favoritas obras}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC07.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC07}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC08} apresenta o diagrama de sequência do caso de uso UC08, referente ao controle de áudio.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC08 - Controla áudio}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/new-UC08.jpg}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC08}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC09} apresenta o diagrama de sequência do caso de uso UC09, referente ao recebimento de emblemas.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC09 - Recebe emblemas}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC09.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC09}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC10} apresenta o diagrama de sequência do caso de uso UC10, referente a consulta do desempenho de \textit{quizzes} respondidos.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC10 - Consulta de desempenho de \textit{quizzes}}
+%     \fbox{
+%          \parbox{0.875\textwidth}{
+%             \centering
+%             \includegraphics[width=0.875\textwidth]{images/Aplicativo/DiagramasDeSequencia/new-UC10.jpg}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC10}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC11} apresenta o diagrama de sequência do caso de uso UC11, referente ao compartilhamento de desempenho.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC11 - Compartilha desempenho}
+%     \fbox{
+%          \parbox{0.875\textwidth}{
+%             \centering
+%             \includegraphics[width=0.875\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC11.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC11}
+% \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC12} apresenta o diagrama de sequência do caso de uso UC12, referente à consulta de obras favoritas.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC12 - Consulta favoritos}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC12.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC12}
+% \end{figure}
+
+% % A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC13} apresenta o diagrama de sequência do caso de uso UC13, referente à avaliação do aplicativo.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Diagrama de sequência UC13 - Avalia o aplicativo}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC13.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:Aplicativo/DiagramasDeSequenciaUC13}
+% % \end{figure}
+
+% % A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC14} apresenta o diagrama de sequência do caso de uso UC14, referente a compras.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Diagrama de sequência UC14 - Realiza compra}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC14.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:Aplicativo/DiagramasDeSequenciaUC14}
+% % \end{figure}
+
+% % A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC15} apresenta o diagrama de sequência do caso de uso UC15, referente ao contato com o suporte.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Diagrama de sequência UC15 - Contata suporte}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC15.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:Aplicativo/DiagramasDeSequenciaUC15}
+% % \end{figure}
+
+% A Figura \ref{fig:Aplicativo/DiagramasDeSequenciaUC16} apresenta o diagrama de sequência do caso de uso UC13, referente ao gerenciamento da conta.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC13 - Gerencia conta}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/Aplicativo/DiagramasDeSequencia/UC16.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/DiagramasDeSequenciaUC16}
+% \end{figure}
+
+\textbf{Design de telas}
+
+O design das telas foi desenvolvido pela acadêmica Louis Lane Zelinda Da Silva, apresentado em seu Trabalho de Iniciação Científica do curso de Design Gráfico na Univali. A ferramenta escolhida para a criação das telas por ela foi o Adobe XD. 
+
+A Figura \ref{fig:primeiroPrototipo} exibe a tela relacionada ao histórico do museu, juntamente com o fluxo entre os pontos de sensoriamento.
+
+% Na Figura \ref{fig:primeiroPrototipo} pode ser visto o protótipo de tela referente ao histórico do museu, como também o fluxo entre os pontos de sensoriamento.
+
+% \begin{figure}[H]
+%     \centering
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/historia_movi.png}
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/primeiro_ponto.png}
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/segundo_ponto.png}
+%     }}
+%     \caption{Prototipagem das primeiras seções}
+%     \label{1) Historia do museu, 2) Primeiro ponto de sensoriamento, 3) Segundo ponto de sensoriamento}
+%     \vspace{-0.3cm}
+%     \label{fig:primeiroPrototipo}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \caption{Design de tela das primeiras seções}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Historia do museu]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/historia_movi.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Ala Auzl]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/primeiro_ponto.png}}}
+            
+            \qquad
+        
+            \subfloat[\centering Ala Vermelha]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/segundo_ponto.png}}}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:primeiroPrototipo}
+\end{figure}
+
+Na Figura \ref{fig:segundoPrototipo} pode-se observar a tela de menu, o primeiro \textit{quizz} e a tela de resultado do \textit{quizz}.
+
+% \begin{figure}[H]
+%     \centering
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/menu.png}
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/quizz_1.png}
+%             \includegraphics[height=0.675\textwidth]{images/prototipo/ala_completa.png}
+%     }}
+%     \caption{1) Menu, 2) Quizz, 3) Resultado do quizz}
+%     \vspace{-0.3cm}
+%     \label{fig:segundoPrototipo}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \caption{Design das demais telas}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Menu]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/menu.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Quizz]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/quizz_1.png}}}
+            
+            \qquad
+        
+            \subfloat[\centering Ala completa]
+            {{\includegraphics[height=0.605\textwidth]{images/prototipo/ala_completa.png}}}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:segundoPrototipo}
+\end{figure}
+
+As telas desenvolvidas podem ser acessadas por meio do link: \linebreak
+\textcolor{blue}{\href{https://xd.adobe.com/view/5a224dc4-5ca4-4ef4-bf4d-5fa8228a561f-0f71}{https://xd.adobe.com/view/5a224dc4-5ca4-4ef4-bf4d-5fa8228a561f-0f71}}.
+
+\subsubsection{Aplicativo para Administradores}
+
+Nessa subseção, será verificado os requisitos funcionais, requisitos não funcionais, casos de uso, regras de negócio e diagramas de sequência do aplicativo para administradores.
+
+\noindent
+\textbf{Especificação dos requisitos}
+
+O quadro \ref{tab:RequisitosFuncionaisSistemaWeb} apresenta os requisitos funcionais do aplicativo para os administradores.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Requisitos funcionais do aplicativo administrativo}
+\label{tab:RequisitosFuncionaisSistemaWeb}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Requisito Funcional} & \textbf{Descrição} \\
+        \hline
+        01 & O aplicativo deve permitir ao administrador criar novos administradores. \\
+        \hline
+        02 & O aplicativo deve permitir ao administrador acessar sua conta. \\
+        \hline
+        03 & O aplicativo deve permitir ao administrador cadastrar novos \textit{tours}. \\
+        \hline
+        04 & O aplicativo deve permitir ao administrador configurar os pontos de interesse \\
+        \hline
+        05 & O aplicativo deve permitir ao administrador configurar as falas. \\
+        \hline
+        06 & O aplicativo deve permitir ao administrador criar quizzes; \\
+        % 06 & O aplicativo deve permitir ao administrador simular os \textit{tours}; \\
+        % \hline
+        % 07 & O aplicativo deve permitir ao administrador criar quizzes; \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Requisitos funcionais do aplicativo guia digital}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Requisito Funcional} & \textbf{Descrição} \\
+%         \hline
+%         01 & O sistema deve permitir ao administrador a criar novos administradores. \\
+%         \hline
+%         02 & O sistema deve permitir ao administrador a acessar sua conta. \\
+%         \hline
+%         03 & O sistema deve permitir ao administrador a contatar o suporte. \\
+%         \hline
+%         04 & O sistema deve permitir ao administrador a cadastrar novos pontos no \textit{tour}. \\
+%         \hline
+%         05 & O sistema deve permitir ao administrador a configurar novas falas para pontos existentes. \\
+%         \hline
+%         06 & O sistema deve permitir ao administrador a criar \textit{tours} diferentes. \\
+%         \hline
+%         07 & O sistema deve permitir ao administrador simular os \textit{tours}; \\
+%         \hline
+%         08 & O sistema deve permitir ao administrador criar quizzes; \\
+%         \hline
+%         09 & O sistema deve permitir ao administrador criar alas. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RequisitosFuncionaisSistemaWeb}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+O quadro \ref{tab:RequisitosNaoFuncionaisSistemaWeb} apresenta os requisitos não funcionais do aplicativo para os administradores.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Requisitos não funcionais do aplicativo administrador}
+\label{tab:RequisitosNaoFuncionaisSistemaWeb}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Requisito Não-funcional} & \textbf{Descrição} \\
+        \hline
+        01 & O aplicativo deve executar dispositivos móveis. \\
+        \hline
+        02 & O aplicativo deve executar conectado a internet. \\
+        \hline
+        03 & O aplicativo deve utilizar o banco de dados MongoDB no back-end. \\
+        \hline
+        04 & O aplicativo deve ser desenvolvido em Flutter. \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Requisitos não funcionais do aplicativo guia digital}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Requisito Não-funcional} & \textbf{Descrição} \\
+%         \hline
+%         01 & O sistema deve executar ambiente web. \\
+%         \hline
+%         02 & O sistema deve executar conectado a internet. \\
+%         \hline
+%         03 & O sistema deve utilizar o banco de dados MongoDB no back-end. \\
+%         \hline
+%         04 & O back-end deve ser desenvolvido em Node.js. \\
+%         \hline
+%         05 & O front-end deve ser desenvolvido em Flutter Web. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RequisitosNaoFuncionaisSistemaWeb}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+O quadro \ref{tab:RegrasDeNegocioSistemaWeb} apresenta as regras de negócio do aplicativo administrador.
+
+\begin{longtable}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+\caption{Regras de negócio do aplicativo administrador}
+\label{tab:RegrasDeNegocioSistemaWeb}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Regras de negócio} & \textbf{Descrição} \\
+        \hline
+        01 & Para acessar o menu de configurações, o administrador deve estar autenticado no aplicativo. \\
+        \hline
+        02 & Para se conectar ao aplicativo, o administrador deve fornecer e-mail e senha. \\
+        \hline
+        03 & O administrador deve estar autenticado para poder utilizar o aplicativo. \\
+        \hline
+        % 04 & Para entrar em contato com o suporte, o administrador deve abrir um chamado. \\
+        % \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Regras de negócio do sistema de administradores}
+%     \begin{tabular}{|m{0.15\textwidth}|m{0.76\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Regras de negócio} & \textbf{Descrição} \\
+%         \hline
+%         01 & Para realizar o cadastro de novos administradores, o administrador deve estar logado no sistema. \\
+%         \hline
+%         02 & Para se conectar ao painel administrativo, o administrador deve fornecer e-mail e senha. \\
+%         \hline
+%         03 & O administrador deve estar autenticado para poder utilizar o sistema. \\
+%         \hline
+%         04 & Para entrar em contato com o suporte, o administrador deve abrir um chamado. \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:RegrasDeNegocioSistemaWeb}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+\pagebreak
+\noindent
+\textbf{Diagrama de casos de uso}
+
+A figura \ref{fig:sistemaAdministrativo/DiagramasDeSequencia} apresenta o diagrama de casos de uso do aplicativo para administradores. A expansão dos casos de uso podem ser consultadas no Apêndice A2 - expansão de casos de uso aplicativo para administradores. 
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama de casos de uso do aplicativo administrativo}
+    \fbox{
+         \parbox{0.975\textwidth}{
+            \centering
+            \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/new-DiagramaDeCasosDeUso.jpg}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:sistemaAdministrativo/DiagramasDeSequencia}
+\end{figure}
+
+% \noindent
+% \textbf{Expansão de casos de uso}
+
+% \noindent
+% \textbf{Diagrama de Sequência}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC01} apresenta o diagrama de sequência do caso de uso UC01, referente à criação de administrador.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC01 - Criação de administrador}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/new-UC01.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC01}
+% \end{figure}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC02} apresenta o diagrama de sequência do caso de uso UC02, referente a autenticação.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC02 - Realiza Autenticação}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/UC02.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC02}
+% \end{figure}
+
+% % A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC03} apresenta o diagrama de sequência do caso de uso UC03, referente ao contato com o suporte.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Diagrama de sequência UC03 - Contatar suporte}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/UC03.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC03}
+% % \end{figure}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC04} apresenta o diagrama de sequência do caso de uso UC03, referente a criação de \textit{tours}.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC03 - Criar \textit{tour}}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/UC04.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC04}
+% \end{figure}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC05} apresenta o diagrama de sequência do caso de uso UC04, referente ao cadastro de pontos de interesse.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC04 - Cadastra pontos de interesse}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/UC05.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC05}
+% \end{figure}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC06} apresenta o diagrama de sequência do caso de uso UC05, referente ao cadastro de falas.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC05 - Cadastrar falas}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/new-UC05.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC06}
+% \end{figure}
+
+% % A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC07} apresenta o diagrama de sequência do caso de uso UC06, referente à simulação de \textit{tours}.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Diagrama de sequência UC06 - Simular \textit{tour}}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/UC07.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC07}
+% % \end{figure}
+
+% A Figura \ref{fig:SistemaAdministrativo/DiagramasDeSequenciaUC08} apresenta o diagrama de sequência do caso de uso UC06, referente à criação de quizzes.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de sequência UC06 - Criar quizz}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/DiagramasDeSequencia/new-UC06.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:SistemaAdministrativo/DiagramasDeSequenciaUC08}
+% \end{figure}
+
+% \noindent
+% % \textbf{Protótipo}
+
+% % O protótipo parcial foi desenvolvido através da ferramenta de prototipagem Figma, na qual possui um plano grátis que atende as necessidades deste trabalho.
+
+% % Para o protótipo do painel administrativo, serão apresentadas algumas telas do sistema. 
+
+% % A Figura \ref{fig:SistemaAdministrativo/VisaoGeral} apresenta a tela de visão geral do sistema.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Sistema administrativo - Visão geral}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/prototipo/VisaoGeral.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:SistemaAdministrativo/VisaoGeral}
+% % \end{figure}
+
+% % A Figura \ref{fig:SistemaAdministrativo/Tickets} apresenta a tela de tickets do suporte.
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \caption{Sistema administrativo - Tickets}
+% %     \fbox{
+% %          \parbox{0.975\textwidth}{
+% %             \centering
+% %             \includegraphics[width=0.975\textwidth]{images/SistemaAdministrativo/prototipo/Tickets.png}
+% %     }}
+% %     \vspace{-0.3cm}
+% %     \label{fig:SistemaAdministrativo/Tickets}
+% % \end{figure}
+
+% % As telas desenvolvidas podem ser acessadas através do link abaixo: \linebreak \textcolor{blue}{\href{https://www.figma.com/file/h6wDbYG9HBzTxGuO1K39IW/Admin?node-id=0\%3A1}{https://www.figma.com/file/h6wDbYG9HBzTxGuO1K39IW/Admin?node-id=0\%3A1}}. 
+
+\subsubsection{\protect\textit{Back-end} da Aplicação}
+
+A documentação da API foi criada utilizando a plataforma Swagger, na qual fornece um editor com interface gráfica e renderização, facilitando testes e validações de API REST. A documentação no Swagger é gerada através de um arquivo de configuração Yaml, proporcionando uma representação visual clara e organizada das API endpoints, seus parâmetros, e respostas associadas. Essa abordagem simplifica a compreensão da estrutura da API, e facilita a colaboração entre desenvolvedores ao fornecer uma documentação acessível e abrangente.
+
+Os \textit{endpoints} contemplam as necessidades do MVP que são utilizados neste trabalho. As rotas pode ser visualizadas no seguinte link: \newline
+\textcolor{blue}{\url{https://app.swaggerhub.com/apis/STEPHENAPOLINARIO_1/MuseoAPI/1.0.0}}
+
+% As rotas da API podem ser visualizadas utilizando a plataforma Postman, na qual fornece um editor com interface gráfica e renderização de forma eficaz, facilitando muito para testes e validações de API REST. O Postman é uma plataforma de API para criar e usar APIs. O Postman simplifica cada etapa do ciclo de vida da API e agiliza a colaboração para que você possa criar APIs melhores - mais rapidamente. \cite{Postman}.
+
+% Os \textit{endpoints} contemplam as necessidades do MVP que são utilizados neste trabalho. As rotas pode ser visualizadas no seguinte link: \newline \textcolor{blue}{\href{https://www.postman.com/gold-eclipse-150862/workspace/public-museo-admin/request/30574611-6c9cb266-58ec-49e6-bf8b-7f8669c3eca4}{https://www.postman.com/gold-eclipse-150862/workspace/public-museo-admin/request/30574611-6c9cb266-58ec-49e6-bf8b-7f8669c3eca4}}. 
+
+% A documentação da API foi criada utilizando a plataforma Swagger, na qual fornece um editor com interface gráfica e renderização de forma eficaz, facilitando muito para testes e validações de API REST. O Swagger Editor ajuda a visualizar a API durante a gravação e elimina erros iniciais nas suas especificações \cite{Swagger:WhatIs}.
+
+% Os \textit{endpoints} documentados nesta plataforma, contemplam as necessidades do MVP, e dão início aos \textit{endpoints} que serão utilizados no TCC III. A documentação gráfica no Swagger é gerada através de um arquivo de configuração Yaml, e o mesmo pode ser conferido através do seguinte link: \textcolor{blue}{\href{https://app.swaggerhub.com/apis/STEPHENMIICHAELSWAGG/TCC2/0.0.1}{https://app.swaggerhub.com/apis/STEPHENMIICHAELSWAGG/TCC2/0.0.1}}. 

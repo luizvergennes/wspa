@@ -1,0 +1,79 @@
+@startuml api_servers
+!theme plain
+skinparam componentStyle rectangle
+skinparam rectangleBorderColor #2196F3
+skinparam rectangleBackgroundColor #E3F2FD
+
+title Endpoints da API REST - Recurso /servers
+
+rectangle "POST /servers" as POST_S {
+  usecase "Registrar Servidor" as UC_POST_S
+}
+
+rectangle "GET /servers" as GET_S_ALL {
+  usecase "Listar Todos os Servidores" as UC_GET_ALL
+}
+
+rectangle "GET /servers/:id" as GET_S_ID {
+  usecase "Obter Servidor por ID" as UC_GET_ID
+}
+
+rectangle "PUT /servers/:id" as PUT_S {
+  usecase "Atualizar Servidor" as UC_PUT
+}
+
+rectangle "DELETE /servers/:id" as DEL_S {
+  usecase "Deletar Servidor" as UC_DEL
+}
+
+note right of POST_S
+  **Request Body:**
+  {
+    "name": "Nginx Alpine",
+    "containerImage": "nginx:alpine",
+    "route": "/",
+    "containerOptions": {
+      "memory": "512m",
+      "cpus": "1.0"
+    }
+  }
+
+  **Response:** 201 Created
+  **Validação:** Docker image format
+  **Errors:** 400 (validação), 500
+end note
+
+note right of GET_S_ALL
+  **Response:** 200 OK
+  Array de ServerConfig
+
+  **Errors:** 500
+end note
+
+note right of GET_S_ID
+  **Response:** 200 OK
+  ServerConfig object
+
+  **Errors:** 404, 500
+end note
+
+note right of PUT_S
+  **Request Body:**
+  Campos a atualizar
+  (name, containerImage,
+   route, containerOptions)
+
+  **Response:** 200 OK
+  **Errors:** 400, 404, 500
+end note
+
+note right of DEL_S
+  **Response:** 200 OK
+  { "message": "Deleted" }
+
+  **Errors:** 404, 500
+  **Bloqueio:** Se houver
+  test runs ativos
+end note
+
+@enduml

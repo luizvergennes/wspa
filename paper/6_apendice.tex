@@ -1,0 +1,433 @@
+% \cleardoublepage
+% \chapter{APÊNDICE}
+% \label{cap:appendice}
+
+% \section{Apêndice A - Especificações Técnicas Detalhadas da Ferramenta WSPA Beta}
+
+% \subsection{A.1 Configurações de Containers dos Servidores Web}
+
+% \subsubsection{A.1.1 Dockerfile do Apache HTTP Server}
+
+% O container Apache foi configurado com otimizações específicas para análise de desempenho, baseado na imagem oficial httpd:2.4-alpine. A configuração implementa o módulo MPM Prefork com parâmetros ajustados para suportar alta concorrência. O parâmetro StartServers (inicialização de servidores) é configurado em 8 processos iniciais, MinSpareServers (mínimo de servidores em espera) em 5 para garantir disponibilidade imediata, MaxSpareServers (máximo de servidores em espera) em 20 para controle de recursos e MaxRequestWorkers (máximo de trabalhadores por requisição) em 400 para suporte a carga elevada.
+
+% Os módulos essenciais habilitados incluem mod\_deflate para compressão automática de conteúdo, reduzindo o tráfego de rede, mod\_expires para definição de cabeçalhos de cache apropriados, mod\_rewrite para flexibilidade no roteamento de requisições e mod\_status para exposição de métricas internas do servidor. A configuração de registro de eventos (logging) foi personalizada para incluir tempos de resposta detalhados, tamanhos de requisição e resposta, além de códigos de status, informações fundamentais para análise de desempenho.
+
+% O sistema de verificação de integridade (\textit{health check}) implementado utiliza um ponto de acesso dedicado (\textit{endpoint}) que retorna não apenas o status operacional do servidor, mas também métricas instantâneas de uso de recursos, permitindo monitoramento contínuo da saúde do container durante a execução dos testes de carga.
+
+% \subsubsection{A.1.2 Dockerfile do Nginx}
+
+% O container Nginx utiliza a imagem nginx:1.20-alpine como base, com configurações específicas para maximização de desempenho. O número de processos de trabalho (\textit{worker processes}) é configurado automaticamente baseado no número de CPUs (Unidades Centrais de Processamento) disponíveis do sistema host, garantindo utilização otimizada dos recursos. O parâmetro worker\_connections é definido em 4096 conexões simultâneas por trabalhador (\textit{worker}), permitindo suporte a alta concorrência.
+
+% As funcionalidades avançadas habilitadas incluem suporte nativo a HTTP/2 para melhor multiplexação de conexões e redução de latência, compressão gzip configurada com nível 6 para balanceamento entre taxa de compressão e uso de CPU, e cache de arquivos abertos (\textit{open file cache}) para redução significativa de operações de entrada/saída (I/O) em conteúdo estático. O sistema de limitação de taxa (\textit{rate limiting}) foi configurado para prevenir sobrecarga durante testes extremos, mantendo a estabilidade operacional do servidor.
+
+% A configuração de registro de eventos (logging) estendida inclui informações detalhadas sobre tempo de resposta do upstream, tempo de requisição, bytes enviados e recebidos, permitindo análise granular de onde o tempo é efetivamente gasto no processamento de cada requisição.
+
+% \subsubsection{A.1.3 Dockerfile do LiteSpeed}
+
+% O container LiteSpeed apresentou desafios únicos devido à sua arquitetura proprietária e características específicas. Utilizando a imagem litespeedtech/openlitespeed:latest, foi necessário desenvolver configurações customizadas que aproveitam as otimizações nativas do servidor. O parâmetro maxConnections (máximo de conexões) foi definido em 10.000 conexões simultâneas, enableGzipCompress ativado com compressão dinâmica adaptativa, e o sistema de cache nativo configurado para armazenamento inteligente de respostas frequentes.
+
+% O suporte experimental a HTTP/3 QUIC (Quick UDP Internet Connections) foi habilitado para testes de desempenho com protocolos de nova geração, oferecendo percepções sobre comportamento futuro de aplicações web. O painel administrativo foi mantido ativo na porta 7080 para permitir monitoramento adicional durante os testes, embora isolado da rede de testes principal por questões de segurança e para evitar interferência nas medições.
+
+% \subsection{A.2 Scripts de Automação e Utilitários}
+
+% \subsubsection{A.2.1 Scripts de Gerenciamento de Containers}
+
+% O sistema WSPA Beta inclui um conjunto abrangente de scripts de automação para gerenciamento eficiente dos containers de teste. O script docker-manager.sh implementa funcionalidades para criação, inicialização, parada e destruição automatizada dos containers, incluindo limpeza de recursos e verificação de integridade (health check).
+
+% O script network-manager.sh gerencia a criação e configuração das três redes Docker especializadas: rede principal para comunicação entre componentes do sistema, rede de testes para isolamento dos servidores durante execução, e rede isolada para operações de manutenção e backup. Este script garante isolamento completo entre diferentes execuções de teste, reforçando a segurança e a reprodutibilidade dos experimentos.
+
+% O resource-manager.sh monitora e controla o uso de recursos do sistema, implementando limites dinâmicos de CPU e memória por container baseados na disponibilidade total do sistema host. Este script previne que testes de alta carga comprometam a estabilidade do sistema operacional subjacente.
+
+% \subsubsection{A.2.2 Scripts de Coleta de Métricas}
+
+% O metrics-collector.sh implementa a coleta automatizada de métricas do sistema operacional e dos containers, utilizando ferramentas nativas do Docker e comandos do sistema Linux. A coleta abrange uso de CPU por núcleo e agregado, consumo de memória RSS (Resident Set Size), heap e buffers, estatísticas detalhadas de entrada/saída (I/O) de rede incluindo pacotes e bytes transferidos, e latência de disco quando relevante para o teste.
+
+% O log-parser.sh processa automaticamente os registros de acesso e erro (logs) dos servidores web, extraindo métricas específicas como tempo de resposta por requisição, códigos de status, tamanho de resposta e padrões de erro. Este script normaliza os formatos de log diferentes de cada servidor para permitir comparação direta.
+
+% O data-aggregator.sh consolida dados de múltiplas fontes, calculando estatísticas descritivas, percentis de latência e detectando valores atípicos (outliers) utilizando métodos estatísticos robustos. O script implementa algoritmos de detecção de anomalias baseados em Z-score modificado e análise de quartis, reforçando a confiabilidade dos resultados.
+
+% \subsection{A.3 Configurações de Integração com Playwright}
+
+% \subsubsection{A.3.1 Templates de Scripts de Simulação}
+
+% O sistema oferece templates pré-configurados para diferentes cenários de teste com Playwright. O template basic-navigation.js implementa navegação simples entre páginas com medição de tempos de carregamento completo. O template form-interaction.js simula preenchimento de formulários complexos, incluindo validação de campos e submissão de dados.
+
+% O template dynamic-content.js testa carregamento de conteúdo dinâmico via AJAX, medindo tempos de resposta de APIs e renderização de elementos. O template heavy-media.js simula carregamento de conteúdo multimídia pesado, incluindo imagens de alta resolução e vídeos, permitindo análise de desempenho sob diferentes tipos de carga.
+
+% Cada template inclui configurações específicas para coleta de métricas de navegador, incluindo tempos de renderização, uso de memória JavaScript, e estatísticas de rede do lado cliente. Os scripts são parametrizáveis, permitindo ajuste de concorrência, duração e tipos de interação sem necessidade de modificação de código.
+
+% \subsubsection{A.3.2 Sistema de Validação de Scripts}
+
+% O validation-engine.js implementa verificação automática de scripts Playwright antes da execução, identificando problemas de sintaxe, dependências ausentes e configurações inválidas. O sistema valida compatibilidade entre versões de navegador e requisitos específicos dos scripts.
+
+% O desempenho-monitor.js acompanha a execução dos scripts Playwright em tempo real, detectando travamentos, timeouts excessivos e consumo anômalo de recursos. Este componente permite interrupção automática de scripts problemáticos que poderiam comprometer a validade dos testes.
+
+% \subsection{A.4 API REST - Documentação Completa dos Endpoints}
+
+% \subsubsection{A.4.1 Endpoints de Configuração de Testes}
+
+% O endpoint POST /api/v1/tests/configure aceita configurações completas de teste no formato JSON, incluindo parâmetros de concorrência, duração, servidores alvo e scripts Playwright opcionais. A validação de entrada utiliza schemas Zod para garantir integridade dos dados e prevenção de configurações inválidas.
+
+% O endpoint GET /api/v1/tests/templates retorna templates predefinidos para diferentes cenários de teste, incluindo configurações otimizadas para análise de conteúdo estático, dinâmico e aplicações complexas. Cada template inclui documentação detalhada dos parâmetros e resultados esperados.
+
+% O endpoint PUT /api/v1/tests/:id/update permite modificação de configurações de testes existentes, com validação de compatibilidade para evitar alterações que invalidem resultados históricos. O sistema mantém versionamento automático de configurações para rastreabilidade completa.
+
+% \subsubsection{A.4.2 Endpoints de Execução e Monitoramento}
+
+% O endpoint POST /api/v1/tests/start inicia execução de testes baseada na configuração fornecida, retornando identificador único para acompanhamento e URLs para monitoramento em tempo real via WebSocket. A resposta inclui estimativa de duração baseada em execuções similares anteriores.
+
+% O endpoint GET /api/v1/tests/:id/status fornece informações detalhadas sobre progresso de execução, incluindo servidor atual sendo testado, nível de concorrência aplicado, métricas parciais coletadas e indicadores de saúde do sistema. As informações são atualizadas em intervalos de 5 segundos.
+
+% O endpoint DELETE /api/v1/tests/:id/stop permite interrupção segura de testes em execução, garantindo que dados parciais sejam preservados e recursos do sistema sejam adequadamente liberados. O sistema executa limpeza automática de containers e redes temporárias.
+
+% \subsubsection{A.4.3 Endpoints de Análise e Exportação}
+
+% O endpoint GET /api/v1/tests/:id/results retorna resultados completos de execução, incluindo métricas agregadas, gráficos de tendência e análise comparativa quando aplicável. Os dados são formatados para consumo direto por interfaces web ou ferramentas de análise externa.
+
+% O endpoint POST /api/v1/tests/:id/export/:format gera exportações em formatos específicos (CSV, JSON, PDF), com templates customizáveis e filtros avançados. O sistema suporta exportação parcial baseada em critérios temporais ou tipos de métrica específicos.
+
+% O endpoint GET /api/v1/tests/compare permite comparação direta entre múltiplas execuções, retornando análise estatística de diferenças, gráficos comparativos e recomendações baseadas nos padrões identificados. A comparação inclui normalização de dados para diferentes configurações de teste.
+
+% \subsection{A.5 Banco de Dados - Esquemas e Índices}
+
+% \subsubsection{A.5.1 Coleções Principais do MongoDB}
+
+% A coleção test\_configurations armazena configurações completas de teste com versionamento automático, incluindo parâmetros de execução, scripts Playwright associados e metadados de criação. Índices compostos otimizam consultas por usuário, data de criação e tipo de configuração.
+
+% A coleção test\_executions mantém histórico completo de execuções, incluindo status, logs de progresso, métricas intermediárias e resultados finais. Índices especializados permitem consultas eficientes por período, servidor testado e status de execução.
+
+% A coleção performance\_metrics armazena dados brutos de desempenho com granularidade temporal, incluindo timestamps precisos, valores de métricas e metadados de contexto. O sistema implementa particionamento temporal automático para otimização de consultas e gerenciamento de espaço.
+
+% \subsubsection{A.5.2 Estratégias de Indexação e Otimização}
+
+% O sistema implementa índices compostos estratégicos para otimização de consultas frequentes, incluindo índices por combinações de usuário e período temporal, servidor e tipo de métrica, e status de execução com data de criação. Índices parciais reduzem overhead de armazenamento excluindo documentos com status temporários.
+
+% A estratégia de TTL (Time To Live) remove automaticamente dados temporários e logs de debug após períodos configuráveis, mantendo apenas resultados finais e métricas agregadas para análise histórica. O sistema permite configuração flexível de políticas de retenção baseadas em tipos de dados e requisitos de armazenamento.
+
+% \subsection{A.6 Configurações de Segurança e Isolamento}
+
+% \subsubsection{A.6.1 Políticas de Rede e Firewall}
+
+% O sistema implementa isolamento completo de rede através de VLANs virtuais Docker, garantindo que tráfego de teste não interfira com operações normais do sistema host. Regras de firewall específicas permitem apenas comunicação necessária entre componentes, bloqueando acesso externo não autorizado aos containers de teste.
+
+% As configurações de segurança incluem limitação de recursos por container para prevenção de ataques de negação de serviço, validação rigorosa de entrada para prevenir injeção de código malicioso, e auditoria completa de todas as operações do sistema com logs detalhados.
+
+% \subsubsection{A.6.2 Autenticação e Autorização}
+
+% O sistema de autenticação baseado em chaves de API implementa três níveis de permissão: read para consulta de dados e resultados, write para execução de testes e modificação de configurações, e admin para operações de gerenciamento do sistema e controle de usuários.
+
+% A rotação automática de chaves de API garante segurança continuada, com notificação antecipada aos usuários sobre expiração. O sistema mantém logs detalhados de acesso e operações para auditoria de segurança e compliance com políticas organizacionais.
+
+% \section{Apêndice B - Resultados Experimentais Detalhados}
+
+% \subsection{B.1 Benchmarks de Validação do Sistema}
+
+% \subsubsection{B.1.1 Testes de Sobrecarga (Overhead) do Sistema de Coleta}
+
+% Os testes de validação demonstraram que o sistema de coleta de métricas introduz sobrecarga (\textit{overhead}) mínima nas medições, com impacto inferior a 2\% na vazão máxima (\textit{throughput}) e menos de 5ms de latência adicional. Estes resultados confirmam que as medições refletem adequadamente o desempenho real dos servidores testados.
+
+% A validação incluiu comparação com ferramentas estabelecidas como Apache Bench e wrk, demonstrando correlação superior a 95\% nas métricas principais. Variações observadas ficaram dentro de margens de erro estatisticamente esperadas para ambientes de teste controlados, reforçando a confiabilidade dos resultados.
+
+% \subsubsection{B.1.2 Testes de Escalabilidade e Limites}
+
+% O sistema demonstrou capacidade de execução simultânea de até 5 testes independentes sem degradação significativa de desempenho, limitado principalmente por recursos de CPU (Unidade Central de Processamento) e memória do sistema host. A arquitetura permite escalabilidade horizontal por meio da distribuição de testes em múltiplos nós.
+
+% Testes de carga extrema identificaram limites práticos do sistema em aproximadamente 15.000 conexões simultâneas agregadas, ponto onde a contenção de recursos do sistema operacional host começa a afetar as medições. Estes limites são documentados para orientar usuários no planejamento de testes e dimensionamento de infraestrutura.
+
+% \subsection{B.2 Análise Comparativa Detalhada entre Servidores}
+
+% \subsubsection{B.2.1 Desempenho em Conteúdo Estático}
+
+% Os resultados experimentais confirmaram superioridade consistente do Nginx para servir conteúdo estático, com vazão (\textit{throughput}) 40\% superior ao Apache e 25\% superior ao LiteSpeed em cenários de alta concorrência. A eficiência do Nginx é atribuída à sua arquitetura orientada a eventos (\textit{event-driven}) e otimizações específicas para operações de I/O de arquivos.
+
+% O Apache demonstrou comportamento mais estável sob variações de carga, com menor desvio padrão nos tempos de resposta, característica valiosa para aplicações que priorizam previsibilidade sobre vazão máxima. O LiteSpeed apresentou desempenho intermediário, mas com vantagens em cenários específicos de cache dinâmico.
+
+% \subsubsection{B.2.2 Desempenho em Conteúdo Dinâmico}
+
+% Para conteúdo dinâmico gerado via Linguagem de Pré-processamento de Hipertexto (PHP), o LiteSpeed demonstrou vantagens significativas, especialmente em seu sistema de cache nativo e otimizações específicas para processamento de scripts. A vazão foi 30\% superior ao Apache e 15\% superior ao Nginx em aplicações PHP complexas.
+
+% O Apache manteve estabilidade superior em cenários de alta concorrência com processamento dinâmico, demonstrando menor degradação de desempenho quando o sistema atinge limites de recursos. O Nginx apresentou excelente desempenho para conteúdo dinâmico simples, mas com maior sensibilidade à complexidade dos scripts executados.
+
+% \subsection{B.3 Casos de Uso Específicos e Recomendações}
+
+% \subsubsection{B.3.1 Cenários de Aplicação Recomendados}
+
+% Com base nos resultados experimentais, o Nginx é recomendado para aplicações com predominância de conteúdo estático, APIs REST com alta frequência de requisições e cenários onde vazão máxima é prioritária. Sua eficiência em recursos o torna ideal para ambientes com limitações de hardware.
+
+% O Apache é indicado para ambientes que priorizam estabilidade e previsibilidade, aplicações com requisitos complexos de configuração e módulos, e cenários onde compatibilidade com software legado é fundamental. Sua maturidade e documentação extensa facilitam manutenção em equipes menos especializadas.
+
+% O LiteSpeed demonstra vantagens em aplicações PHP intensivas, ambientes com necessidades específicas de cache dinâmico e cenários onde licenciamento comercial é viável para obtenção de funcionalidades avançadas. Seu suporte nativo a HTTP/3 o posiciona bem para aplicações futuras.
+
+% \subsubsection{B.3.2 Considerações de Implementação}
+
+% A escolha entre servidores deve considerar não apenas desempenho bruto, mas também fatores como curva de aprendizado da equipe, requisitos de licenciamento, necessidades específicas de módulos e funcionalidades, e estratégia de longo prazo da organização.
+
+% O sistema WSPA Beta demonstrou eficácia em fornecer dados objetivos para estas decisões, eliminando tentativas e erros (\textit{guesswork}) e permitindo escolhas baseadas em evidências específicas para cada contexto de uso. A reprodutibilidade dos testes garante que decisões possam ser revisitadas e validadas conforme evoluem os requisitos, contribuindo para a robustez e confiabilidade das decisões técnicas.
+
+% \section{Apêndice C - Questionário de Avaliação da Curva de Aprendizado}
+
+% Este apêndice apresenta o instrumento completo de avaliação da curva de aprendizado desenvolvido para validar a usabilidade e facilidade de adoção da ferramenta WSPA Beta. O questionário foi estruturado em sete seções, combinando métricas quantitativas e qualitativas para análise abrangente da experiência do usuário. Os termos técnicos e estrangeiros são explicados na primeira ocorrência, conforme as normas acadêmicas.
+
+% \subsection{C.1 Instruções de Aplicação}
+
+% O questionário deve ser aplicado após o usuário ter tido contato inicial com a ferramenta WSPA Beta, preferencialmente após executar pelo menos um teste completo. O tempo estimado de preenchimento é de 10-15 minutos. As respostas devem ser coletadas de forma anônima para garantir honestidade nas avaliações.
+
+% \subsection{C.2 Questionário Estruturado}
+
+% \subsubsection{SEÇÃO A: Perfil do Usuário}
+
+% \textbf{A1. Qual é o seu nível de experiência com servidores web?}
+% \begin{itemize}
+%     \item[$\square$] Iniciante (0-1 ano de experiência)
+%     \item[$\square$] Intermediário (2-5 anos de experiência)
+%     \item[$\square$] Avançado (5+ anos de experiência)
+%     \item[$\square$] Especialista (10+ anos de experiência)
+% \end{itemize}
+
+% \textbf{A2. Qual é a sua função principal?}
+% \begin{itemize}
+%     \item[$\square$] Desenvolvedor Web Frontend (interface)
+%     \item[$\square$] Desenvolvedor Web Backend (retaguarda)
+%     \item[$\square$] Desenvolvedor Full Stack (ambos)
+%     \item[$\square$] Administrador de Sistemas
+%     \item[$\square$] Engenheiro DevOps
+%     \item[$\square$] Estudante
+%     \item[$\square$] Professor/Educador
+%     \item[$\square$] Outro: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+% \end{itemize}
+
+% \textbf{A3. Você já utilizou ferramentas de teste de desempenho antes?}
+% \begin{itemize}
+%     \item[$\square$] Nunca utilizei
+%     \item[$\square$] Utilizei ocasionalmente (1-3 vezes)
+%     \item[$\square$] Utilizo regularmente (mensal)
+%     \item[$\square$] Utilizo frequentemente (semanal)
+%     \item[$\square$] Sou especialista no assunto
+% \end{itemize}
+
+% \textbf{A4. Como você avalia sua satisfação com a ferramenta?}
+% \begin{itemize}
+%     \item[$\square$] Muito Insatisfeito
+%     \item[$\square$] Insatisfeito
+%     \item[$\square$] Neuto
+%     \item[$\square$] Satisfeito
+%     \item[$\square$] Muito Satisfeito
+% \end{itemize}
+
+% \subsubsection{SEÇÃO B: Experiência Inicial (Time to First Success)}
+
+% \textbf{B1. Quanto tempo você levou para executar seu primeiro teste com sucesso?}
+% \begin{itemize}
+%     \item[$\square$] Menos de 5 minutos
+%     \item[$\square$] 5-10 minutos
+%     \item[$\square$] 11-20 minutos
+%     \item[$\square$] 21-30 minutos
+%     \item[$\square$] 31-60 minutos
+%     \item[$\square$] Mais de 1 hora
+%     \item[$\square$] Ainda não consegui executar um teste completo
+% \end{itemize}
+
+% \textbf{B2. Durante a configuração inicial, você precisou consultar a documentação?}
+% \begin{itemize}
+%     \item[$\square$] Não precisei consultar
+%     \item[$\square$] Consultei brevemente (1-2 vezes)
+%     \item[$\square$] Consultei algumas vezes (3-5 vezes)
+%     \item[$\square$] Consultei frequentemente (6+ vezes)
+%     \item[$\square$] Dependia totalmente da documentação
+% \end{itemize}
+
+% \textbf{B3. Quantas tentativas foram necessárias até executar o primeiro teste com sucesso?}
+% \begin{itemize}
+%     \item[$\square$] 1 tentativa
+%     \item[$\square$] 2-3 tentativas
+%     \item[$\square$] 4-5 tentativas
+%     \item[$\square$] 6-10 tentativas
+%     \item[$\square$] Mais de 10 tentativas
+%     \item[$\square$] Ainda não consegui
+% \end{itemize}
+
+% \subsubsection{SEÇÃO C: Facilidade de Uso (Escala 1-5)}
+
+% \textit{1 = Muito Difícil | 2 = Difícil | 3 = Neutro | 4 = Fácil | 5 = Muito Fácil}
+
+% \textbf{C1. Configurar o ambiente de testes:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{C2. Selecionar parâmetros de teste (servidor, requisições, concorrência):}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{C3. Executar um teste básico:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{C4. Interpretar os resultados:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{C5. Comparar diferentes servidores:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{C6. Exportar relatórios (PDF, CSV, JSON):}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \subsubsection{SEÇÃO D: Progressão do Aprendizado}
+
+% \textbf{D1. Após usar o sistema, você se sente capaz de:}
+% \begin{itemize}
+%     \item[$\square$] Executar apenas testes básicos
+%     \item[$\square$] Configurar testes personalizados
+%     \item[$\square$] Comparar diferentes servidores eficientemente
+%     \item[$\square$] Interpretar métricas avançadas (ex: percentis, vazão, latência)
+%     \item[$\square$] Treinar outros usuários
+%     \item[$\square$] Ainda tenho dificuldades básicas
+% \end{itemize}
+
+% \textbf{D2. Quais funcionalidades você domina? (Marque todas que se aplicam)}
+% \begin{itemize}
+%     \item[$\square$] Configuração básica de testes
+%     \item[$\square$] Configuração avançada de parâmetros
+%     \item[$\square$] Execução de testes paralelos
+%     \item[$\square$] Análise de métricas de desempenho
+%     \item[$\square$] Comparação entre servidores
+%     \item[$\square$] Exportação de relatórios
+%     \item[$\square$] Interpretação de gráficos
+%     \item[$\square$] Detecção de gargalos
+%     \item[$\square$] Ainda não domino nenhuma
+% \end{itemize}
+
+% \textbf{D3. Em uma escala de 1-5, quão confiante você se sente usando a ferramenta?}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textit{(1 = Nada confiante | 5 = Muito confiante)}
+
+% \subsubsection{SEÇÃO E: Pontos de Dificuldade}
+
+% \textbf{E1. Quais foram os maiores obstáculos durante o aprendizado? (Marque até 3)}
+% \begin{itemize}
+%     \item[$\square$] Interface confusa
+%     \item[$\square$] Documentação insuficiente
+%     \item[$\square$] Muitas opções de configuração
+%     \item[$\square$] Terminologia técnica
+%     \item[$\square$] Interpretação dos resultados
+%     \item[$\square$] Problemas técnicos/bugs
+%     \item[$\square$] Falta de exemplos práticos
+%     \item[$\square$] Tempo de execução dos testes
+%     \item[$\square$] Não encontrei dificuldades significativas
+% \end{itemize}
+
+% \textbf{E2. Que tipo de ajuda você mais utilizou?}
+% \begin{itemize}
+%     \item[$\square$] Documentação oficial
+%     \item[$\square$] Dicas de ferramenta (\textit{tooltips}) da interface
+%     \item[$\square$] Exemplos práticos
+%     \item[$\square$] Suporte técnico
+%     \item[$\square$] Tentativa e erro
+%     \item[$\square$] Não precisei de ajuda
+% \end{itemize}
+
+% \subsubsection{SEÇÃO F: SUS - Adaptado}
+
+% \textit{Escala: 1 = Discordo Totalmente | 5 = Concordo Totalmente}
+
+% \textbf{F1. Eu gostaria de usar este sistema frequentemente:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F2. Eu achei o sistema desnecessariamente complexo:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F3. Eu achei o sistema fácil de usar:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F4. Eu precisaria de ajuda técnica para usar este sistema:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F5. As funcionalidades do sistema estão bem integradas:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F6. Eu senti que o sistema é muito inconsistente:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F7. Imagino que pessoas aprenderiam rapidamente a usar este sistema:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \textbf{F8. Eu achei o sistema muito pesado/lento para usar:}
+% 1 $\square$ \quad 2 $\square$ \quad 3 $\square$ \quad 4 $\square$ \quad 5 $\square$
+
+% \subsubsection{SEÇÃO G: Feedback e Melhorias (Questões Sugestivas - Não Pontuadas)}
+
+% \textit{As questões desta seção são sugestivas e servem para coleta de feedback qualitativo, não sendo contabilizadas na métrica de curva de aprendizado.}
+
+% \textbf{G1. O que mais ajudou no seu aprendizado?}
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \textbf{G2. O que mais dificultou seu aprendizado?}
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \textbf{G3. Sugestões para melhorar a experiência de novos usuários:}
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+% \textbf{G4. Você recomendaria esta ferramenta? (0-10)}
+
+% 0 $\square$ \; 1 $\square$ \; 2 $\square$ \; 3 $\square$ \; 4 $\square$ \; 5 $\square$ \; 6 $\square$ \; 7 $\square$ \; 8 $\square$ \; 9 $\square$ \; 10 $\square$
+
+% \subsection{C.3 Sistema de Pontuação e Interpretação dos Resultados}
+
+% \subsubsection{Cálculo da Pontuação}
+
+% A pontuação total é calculada considerando as seguintes seções e pesos:
+% \begin{itemize}
+%     \item \textbf{Seção B} (\textit{Time to First Success}): 25\% da pontuação total
+%     \item \textbf{Seção C} (Facilidade de Uso): 30\% da pontuação total
+%     \item \textbf{Seção D} (Progressão do Aprendizado): 20\% da pontuação total
+%     \item \textbf{Seção E} (Pontos de Dificuldade): 15\% da pontuação total
+%     \item \textbf{Seção F} (SUS Adaptado): 10\% da pontuação total
+% \end{itemize}
+
+% \textit{Nota: A Seção A (Perfil do Usuário) é utilizada para segmentação dos resultados, e a Seção G é puramente qualitativa.}
+
+% \subsubsection{Interpretação dos Resultados}
+
+% \textbf{0-40 pontos}: Curva de aprendizado íngreme
+% \begin{itemize}
+%     \item Necessita melhorias urgentes na usabilidade
+%     \item Interface deve ser simplificada
+%     \item Documentação requer revisão completa
+%     \item Considerar redesenho (\textit{redesign}) de fluxos principais
+% \end{itemize}
+
+% \textbf{41-60 pontos}: Curva moderada
+% \begin{itemize}
+%     \item Algumas melhorias necessárias em aspectos específicos
+%     \item Identificar pontos de fricção principais
+%     \item Otimizar documentação e dicas de ferramenta (\textit{tooltips})
+%     \item Adicionar exemplos práticos
+% \end{itemize}
+
+% \textbf{61-80 pontos}: Curva suave
+% \begin{itemize}
+%     \item Boa usabilidade com pontos de otimização identificados
+%     \item Melhorias incrementais recomendadas
+%     \item Foco em recursos avançados
+%     \item Expandir casos de uso documentados
+% \end{itemize}
+
+% \textbf{81-100 pontos}: Curva muito suave
+% \begin{itemize}
+%     \item Excelente usabilidade e facilidade de aprendizado
+%     \item Sistema atende plenamente aos requisitos
+%     \item Foco em funcionalidades adicionais
+%     \item Modelo para outras ferramentas similares
+% \end{itemize}

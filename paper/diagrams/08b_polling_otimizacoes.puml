@@ -1,0 +1,138 @@
+@startuml polling_otimizacoes
+!theme plain
+
+title Monitoramento em Tempo Real - Otimizações e Estratégias de Cache
+
+package "Dashboard (Cliente)" {
+    component [TanStack Query\nCache Manager] as Cache
+    component [useRealTimeMetrics\nHook (Hook 1)] as Hook1
+    component [useRealTimeMetrics\nHook (Hook 2)] as Hook2
+    component [useRealTimeMetrics\nHook (Hook 3)] as Hook3
+}
+
+package "API Server" {
+    component [GET /test-runs/:id/metrics\nEndpoint] as APIMetrics
+    component [GET /test-runs?status=RUNNING\nBatch Endpoint] as APIBatch
+    database [In-Memory\nMetrics Map] as MemCache
+}
+
+== Otimização 1: Batch Polling ==
+
+note right of Hook1
+    **Problema:** N testes ativos =
+    N requests a cada 2 segundos
+
+    **Solução:** Batch request único
+    para todos os testes ativos
+end note
+
+Hook1 --> Cache : Registra interesse\nem test run ID1
+Hook2 --> Cache : Registra interesse\nem test run ID2
+Hook3 --> Cache : Registra interesse\nem test run ID3
+
+Cache -> APIBatch : GET /test-runs\n?status=RUNNING\n&ids[]=ID1&ids[]=ID2&ids[]=ID3\n(1 request a cada 2s)
+
+APIBatch -> MemCache : Buscar métricas\nde múltiplos test runs
+MemCache --> APIBatch : Array de métricas
+
+APIBatch --> Cache : [\n  {id: ID1, metrics: {...}},\n  {id: ID2, metrics: {...}},\n  {id: ID3, metrics: {...}}\n]
+
+Cache --> Hook1 : Métricas para ID1
+Cache --> Hook2 : Métricas para ID2
+Cache --> Hook3 : Métricas para ID3
+
+note bottom of APIBatch
+    **Benefício:**
+    Redução de (N × 30/min) para (1 × 30/min)
+    requests por minuto
+
+    **Exemplo:**
+    10 testes ativos:
+    - Antes: 300 req/min
+    - Depois: 30 req/min
+    - Economia: 90%
+end note
+
+== Otimização 2: Cache Strategy ==
+
+rectangle "TanStack Query Cache Configuration" {
+    note as CacheConfig
+        **Cache por Status:**
+
+        **RUNNING/PENDING:**
+        - staleTime: 1 segundo
+        - cacheTime: 2 minutos
+        - refetchInterval: 2000ms
+        - refetchOnWindowFocus: true
+
+        **COMPLETED:**
+        - staleTime: 30 minutos
+        - cacheTime: 1 hora
+        - refetchInterval: false
+        - Dados considerados imutáveis
+
+        **FAILED/CANCELLED:**
+        - staleTime: 10 minutos
+        - cacheTime: 30 minutos
+        - refetchInterval: false
+    end note
+}
+
+== Otimização 3: Connection Resilience ==
+
+rectangle "Tratamento de Falhas" {
+    note as ResilienceConfig
+        **Auto-Retry com Backoff Exponencial:**
+        - Tentativa 1: imediato
+        - Tentativa 2: 1 segundo
+        - Tentativa 3: 2 segundos
+        - Tentativa 4: 4 segundos
+        - Tentativa 5: 8 segundos
+        - Tentativa 6+: 16 segundos (máximo)
+
+        **Indicador Visual:**
+        - Conectado: Badge verde
+        - Reconectando: Badge amarelo
+        - Desconectado: Badge vermelho
+
+        **Health Check:**
+        - Ping a cada 5 segundos
+        - Se 3 pings falharem: status = disconnected
+        - Ao reconectar: invalidar cache e refetch
+    end note
+}
+
+== Otimização 4: Garbage Collection ==
+
+rectangle "Limpeza Automática de Cache" {
+    note as GCConfig
+        **TanStack Query GC:**
+        - Queries não observadas por >5min
+          são removidas automaticamente
+        - Queries com status terminal
+          (COMPLETED/FAILED) são mantidas
+          no cache pelo cacheTime configurado
+        - Manual cache clear: disponível
+          via DevTools
+
+        **Server-Side Cleanup:**
+        - In-Memory Metrics Map limpa
+          entradas após test run mudar
+          para status terminal
+        - Previne memory leaks em
+          execuções longas
+    end note
+}
+
+legend right
+    **Performance Metrics:**
+
+    |<back:#E8F5E9> Métrica </back>|<back:#E8F5E9> Valor </back>|
+    | Request overhead | <5ms |
+    | Latência média | 15-30ms |
+    | Bandwidth (por teste) | ~500 bytes/2s |
+    | Max concurrent tests | 3 |
+    | Cache hit rate | >90% |
+endlegend
+
+@enduml

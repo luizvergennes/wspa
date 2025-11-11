@@ -1,0 +1,1028 @@
+\chapter{DESENVOLVIMENTO}
+
+Este capítulo apresenta os aspectos práticos da implementação do WSPA, descrevendo a organização do código fonte, as decisões técnicas tomadas durante o desenvolvimento e os padrões arquiteturais aplicados. Diferentemente do capítulo anterior, que focou na especificação e na justificativa das escolhas tecnológicas, este capítulo concentra-se em como o sistema foi efetivamente construído, apresentando trechos de código relevantes, estruturas de pastas e detalhes de implementação que materializam a arquitetura proposta.
+
+O desenvolvimento do WSPA seguiu uma abordagem modular, dividindo o sistema em duas aplicações principais dentro de um monorepo gerenciado pelo Bun: o backend responsável pela orquestração de testes e persistência de dados, e o frontend que provê a interface web para interação com o usuário. Ambas as aplicações foram desenvolvidas utilizando TypeScript em modo estrito, garantindo type safety em tempo de compilação e reduzindo significativamente a incidência de erros em tempo de execução \cite{pressman2020software}. A \autoref{fig:deployment} ilustra a arquitetura de deployment do sistema, mostrando como os componentes são distribuídos e como interagem em ambiente de execução.
+
+\begin{figure}[htb]
+\centering
+\caption{Diagrama de Deployment do WSPA}
+\includegraphics[width=0.85\textwidth]{diagrams/02_deployment.svg}
+\label{fig:deployment}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\section{BACKEND}
+
+A implementação do backend do WSPA foi estruturada seguindo os princípios de Clean Architecture \cite{martin2017clean}, com clara separação de responsabilidades entre as camadas de apresentação (rotas HTTP), lógica de negócio (serviços) e acesso a dados (Prisma ORM). Esta organização facilita a manutenção do código, permite testes unitários mais efetivos e promove o reuso de componentes em diferentes contextos. A \autoref{fig:arquitetura-sistema} apresenta visão geral da arquitetura do sistema, ilustrando as interações entre as diferentes camadas e componentes.
+
+\begin{figure}[htb]
+\centering
+\caption{Arquitetura Geral do Sistema WSPA}
+\includegraphics[width=0.95\textwidth]{diagrams/01_arquitetura_sistema.svg}
+\label{fig:arquitetura-sistema}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\subsection{Organização do Código Fonte}
+
+A estrutura de pastas do backend foi organizada de forma a refletir as diferentes responsabilidades do sistema, seguindo convenções estabelecidas pela comunidade Node.js e recomendações de arquitetura modular \cite{dev2024modular}. O código fonte está localizado no diretório \texttt{apps/server/src/} e apresenta a seguinte organização:
+
+O ponto de entrada da aplicação está no arquivo \texttt{index.ts}, que configura o servidor Hono, registra middlewares globais e inicializa as rotas da API. Os middlewares customizados foram centralizados no diretório \texttt{middleware/}, contendo atualmente apenas o middleware de logging de requisições HTTP em \texttt{logging.ts}, que registra informações sobre cada requisição processada incluindo método HTTP, path, status code e tempo de resposta.
+
+As rotas da API REST foram modularizadas no diretório \texttt{routes/}, separadas em três arquivos principais: \texttt{benchmark.ts} contendo as rotas CRUD para configurações de benchmark, \texttt{server.ts} com as rotas para gerenciamento de servidores, e \texttt{test-run.ts} implementando as rotas para execução e monitoramento de testes. Esta separação por domínio facilita a localização de código e permite que diferentes desenvolvedores trabalhem em módulos distintos sem conflitos.
+
+A validação de dados de entrada foi centralizada no diretório \texttt{schemas/}, utilizando a biblioteca Zod para definição de schemas type-safe. Os arquivos \texttt{benchmark.schema.ts}, \texttt{server.schema.ts} e \texttt{test-run.schema.ts} contêm as definições de validação que são utilizadas tanto para verificar dados recebidos via API quanto para inferir tipos TypeScript automaticamente, garantindo consistência entre validação runtime e type checking em tempo de compilação.
+
+A lógica de negócio foi implementada no diretório \texttt{services/}, que contém seis serviços principais: \texttt{benchmark.service.ts} e \texttt{server.service.ts} implementam operações CRUD básicas para suas respectivas entidades; \texttt{docker.service.ts} encapsula toda interação com o Docker Engine via Dockerode; \texttt{test-executor.service.ts} executa os testes de carga propriamente ditos; \texttt{metrics.service.ts} realiza cálculos estatísticos sobre os resultados dos testes; e \texttt{test-run.service.ts} orquestra todo o ciclo de vida de uma execução de teste, coordenando os demais serviços.
+
+Finalmente, o diretório \texttt{types/} contém definições de tipos customizados e classes de erro especializadas definidas em \texttt{errors.ts}, incluindo \texttt{ValidationError}, \texttt{NotFoundError} e \texttt{TooManyRequestsError}, que permitem tratamento de erros mais semântico nas rotas da API.
+
+Esta organização em camadas bem definidas facilita a aplicação de padrões de design como Dependency Injection, Repository Pattern e Service Layer Pattern, conforme discutido por \citeonline{richards2020fundamentals} como práticas essenciais para arquiteturas de software escaláveis.
+
+\subsection{Implementação do Servidor HTTP com Hono}
+
+O servidor HTTP foi implementado utilizando o framework Hono, escolhido por sua performance superior e design minimalista conforme documentado no Capítulo 2. A configuração do servidor está centralizada no arquivo \texttt{src/index.ts}, que inicializa a aplicação e registra todos os middlewares e rotas necessários.
+
+O código de inicialização cria uma instância do Hono e configura CORS (Cross-Origin Resource Sharing) para permitir requisições do frontend. A URL de origem permitida é configurável via variável de ambiente \texttt{CORS\_ORIGIN}, com fallback para \texttt{http://localhost:3001} em ambiente de desenvolvimento. O middleware de CORS foi configurado para permitir métodos HTTP comuns (GET, POST, PUT, DELETE) e headers necessários para autenticação futura.
+
+Em seguida, o middleware de logging customizado é registrado globalmente, garantindo que todas as requisições sejam registradas no console com informações de timestamp, método, path, status e tempo de processamento. Este middleware utiliza o padrão de execução em cadeia do Hono, onde \texttt{await next()} permite que o request seja processado antes de registrar o tempo total de execução.
+
+As rotas da API foram organizadas seguindo o padrão de roteadores modulares. Três roteadores principais são importados e registrados sob o prefixo \texttt{/api}: o \texttt{benchmarkRouter} gerencia endpoints em \texttt{/api/benchmarks}, o \texttt{serverRouter} em \texttt{/api/servers} e o \texttt{testRunRouter} em \texttt{/api/test-runs}. Esta abordagem de prefixação permite versionamento futuro da API (por exemplo, \texttt{/api/v2/benchmarks}) sem modificar os roteadores individuais. A \autoref{fig:casos-de-uso} apresenta os principais casos de uso do sistema e suas interações, demonstrando o fluxo de operações suportadas pela API.
+
+\begin{figure}[htb]
+\centering
+\caption{Diagrama de Casos de Uso do WSPA}
+\includegraphics[width=0.80\textwidth]{diagrams/03_casos_de_uso.svg}
+\label{fig:casos-de-uso}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+Além das rotas de negócio, o servidor expõe dois endpoints auxiliares: \texttt{GET /health} retorna um JSON simples indicando que a API está operacional, utilizado pelo frontend para verificar conectividade; e \texttt{GET /api/docs} serve uma especificação OpenAPI estática, permitindo documentação automática da API. A implementação de health checks é considerada boa prática em arquiteturas de microsserviços \cite{jones2023site}, facilitando monitoramento e orquestração.
+
+Para garantir graceful shutdown, o servidor implementa handlers para os sinais SIGTERM e SIGINT. Quando recebidos, estes sinais logam uma mensagem informativa e executam limpeza de recursos antes de encerrar o processo com código de saída 0. Esta implementação previne perda de requisições em andamento durante deploys ou reinicializações.
+
+O servidor é iniciado na porta 3000 por padrão, com mensagem informativa no console indicando que está aceitando conexões. A escolha do Hono se mostrou acertada durante o desenvolvimento, com tempos de resposta consistentemente abaixo de 10ms para operações CRUD simples, conforme reportado pelos logs do middleware.
+
+As \autoref{fig:api-benchmarks}, \autoref{fig:api-servers} e \autoref{fig:api-testruns} apresentam a estrutura completa dos endpoints da API REST para cada domínio, detalhando métodos HTTP, paths e respostas esperadas.
+
+\begin{figure}[htb]
+\centering
+\caption{Endpoints da API REST para Benchmarks}
+\includegraphics[width=0.8\textwidth]{diagrams/05a_api_benchmarks.svg}
+\label{fig:api-benchmarks}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\caption{Endpoints da API REST para Servers}
+\includegraphics[width=0.8\textwidth]{diagrams/05b_api_servers.svg}
+\label{fig:api-servers}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\caption{Endpoints da API REST para Test Runs}
+\includegraphics[width=0.8\textwidth]{diagrams/05c_api_testruns.svg}
+\label{fig:api-testruns}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\subsection{Camada de Serviços e Lógica de Negócio}
+
+A camada de serviços encapsula toda a lógica de negócio do WSPA, separando-a das rotas HTTP e promovendo reusabilidade e testabilidade. Todos os serviços foram implementados como classes TypeScript com injeção de dependências via construtor, seguindo o padrão Service Layer descrito por \citeonline{richards2020fundamentals}. A \autoref{fig:componentes-backend} ilustra a organização dos componentes do backend e suas interdependências.
+
+\begin{figure}[htb]
+\centering
+\caption{Diagrama de Componentes do Backend}
+\includegraphics[width=0.95\textwidth]{diagrams/06_componentes_backend.svg}
+\label{fig:componentes-backend}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\subsubsection{Serviços CRUD Base}
+
+Os serviços \texttt{BenchmarkService} e \texttt{ServerService} implementam operações CRUD básicas sobre suas respectivas entidades. Ambos recebem uma instância do PrismaClient via construtor e são exportados como singletons para uso em toda a aplicação. Este padrão garante uma única instância de conexão com o banco de dados, evitando overhead de múltiplas conexões. O modelo de dados persistido por estes serviços é apresentado na \autoref{fig:modelo-dados}.
+
+\begin{figure}[htb]
+\centering
+\caption{Modelo de Dados do WSPA}
+\includegraphics[width=0.85\textwidth]{diagrams/04_modelo_dados.svg}
+\label{fig:modelo-dados}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+A implementação do método \texttt{create()} em ambos serviços demonstra o tratamento de campos JSON complexos. Como o Prisma armazena objetos complexos como strings JSON no SQLite, foi necessário serializar manualmente o campo \texttt{loadProfile} em benchmarks e \texttt{containerOptions} em servers antes da persistência. Esta decisão técnica foi tomada para manter compatibilidade com SQLite, que não possui suporte nativo a tipos JSON como PostgreSQL.
+
+O método \texttt{findAll()} retorna todas as entidades persistidas, aplicando deserialização JSON nos campos complexos. Para otimização, os resultados poderiam ser paginados em versões futuras da aplicação, conforme o volume de dados crescer. Já o método \texttt{findById()} retorna uma entidade específica ou lança \texttt{NotFoundError} customizado, permitindo tratamento semântico nas rotas.
+
+A atualização via \texttt{update()} verifica primeiro a existência da entidade antes de aplicar as modificações, lançando erro caso não encontrada. Esta verificação prévia evita atualização silenciosa de registros inexistentes, que poderia mascarar bugs em clients da API.
+
+O método \texttt{delete()} implementa validação de integridade referencial antes da remoção. Através de uma query \texttt{count()} no Prisma, verifica-se se existem TestRuns associados ao benchmark ou servidor sendo deletado. Caso existam, uma exceção é lançada com mensagem descritiva indicando quantos test runs dependem do recurso. Esta validação previne deleções acidentais que deixariam referências órfãs no banco de dados.
+
+Durante a implementação, foi identificada a necessidade de tratar violações de constraint de unicidade do Prisma (código P2002). Quando um usuário tenta criar um benchmark ou servidor com nome duplicado, o Prisma lança uma exceção específica que é capturada e convertida em ValidationError com mensagem amigável, melhorando a experiência do usuário.
+
+\subsubsection{TestRunService: Orquestração Completa}
+
+O \texttt{TestRunService} é o componente mais complexo da camada de serviços, orquestrando todo o ciclo de vida de uma execução de teste. Este serviço coordena múltiplos outros serviços (Docker, TestExecutor, Metrics) e gerencia estado em memória para testes em execução.
+
+A implementação mantém um \texttt{Map} em memória mapeando IDs de test runs para \texttt{AbortController}, permitindo rastreamento e cancelamento de testes ativos. Uma constante \texttt{MAX\_CONCURRENT\_TESTS = 3} limita execuções simultâneas, prevenindo sobrecarga do Docker Engine e garantindo recursos adequados para cada teste. O método \texttt{canAcceptNewRun()} verifica esta limitação antes de aceitar novos testes, retornando false quando a capacidade está esgotada.
+
+A criação de um novo test run através de \texttt{create()} segue um padrão fire-and-forget. Primeiro, um registro é criado no banco com status PENDING. Em seguida, a execução assíncrona é iniciada via \texttt{executeTestRun()} sem aguardar sua conclusão, permitindo que a requisição HTTP retorne imediatamente com o ID do teste. Esta decisão arquitetural foi crucial para manter baixa latência na API, evitando timeouts em testes longos.
+
+O método privado \texttt{executeTestRun()} implementa toda a lógica de execução em sete etapas principais. Primeiro, atualiza o status do test run para RUNNING no banco de dados e registra no Map de testes ativos. Segundo, cria e inicia um container Docker com a imagem do servidor configurado, utilizando port binding dinâmico (porta 0) para evitar conflitos. Terceiro, aguarda 2 segundos para inicialização do servidor e então inspeciona o container para obter a porta real alocada pelo Docker.
+
+Quarto, executa o teste de carga via \texttt{TestExecutorService}, passando a URL construída com localhost e a porta descoberta. Quinto, calcula métricas estatísticas sobre os resultados usando \texttt{MetricsService}. Sexto, armazena as métricas serializadas e atualiza o status para COMPLETED no banco. Finalmente, executa cleanup do container (stop e remove) e remove o test run do Map de ativos.
+
+O fluxo completo de execução de um test run é ilustrado nas \autoref{fig:execucao-teste-setup} e \autoref{fig:execucao-teste-run}, que detalham respectivamente a fase de configuração (setup do container) e a fase de execução propriamente dita (teste de carga e coleta de métricas).
+
+\begin{figure}[htb]
+\centering
+\caption{Fluxo de Execução de Teste - Fase de Setup}
+\includegraphics[width=0.85\textwidth]{diagrams/07a_execucao_teste_setup.svg}
+\label{fig:execucao-teste-setup}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\caption{Fluxo de Execução de Teste - Fase de Execução}
+\includegraphics[width=0.85\textwidth]{diagrams/07b_execucao_teste_run.svg}
+\label{fig:execucao-teste-run}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+Todo este fluxo é envolto em blocos try-catch robustos. Qualquer erro durante execução resulta em atualização do status para FAILED e armazenamento da mensagem de erro no banco. O bloco finally garante que o cleanup do container sempre ocorra, mesmo em caso de falha, prevenindo acúmulo de containers órfãos que consumiriam recursos do sistema.
+
+A implementação de \texttt{getCurrentMetrics()} permite acesso a métricas intermediárias de testes em execução. Para testes com status RUNNING, busca as métricas no Map em memória. Para testes concluídos, deserializa as métricas armazenadas no banco. Esta dualidade permite que o frontend faça polling e exiba progresso em tempo real sem sobrecarregar o banco de dados.
+
+O método \texttt{cancel()} implementa cancelamento gracioso de testes. Primeiro, remove o test run do Map de ativos (sinalizando para loops de execução que devem parar). Então, busca o container ID no banco e executa cleanup via DockerService. Finalmente, atualiza o status para CANCELLED. Esta implementação garante que recursos sejam liberados mesmo quando testes são cancelados pelo usuário.
+
+A funcionalidade de comparação implementada em \texttt{compare()} permite análise side-by-side de múltiplos test runs. O método recebe array de IDs, busca os test runs no banco e enriquece os dados com nomes de benchmarks e servers através de joins do Prisma. O retorno estruturado facilita exibição de comparações no frontend, promovendo análise de performance entre diferentes configurações.
+
+\subsection{Orquestração de Containers Docker}
+
+O \texttt{DockerService} encapsula toda interação com o Docker Engine, abstraindo a complexidade da biblioteca Dockerode e fornecendo interface simplificada para os demais serviços. A implementação utiliza o socket Unix \texttt{/var/run/docker.sock} para comunicação com o daemon Docker, o método padrão em sistemas Unix conforme documentação oficial do Docker \cite{turnbull2014docker}.
+
+O método \texttt{healthCheck()} verifica conectividade com o Docker Engine através da operação \texttt{ping()}. Esta verificação é executada na inicialização da aplicação e pode ser exposta via endpoint de health check para monitoramento externo. Falhas no health check indicam que o Docker daemon não está acessível, condição crítica que impede execução de testes.
+
+A operação de pull de imagens foi implementada em \texttt{pullImage()} considerando a natureza assíncrona da API do Dockerode. Como o método \texttt{pull()} utiliza callbacks ao invés de Promises, foi necessário wrapping manual em uma Promise. O código aguarda o callback inicial de stream e então utiliza \texttt{modem.followProgress()} para monitorar o progresso do pull até conclusão. Esta implementação garante que o pull seja completamente finalizado antes de prosseguir com criação do container.
+
+O método central \texttt{createAndStartContainer()} combina criação e inicialização em operação atômica. Recebe como parâmetros a imagem Docker e opções customizadas de container. Primeiro, verifica se a imagem existe localmente e executa pull automático caso não encontrada. Em seguida, cria o container com configuração de port binding dinâmico, mapeando a porta 80 do container para porta aleatória do host (especificada como "0").
+
+A configuração de HostConfig inclui bindings de porta no formato esperado pelo Docker Engine: um objeto mapeando porta do container para array de objetos com HostPort. O uso de porta 0 instrui o Docker a alocar automaticamente uma porta disponível do host, evitando conflitos em execuções paralelas. Esta foi uma decisão técnica crucial para suportar múltiplos testes simultâneos, pois permite que três containers de servidores distintos executem simultaneamente sem colidir em portas fixas.
+
+Após criação, o container é iniciado via \texttt{start()} e o objeto container completo é retornado para o caller. Este objeto contém o ID do container e métodos para inspeção, necessários para descobrir a porta real alocada pelo Docker.
+
+As operações de cleanup foram implementadas com robustez em mente. O método \texttt{stopContainer()} aceita timeout configurável (padrão 10 segundos) e force flag, tentando graceful shutdown primeiro e forçando se necessário. O método \texttt{removeContainer()} executa remoção forçada (force: true) para garantir limpeza mesmo de containers que falharam em parar corretamente.
+
+O método wrapper \texttt{cleanupContainer()} combina stop e remove em operação única com tratamento de erros resiliente. Caso stop falhe, loga o erro mas prossegue para tentativa de remove. Caso remove também falhe, loga e continua, prevenindo que falhas de cleanup interrompam o fluxo principal da aplicação. Esta abordagem de "best effort cleanup" foi necessária após testes mostrarem que containers em estados inconsistentes poderiam falhar em stop mas ainda assim serem removíveis.
+
+Métodos auxiliares \texttt{getContainerLogs()} e \texttt{getContainerStats()} foram implementados para observabilidade futura, permitindo debugging de testes que falham devido a problemas no servidor sendo testado. Estas funcionalidades ainda não são expostas via API mas servem de infraestrutura para features futuras de diagnóstico.
+
+Durante o desenvolvimento, foram identificadas situações edge-case como tentativa de remover containers já removidos, que resultavam em erros 404 do Docker. O tratamento destes casos foi implementado ignorando erros 404 em operações de cleanup, pois o objetivo (container não existir) já foi alcançado.
+
+\subsection{Execução de Testes de Carga}
+
+O \texttt{TestExecutorService} implementa a lógica de execução dos dois tipos de testes suportados pelo WSPA: testes simples baseados em requisições HTTP e testes customizados utilizando scripts Playwright. A separação entre tipos de teste permite flexibilidade, onde testes simples cobrem casos comuns de benchmark de APIs HTTP, enquanto testes customizados permitem cenários complexos como autenticação, navegação multi-step e validação de conteúdo.
+
+\subsubsection{Testes Simples}
+
+A implementação de testes simples em \texttt{executeSimpleTest()} utiliza a função nativa \texttt{fetch} do Bun para realizar requisições HTTP. O teste executa em batches de requisições concorrentes conforme especificado no parâmetro \texttt{concurrency} da configuração de benchmark. Um loop temporal controla a duração do teste, executando batches enquanto o tempo decorrido for menor que a duração configurada.
+
+Cada batch cria um array de Promises representando requisições individuais, utilizando \texttt{Promise.all()} para aguardar conclusão de todas antes de iniciar o próximo batch. Esta abordagem garante concorrência controlada, onde exatamente N requisições executam simultaneamente (onde N é a concorrência configurada), diferentemente de abordagens ingênuas que disparariam milhares de requisições sem controle.
+
+Cada requisição individual registra timestamp de início, executa o fetch com timeout de 10 segundos, e calcula o tempo de resposta. Os resultados são classificados como success (status 2xx) ou failure (timeouts, errors, status 4xx/5xx). Um delay de 1 segundo entre batches previne sobrecarga excessiva e permite que o servidor se recupere entre rajadas de requisições.
+
+A coleta de resultados acumula arrays de objetos contendo flags de success e responseTime. Esta estrutura simples facilita cálculo posterior de métricas estatísticas pelo MetricsService, que ordena os tempos de resposta para cálculo de percentis.
+
+\subsubsection{Testes Customizados}
+
+Para testes customizados, o método \texttt{executeCustomTest()} utiliza import dinâmico para carregar scripts Playwright fornecidos pelo usuário. O caminho do script é especificado no \texttt{loadProfile} do benchmark e deve apontar para um módulo JavaScript que exporta função \texttt{runTest(url, concurrency, duration)}.
+
+O import dinâmico via \texttt{await import(scriptPath)} permite execução de código arbitrário definido pelo usuário. Esta flexibilidade habilita cenários avançados como testes de aplicações JavaScript que requerem renderização de DOM, execução de WebSockets, ou validação de elementos visuais. Durante o desenvolvimento, foi considerado o risco de segurança de permitir execução de código arbitrário, decidindo-se que em ambiente de desenvolvimento local (target use case do WSPA) este risco é aceitável.
+
+O contrato esperado do script é uma função assíncrona que retorna array de resultados no mesmo formato dos testes simples. Validação pós-execução verifica se todos elementos do array contêm propriedades \texttt{success} (boolean) e \texttt{responseTime} (number), lançando erro descritivo se o contrato for violado. Esta validação previne que scripts mal-formados causem erros crípticos em estágios posteriores do processamento.
+
+\subsubsection{Timeout Enforcement}
+
+Ambos tipos de teste são envoltos em mecanismo de timeout enforcement implementado via \texttt{Promise.race()}. Um timeout máximo é calculado como o dobro da duração configurada do teste, e uma Promise de timeout é criada que rejeita após este período. O \texttt{Promise.race()} entre a Promise de execução do teste e a Promise de timeout garante que testes travados não executem indefinidamente.
+
+Esta implementação foi adicionada após testes de longa duração ocasionalmente travarem devido a problemas de rede ou servidores não responsivos. O timeout enforcement garante que mesmo nesses cenários, o test run eventualmente falhe de forma controlada e libere recursos.
+
+\subsection{Cálculo de Métricas Estatísticas}
+
+O \texttt{MetricsService} implementa os algoritmos estatísticos para transformar arrays de resultados brutos em métricas agregadas de performance. A implementação segue padrões estabelecidos para cálculo de percentis e métricas de latência em sistemas de performance testing \cite{molyneaux2021performance}.
+
+O método central \texttt{calculateMetrics()} recebe array de resultados e retorna objeto \texttt{PerformanceMetrics} contendo estatísticas agregadas. Primeiro, extrai arrays separados de tempos de resposta bem-sucedidos e total de requisições. Então calcula métricas básicas como total de requests, successful requests e failed requests através de contagens simples.
+
+O cálculo de minimum, average e maximum response time utiliza funções de agregação padrão do JavaScript. O minimum é extraído via \texttt{Math.min(...responseTimes)}, o maximum via \texttt{Math.max(...)}, e a average através de soma total dividida pela contagem. Todos valores são arredondados para duas casas decimais para consistência de apresentação.
+
+\subsubsection{Algoritmo de Cálculo de Percentis}
+
+A implementação de percentis merece destaque por sua correção matemática. O método privado \texttt{calculatePercentile()} recebe array de valores ordenados e percentil desejado (50, 95 ou 99). Primeiro, calcula o índice exato usando a fórmula \texttt{index = (percentile / 100) * (length - 1)}, que corresponde ao método de interpolação linear (R-7) conforme definido por \citeonline{hyndman1996sample}.
+
+Caso o índice calculado seja inteiro, o valor correspondente do array é retornado diretamente. Caso contrário, é realizada interpolação linear entre os valores nos índices inferior e superior. A fração decimal do índice serve como peso para interpolação: \texttt{result = lower * (1 - fraction) + upper * fraction}. Esta abordagem garante resultados precisos mesmo para datasets pequenos onde percentis exatos não correspondem a posições inteiras no array.
+
+Durante o desenvolvimento, foram consideradas implementações mais simples como arredondamento de índice, mas optou-se pela interpolação linear por ser o método mais amplamente aceito e utilizado por ferramentas de benchmarking profissionais como Apache JMeter e k6 \cite{erinle2021jmeter, grafanalabs2023k6}.
+
+O array de tempos de resposta é ordenado uma única vez antes dos cálculos de percentis, otimizando performance. Ordenação repetida para cada percentil seria computacionalmente ineficiente, especialmente em testes com milhares de requests.
+
+\subsubsection{Cálculo de Requests per Second}
+
+A métrica de requests per second é calculada dividindo o total de requisições pela duração total do teste em segundos. Esta métrica indica throughput do servidor e permite comparações diretas entre diferentes configurações. O valor é arredondado para duas casas decimais para consistência.
+
+Durante implementação, identificou-se a necessidade de tratar casos edge onde duration seja zero (testes que falharam imediatamente). Nesses casos, RPS é definido como 0 ao invés de retornar Infinity ou NaN, prevenindo erros em serialização JSON.
+
+\subsubsection{Merge de Métricas}
+
+O método \texttt{mergeMetrics()} implementa funcionalidade auxiliar para agregação de múltiplos test runs em estatísticas combinadas. Recebe array de objetos PerformanceMetrics e calcula weighted average baseado no número de requisições de cada run. Este método não é atualmente utilizado pela API mas serve de infraestrutura para feature futura de comparação agregada de múltiplos testes.
+
+A implementação soma totais de requests, successful e failed de todos runs. Para métricas de tempo (avg, p50, p95, p99), calcula média ponderada onde o peso de cada run é proporcional ao número de requisições executadas. Esta abordagem evita que runs pequenos influenciem desproporcionalmente as estatísticas agregadas.
+
+\subsection{Validação e Tratamento de Erros}
+
+A validação de dados de entrada e tratamento de erros foram implementados em duas camadas complementares: validação via Zod schemas nas rotas HTTP e validação de regras de negócio nos serviços. Esta abordagem de defesa em profundidade garante que dados inválidos sejam rejeitados precocemente enquanto mantém serviços independentes de preocupações de transporte HTTP.
+
+\subsubsection{Schemas de Validação Zod}
+
+Os schemas Zod foram definidos nos arquivos do diretório \texttt{schemas/}, com um schema para cada entidade principal. O \texttt{LoadProfileSchema} demonstra validações complexas através de encadeamento de métodos Zod. O campo \texttt{duration} aceita inteiros entre 1 e 86400 segundos (24 horas), com mensagens de erro customizadas para cada constraint. O \texttt{testType} é enum restrito aos valores "SIMPLE" ou "CUSTOM", garantindo type safety.
+
+A validação cruzada de campos foi implementada usando \texttt{.refine()}. No caso do LoadProfile, uma regra de refinamento verifica que \texttt{scriptPath} está presente e não-vazio quando \texttt{testType === "CUSTOM"}. O predicado retorna boolean indicando validade e aceita segundo parâmetro com mensagem de erro customizada. Esta abordagem permite validações que dependem de múltiplos campos simultaneamente, impossíveis com validações field-level isoladas.
+
+O \texttt{CreateBenchmarkSchema} compõe o LoadProfileSchema, demonstrando reuso de schemas. O campo \texttt{name} é string com limite entre 1 e 100 caracteres, enquanto \texttt{description} permite até 500 caracteres. Limites de tamanho foram definidos com base em restrições do banco de dados e práticas de UX, onde nomes muito longos prejudicam legibilidade da interface.
+
+Para servers, o \texttt{ServerConfigSchema} utiliza validações por regex. O \texttt{containerImage} é validado contra pattern que aceita imagens Docker válidas no formato \texttt{repository:tag}, incluindo registries privados com domínios. O \texttt{route} deve começar com barra (/) para garantir formato de URL path válido. O campo \texttt{containerOptions} aceita qualquer tipo (\texttt{z.any()}) por necessidade de flexibilidade nas opções do Docker, que variam amplamente.
+
+A integração com rotas HTTP utiliza o middleware \texttt{zValidator} do pacote \texttt{@hono/zod-validator}. Este middleware intercepta requisições, valida o body contra schema fornecido e retorna 400 automaticamente se validação falhar. Em caso de falha, a resposta inclui array de issues do Zod detalhando quais campos falharam e porquê, facilitando debugging para consumidores da API.
+
+\subsubsection{Hierarquia de Erros Customizados}
+
+Três classes de erro customizadas foram definidas em \texttt{types/errors.ts} para representar diferentes categorias de falhas. \texttt{ValidationError} estende Error padrão e aceita campo opcional \texttt{details} onde informações adicionais sobre falha de validação podem ser armazenadas. É utilizada para violações de regras de negócio que não são catchadas por Zod schemas.
+
+A classe \texttt{NotFoundError} representa recursos não encontrados e aceita campo opcional \texttt{resource} indicando tipo de recurso buscado. Esta especialização permite que rotas HTTP retornem 404 semanticamente quando serviços lançam NotFoundError, ao invés de 500 genérico.
+
+A classe \texttt{TooManyRequestsError} foi criada especificamente para situação de rate limiting quando máximo de testes concorrentes é atingido. Aceita campo \texttt{retryAfter} indicando quantos segundos o client deve aguardar antes de retry, valor que é propagado para HTTP header \texttt{Retry-After}.
+
+A função utilitária \texttt{formatErrorResponse()} padroniza respostas de erro em toda API. Recebe error object e flag \texttt{includeDetails}, retornando objeto estruturado com código de erro enum e mensagem. Códigos possíveis são VALIDATION\_ERROR, NOT\_FOUND, TOO\_MANY\_REQUESTS e INTERNAL\_SERVER\_ERROR. Esta padronização facilita tratamento de erros por clients da API, que podem verificar o código de erro ao invés de parsing de mensagens.
+
+\subsubsection{Tratamento em Rotas}
+
+Nas rotas HTTP, blocos try-catch capturam erros lançados por serviços e os convertem em respostas HTTP apropriadas. O padrão implementado utiliza \texttt{instanceof} para verificar tipo do erro e mapear para status code correto: ValidationError resulta em 400 Bad Request, NotFoundError em 404 Not Found, TooManyRequestsError em 429 Too Many Requests.
+
+Para TooManyRequestsError especificamente, além do status 429, o header \texttt{Retry-After} é setado com valor em segundos. Este header é padrão HTTP para rate limiting \cite{fielding2014hypertext} e permite que clients inteligentes implementem retry automático com backoff apropriado.
+
+Erros não classificados caem em catch-all que retorna 500 Internal Server Error. Durante desenvolvimento, esses erros são logados no console com stack trace completo para debugging. Em produção, detalhes de erros internos são omitidos da resposta ao client por questões de segurança, retornando apenas mensagem genérica.
+
+\subsection{Aspectos de Segurança Implementados}
+
+Embora o WSPA seja voltado para uso em ambiente de desenvolvimento local, diversos aspectos de segurança foram considerados e implementados para prevenir vulnerabilidades comuns e permitir evolução futura para ambientes multi-usuário.
+
+A validação de entrada via Zod previne diversos ataques de injeção. Como todos inputs são validados contra schemas type-safe antes de processamento, payloads malformados são rejeitados precocemente. A biblioteca Zod automaticamente sanitiza strings, prevenindo injection attacks comuns em aplicações que concatenam inputs diretamente em queries SQL ou comandos shell.
+
+O uso de Prisma ORM adiciona camada adicional de proteção contra SQL injection. Como queries são construídas através da API typada do Prisma ao invés de concatenação de strings SQL, não há oportunidade para injection de código malicioso em queries. Todos parâmetros são tratados como dados ao invés de código executável.
+
+A interação com Docker Engine, apesar de poderosa, é limitada a operações bem definidas através do DockerService. Não há execução de comandos shell arbitrary ou concatenação de parâmetros de usuário em docker commands. As configurações de container aceitas via API são validadas contra schema antes de serem passadas ao Dockerode, prevenindo injeção de opções maliciosas.
+
+O rate limiting implementado através do limite de 3 testes concorrentes previne denial-of-service acidental ou intencional. Sem este limite, usuário malicioso ou script bugado poderia iniciar centenas de containers simultaneamente, exaurindo recursos do sistema. O limite conservador garante que recursos sejam compartilhados de forma justa.
+
+CORS foi configurado para aceitar apenas origem específica (configurável via variável de ambiente), prevenindo que sites maliciosos façam requisições à API em nome de usuários. Em produção, a origem permitida deve ser limitada ao domínio específico do frontend, nunca wildcard (*).
+
+Secrets e credenciais não são armazenados em código ou banco de dados. A URL de conexão do banco é lida de variável de ambiente, e futuramente, qualquer credencial de autenticação seguirá o mesmo padrão. Esta prática segue princípio de configuração via ambiente recomendado pela metodologia Twelve-Factor App.
+
+Timeout enforcement em operações de Docker previne resource exhaustion. Containers que falham em iniciar ou parar corretamente são forçadamente removidos após timeout, evitando acúmulo de processos zumbis que consumiriam memória e CPU indefinidamente.
+
+Logging de operações críticas (criação de containers, execução de testes, erros) fornece audit trail que facilita investigação de incidentes de segurança ou bugs. Durante desenvolvimento, logs são escritos no console. Em produção, deveriam ser centralizados em sistema de logging estruturado para análise posterior.
+
+Apesar destas medidas, alguns riscos permanecem que seriam endereçados em versão de produção: falta de autenticação permite que qualquer pessoa com acesso à rede execute testes; ausência de limitação por IP ou usuário permite abuse; imagens Docker não são validadas quanto a origem ou integridade; e execução de scripts Playwright customizados permite arbitrary code execution. Estes pontos representam compromissos conscientes priorizando simplicidade no contexto de desenvolvimento local sobre segurança máxima.
+
+\section{FRONTEND}
+
+A implementação do frontend do WSPA foi estruturada como Single Page Application utilizando React 19 e princípios de composição de componentes. A arquitetura prioriza separação de responsabilidades através de hooks customizados, componentes apresentacionais reutilizáveis e gerenciamento de estado servidor via TanStack Query.
+
+\subsection{Organização do Código Fonte}
+
+O código fonte do frontend está localizado em \texttt{apps/web/src/} e segue convenções estabelecidas pela comunidade React. A estrutura de pastas foi organizada por tipo de artefato e domínio de negócio, facilitando localização de código e promovendo reuso.
+
+O diretório \texttt{components/} contém todos componentes React reutilizáveis, subdividido por categoria funcional. Em \texttt{components/ui/} estão os 37 componentes base da biblioteca shadcn/ui, incluindo Button, Input, Card, Dialog e outros primitivos. Estes componentes foram customizados com tema e variantes específicas do WSPA mas mantêm compatibilidade com atualizações upstream do shadcn/ui.
+
+Os componentes de domínio foram organizados em subdiretórios por tipo: \texttt{cards/} contém componentes de exibição de dados (BenchmarkCard, ServerCard, TestRunCard, MetricsCard); \texttt{forms/} agrupa formulários especializados (BenchmarkForm, ServerForm, TestRunForm); \texttt{lists/} implementa listagens (BenchmarkList, ServerList, TestRunList, TestHistoryList); \texttt{charts/} contém visualizações Recharts (ResponseTimeChart, PercentilesChart); e \texttt{comparison/} implementa ComparisonView para análise side-by-side.
+
+Componentes de layout como Navigation, ConnectionStatus e NotificationToast foram colocados em \texttt{components/layout/}, separados de componentes de domínio por serem estruturais ao invés de relacionados a entidades de negócio.
+
+O diretório \texttt{hooks/} contém hook utilitário use-mobile para detecção de viewport mobile, utilizado para responsividade. Hooks de negócio foram colocados em \texttt{lib/hooks/} junto a outras bibliotecas customizadas, separados de hooks de UI.
+
+A pasta \texttt{lib/} centraliza toda lógica que não é component rendering. Em \texttt{lib/api/} estão os clients HTTP organizados por entidade (benchmarks.ts, servers.ts, test-runs.ts), mais client.ts contendo configuração base do Axios. O subdiretório \texttt{lib/hooks/} contém os quatro hooks principais de negócio (useBenchmarks, useServers, useTestRuns, useRealTimeMetrics) que encapsulam TanStack Query.
+
+Tipos TypeScript foram centralizados em \texttt{lib/types/api.ts}, contendo interfaces que espelham os tipos do backend (BenchmarkConfig, ServerConfig, TestRun, PerformanceMetrics). Esta duplicação de tipos foi necessária pois frontend e backend são aplicações separadas, mas futuramente poderiam compartilhar tipos através de pacote shared no monorepo.
+
+Utilitários diversos foram agrupados em \texttt{lib/utils/}: errors.ts contém helpers para formatação de mensagens de erro; formatters.ts implementa formatação de números, datas e métricas; storage.ts encapsula acesso a LocalStorage; e validators.ts contém funções de validação auxiliares. O arquivo \texttt{lib/utils.ts} exporta a função \texttt{cn()} para composição de classes CSS do Tailwind.
+
+Configuração do TanStack Query foi isolada em \texttt{lib/query-provider.tsx}, que cria o QueryClient com opções default e provê o QueryClientProvider para árvore de componentes. Configurações globais da aplicação estão em \texttt{config.ts} na raiz do src, incluindo URL da API, timeouts e intervalos de polling.
+
+As rotas da aplicação seguem convenção file-based do TanStack Router, onde estrutura de pastas em \texttt{routes/} mapeia diretamente para URLs. O arquivo \texttt{\_\_root.tsx} define layout raiz com header, navigation e outlet para rotas filhas. Cada feature tem subdiretório (benchmarks/, servers/, test-runs/, history/) contendo index.tsx (listagem), create.tsx (criação) e \$id.tsx (detalhes com parâmetro dinâmico).
+
+Estilos globais e configuração do Tailwind estão em \texttt{index.css}, importado pelo \texttt{main.tsx} que serve de entry point da aplicação. O arquivo \texttt{routeTree.gen.ts} é gerado automaticamente pelo TanStack Router CLI e não deve ser editado manualmente.
+
+Esta organização promove coesão funcional, onde código relacionado está próximo, e baixo acoplamento, onde mudanças em uma feature raramente afetam outras. Durante desenvolvimento, a estrutura facilitou trabalho paralelo em diferentes features e localização rápida de bugs.
+
+\subsection{Sistema de Roteamento File-Based}
+
+A configuração do sistema de roteamento utilizou TanStack Router, escolhido por type safety e suporte nativo a file-based routing. O setup inicial está em \texttt{main.tsx}, onde router é criado e conectado à árvore de rotas gerada automaticamente.
+
+O router é inicializado com \texttt{createRouter()} recebendo objeto de configuração. A propriedade \texttt{routeTree} aponta para árvore importada de \texttt{routeTree.gen.ts}, que é automaticamente gerada quando arquivos são adicionados ou modificados em \texttt{routes/}. A opção \texttt{defaultPreload: "intent"} habilita preloading de rotas quando usuário passa mouse sobre links, melhorando perceived performance através de speculative loading.
+
+O \texttt{defaultPendingComponent} foi setado para componente Loader customizado, exibido durante navegações assíncronas enquanto código da rota é carregado. Este loading state previne tela branca durante code splitting, melhorando experiência do usuário.
+
+A árvore de rotas foi estruturada de forma hierárquica. O layout raiz em \texttt{\_\_root.tsx} envolve todas rotas com QueryProvider, ThemeProvider, header com navigation e ConnectionStatus, e Toaster para notificações. O componente Outlet do TanStack Router renderiza conteúdo específico de cada rota dentro deste layout.
+
+Rotas de listagem como \texttt{/benchmarks}, \texttt{/servers} e \texttt{/test-runs} foram implementadas em arquivos index.tsx de suas respectivas pastas. Cada página de listagem carrega dados via hook customizado (useBenchmarks, useServers, useTestRuns), exibe skeleton loading state durante fetch, e renderiza lista de cards quando dados chegam.
+
+Rotas de criação em create.tsx renderizam formulários correspondentes. O TestRunForm em \texttt{/test-runs/create} é particularmente interessante pois carrega lista de benchmarks e servers disponíveis via hooks, permitindo seleção através de selects populados dinamicamente. Após submissão bem-sucedida, navegação programática via \texttt{router.navigate()} redireciona para página de detalhes do test run recém-criado.
+
+Rotas de detalhes com parâmetros dinâmicos utilizam convenção \$id.tsx. O parâmetro é extraído via \texttt{Route.useParams()} hook, type-safe graças ao sistema de tipos do TanStack Router. A rota \texttt{/test-runs/\$id} implementa visualização em tempo real, utilizando useRealTimeMetrics com ID do test run para polling de status e métricas.
+
+A rota de comparação em \texttt{/history/compare} aceita query parameters com IDs de test runs a comparar. Estes IDs são extraídos via \texttt{Route.useSearch()} e passados para hook que carrega múltiplos test runs simultaneamente. O componente ComparisonView renderiza tabela lado-a-lado com métricas normalizadas para facilitar análise.
+
+Type safety do router se manifesta em navegação programática. Ao chamar \texttt{router.navigate()}, TypeScript valida que path existe na árvore de rotas e que parâmetros/query parameters correspondem aos esperados pela rota. Esta verificação em tempo de compilação previne erros de navegação que só seriam descobertos em runtime em soluções tradicionais.
+
+Durante desenvolvimento, a regeneração automática de routeTree.gen.ts pelo TanStack Router CLI (executado em watch mode) facilitou adições de rotas. Não foi necessário configuração manual de roteamento, apenas criar arquivo no local correto da estrutura de pastas.
+
+\subsection{Gerenciamento de Estado Assíncrono}
+
+O gerenciamento de estado servidor foi implementado exclusivamente através de TanStack Query, eliminando necessidade de estado global via Redux ou similar. Esta decisão arquitetural se baseia no princípio que maior parte do estado em SPAs modernas é servidor state (dados remotos) ao invés de client state (dados puramente locais).
+
+A configuração do QueryClient em \texttt{lib/query-provider.tsx} define opções default aplicadas a todas queries. O \texttt{staleTime} de 5 minutos indica que dados de benchmarks e servers podem ser considerados frescos por este período, evitando refetches desnecessários. O \texttt{gcTime} de 10 minutos mantém dados no cache mesmo após componentes desmontarem, permitindo instant loading em navegações de volta.
+
+A estratégia de retry foi configurada com 3 tentativas e exponential backoff: \texttt{retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000)} calcula delay crescente (1s, 2s, 4s) até máximo de 30 segundos. Esta abordagem tolera falhas transitórias de rede sem sobrecarregar servidor com retries agressivos.
+
+O flag \texttt{refetchOnWindowFocus: false} desabilita refetch automático quando usuário retorna para aba do browser. Para dashboard de monitoramento, esta opção previne perda de contexto durante análise de dados. Já o \texttt{refetchOnMount: true} garante que dados sejam atualizados quando componente monta, importante para listas que precisam refletir mudanças recentes.
+
+Para mutations, uma tentativa de retry com delay de 1 segundo foi configurada. Mutations representam operações de escrita que geralmente não devem ser retried agressivamente, pois podem não ser idempotentes.
+
+\subsubsection{Hooks de Dados}
+
+Os hooks de dados foram implementados como wrappers sobre useQuery e useMutation do TanStack Query, encapsulando lógica de cache keys e transformações de dados.
+
+O hook useBenchmarks implementa query para lista completa: \texttt{useQuery({ queryKey: ['benchmarks'], queryFn: fetchBenchmarks })}. A query key array permite invalidação posterior quando benchmarks são modificados. O \texttt{staleTime} herdado de configuração global mantém dados frescos por 5 minutos.
+
+Para busca individual, useBenchmark recebe ID como parâmetro: \texttt{queryKey: ['benchmarks', id]}. Esta estrutura de key hierárquica permite invalidação granular - invalidar \texttt{['benchmarks']} afeta todas queries de benchmarks, enquanto invalidar \texttt{['benchmarks', '123']} afeta apenas aquele específico.
+
+Mutations de criação utilizam \texttt{useMutation({ mutationFn: createBenchmark })} com callbacks de sucesso e erro. No onSuccess, duas ações ocorrem: \texttt{queryClient.invalidateQueries(['benchmarks'])} marca queries de lista como stale, forçando refetch; e \texttt{queryClient.setQueryData()} atualiza cache otimisticamente adicionando novo item ao array existente. Esta combinação garante UI responsiva enquanto mantém consistência eventual.
+
+Para updates, setQueryData atualiza tanto query de lista quanto query individual do item editado, sincronizando todos locais onde dados aparecem. Para deleções, \texttt{setQueryData} filtra item removido do array de lista.
+
+Tratamento de erros nas mutations exibe toast notification via biblioteca sonner, com mensagens descritivas do problema. Erros de rede são distinguidos de erros de validação através de verificação do status code da resposta Axios.
+
+O hook useTestRuns introduz complexidade adicional devido a polling condicional. O parâmetro refetchInterval aceita função ao invés de número fixo: \texttt{refetchInterval: (query) => hasActiveTests ? 2000 : false}. Esta função verifica se existem test runs com status RUNNING ou PENDING e retorna 2000ms (2 segundos) nesse caso, ou false caso contrário, desabilitando polling.
+
+A flag \texttt{refetchIntervalInBackground: false} garante que polling só ocorre com aba ativa, prevenindo gasto desnecessário de recursos quando usuário está em outro contexto. Esta otimização é importante pois polling agressivo em múltiplas abas poderia gerar carga excessiva no backend.
+
+\subsection{Componentes Principais da Interface}
+
+A implementação de componentes seguiu padrão de composição React, com componentes pequenos e focados que podem ser combinados para criar UIs complexas. Todos componentes utilizam TypeScript com interfaces explícitas para props, garantindo type safety.
+
+\subsubsection{Cards de Exibição}
+
+O BenchmarkCard renderiza configuração de benchmark em Card do shadcn/ui. O componente recebe benchmark como prop e exibe nome, descrição e detalhes do loadProfile formatados. Ações de editar e deletar são implementadas como botões que abrem dialogs de confirmação antes de executar mutations.
+
+A formatação do \texttt{loadProfile} demonstra uso de helpers de \texttt{lib/utils/formatters.ts}. Duração é convertida de segundos para formato human-readable (por exemplo: "5m 30s"), concorrência é formatada com separador de milhares, e tipo de teste é exibido com badge colorido distinguindo SIMPLE de CUSTOM.
+
+Para delete, Dialog de confirmação utiliza componente AlertDialog do shadcn/ui com texto descritivo do risco: "This action cannot be undone. All test runs using this benchmark will need to be cleaned up manually." Esta mensagem explícita previne deleções acidentais.
+
+O MetricsCard é componente mais complexo, recebendo objeto PerformanceMetrics e renderizando estatísticas em grid responsivo. Cada métrica (total requests, RPS, avg response time, P95, P99) é exibida em seção separada com label, valor formatado e ícone representativo.
+
+Formatação de valores utiliza lógica condicional: tempos de resposta são exibidos com unidade "ms" e cor variando de verde (rápido) a vermelho (lento) baseado em thresholds; RPS recebe separador de milhares; percentuais são formatados com símbolo "%". Esta atenção a detalhes de UX facilita interpretação rápida de métricas.
+
+O TestRunCard exibe status, timestamps e progresso de execução. Para test runs ativos (RUNNING), barra de progresso é exibida usando componente Progress do shadcn/ui, com percentual calculado baseado em tempo decorrido vs duração configurada. Badge colorido indica status visualmente: azul para RUNNING, verde para COMPLETED, vermelho para FAILED, amarelo para PENDING.
+
+\subsubsection{Listas e Navegação}
+
+O componente Navigation implementa menu responsivo usando componentes NavigationMenu, Sheet e Button do shadcn/ui. Em desktop, links de navegação são exibidos horizontalmente com highlight de rota ativa. Em mobile, hamburguer button abre Sheet (drawer lateral) com mesmos links em layout vertical.
+
+A lógica de highlight utiliza \texttt{useRouterState()} do TanStack Router para obter rota atual: \texttt{const isActive = location.pathname === href}. Links ativos recebem classe CSS diferente, fornecendo feedback visual de localização.
+
+Badge de contagem de testes ativos é exibido próximo ao link "Test Runs", atualizado via hook useActiveTestsCount que conta quantos test runs têm status RUNNING ou PENDING. Este indicador permite que usuário monitore testes em execução sem precisar navegar para página específica.
+
+O componente ConnectionStatus implementa health check da API via polling a cada 5 segundos. Estados possíveis são: Connected (verde), Disconnected (vermelho), Reconnecting (amarelo). Ao detectar falha de conexão, component automaticamente tenta reconectar com exponential backoff. Usuário pode forçar retry clicando no indicador.
+
+A implementação de listas (BenchmarkList, ServerList) segue padrão consistente: loading state com Skeletons durante fetch, empty state com mensagem e botão de criar quando array vazio, e grid de cards quando dados presentes. Esta consistência facilita aprendizado de usuários e manutenção de código.
+
+A \autoref{fig:screenshot-dashboard} apresenta a interface principal do WSPA, mostrando a navegação, indicador de conexão com a API e visão geral do sistema.
+
+% TODO: Adicionar screenshot do dashboard principal
+% Capturar: Página inicial (/) mostrando:
+% - Header com Navigation
+% - ConnectionStatus (indicador de conexão)
+% - ASCII art do WSPA
+% - Tema: Dark mode preferencialmente
+% Salvar como: diagrams/screenshot_01_dashboard.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Interface Principal do Dashboard WSPA}
+% \includegraphics[width=0.95\textwidth]{diagrams/screenshot_01_dashboard.png}
+% \label{fig:screenshot-dashboard}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+A \autoref{fig:screenshot-benchmarks-list} ilustra a listagem de benchmarks configurados, demonstrando o uso de cards para apresentação de informações e ações disponíveis para cada configuração.
+
+% TODO: Adicionar screenshot da lista de benchmarks
+% Capturar: Página /benchmarks mostrando:
+% - Lista com pelo menos 2-3 BenchmarkCards
+% - Botão "Create Benchmark" visível
+% - Badges de testType (SIMPLE/CUSTOM)
+% - Botões de editar/deletar em cada card
+% Salvar como: diagrams/screenshot_02_benchmarks_list.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Listagem de Configurações de Benchmark}
+% \includegraphics[width=0.90\textwidth]{diagrams/screenshot_02_benchmarks_list.png}
+% \label{fig:screenshot-benchmarks-list}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\subsection{Formulários e Validação Client-Side}
+
+A implementação de formulários combinou TanStack Form para gerenciamento de estado com Zod para validação, integrados aos componentes Form do shadcn/ui. Esta stack fornece developer experience excelente através de type inference automática e user experience superior via validação em tempo real.
+
+O TestRunForm demonstra padrão completo. Primeiro, schema Zod é definido:
+
+\begin{lstlisting}[language=JavaScript, caption=Schema Zod do TestRunForm]
+const TestRunFormSchema = z.object({
+  benchmarkId: z.string().min(1, 'Benchmark is required'),
+  serverId: z.string().min(1, 'Server is required'),
+});
+
+type TestRunFormData = z.infer<typeof TestRunFormSchema>;
+\end{lstlisting}
+
+O tipo TypeScript é inferido automaticamente do schema via \texttt{z.infer}, garantindo que tipo e validação permaneçam sincronizados. Qualquer mudança no schema atualiza automaticamente o tipo, prevenindo inconsistências.
+
+O hook useForm do React Hook Form é inicializado com zodResolver:
+
+\begin{lstlisting}[language=JavaScript]
+const form = useForm<TestRunFormData>({
+  resolver: zodResolver(TestRunFormSchema),
+  defaultValues: { benchmarkId: '', serverId: '' },
+});
+\end{lstlisting}
+
+O resolver conecta Zod ao React Hook Form, executando validação quando campos mudam ou form é submitted. Default values previnem campos uncontrolled e facilitam reset de formulário.
+
+A renderização utiliza componentes Form e FormField do shadcn/ui, que fornecem context para comunicação entre field e mensagens de erro:
+
+\begin{lstlisting}[language=JavaScript]
+<Form {...form}>
+  <form onSubmit={form.handleSubmit(onSubmit)}>
+    <FormField
+      control={form.control}
+      name="benchmarkId"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Benchmark</FormLabel>
+          <FormControl>
+            <Select {...field}>
+              {/* options */}
+            </Select>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  </form>
+</Form>
+\end{lstlisting}
+
+O pattern render prop de FormField recebe field object com value, onChange, onBlur que são spread no Select. FormMessage renderiza automaticamente erro de validação quando presente, com styling consistente.
+
+Para popular selects, hooks de dados são utilizados: \texttt{const \{ data: benchmarks \} = useBenchmarks()} busca lista de benchmarks. Durante loading, select exibe "Loading..." como placeholder. Quando dados chegam, options são mapeados de array de benchmarks.
+
+A submissão do form chama mutation de criação:
+
+\begin{lstlisting}[language=JavaScript]
+const createMutation = useCreateTestRun();
+
+const onSubmit = (data: TestRunFormData) => {
+  createMutation.mutate(data, {
+    onSuccess: (testRun) => {
+      router.navigate({ to: `/test-runs/${testRun.id}` });
+    },
+  });
+};
+\end{lstlisting}
+
+Durante submissão, botão é desabilitado e exibe spinner via \texttt{createMutation.isPending}. Em caso de sucesso, navegação programática redireciona para página de detalhes. Em caso de erro, toast notification exibe mensagem descritiva.
+
+O BenchmarkForm implementa validação condicional mais complexa. O campo scriptPath só é requerido quando testType é CUSTOM. Esta validação é implementada através de refine no schema Zod:
+
+\begin{lstlisting}[language=JavaScript]
+.refine((data) => {
+  if (data.testType === 'CUSTOM') {
+    return data.scriptPath && data.scriptPath.length > 0;
+  }
+  return true;
+}, {
+  message: 'Script path is required for custom tests',
+  path: ['scriptPath'],
+});
+\end{lstlisting}
+
+Durante renderização, campo scriptPath é condicionalmente exibido baseado em valor de testType, usando \texttt{form.watch('testType')} para reatividade. Esta combinação de validação schema-level com renderização condicional UI-level garante que usuário só veja campo quando relevante, mas ainda seja validado corretamente.
+
+Todos formulários implementam disabled state durante submissão, previne double-submits que poderiam criar recursos duplicados. Reset automático de form após criação bem-sucedida foi implementado via \texttt{form.reset()} no callback onSuccess.
+
+A \autoref{fig:screenshot-testrun-form} apresenta o formulário de criação de test run, demonstrando a integração entre TanStack Form, validação Zod e componentes shadcn/ui, incluindo selects populados dinamicamente com benchmarks e servers disponíveis.
+
+% TODO: Adicionar screenshot do formulário de criação de test run
+% Capturar: Página /test-runs/create mostrando:
+% - Formulário com 2 selects (Benchmark e Server)
+% - Selects populados com opções reais
+% - Labels e campos de formulário
+% - Botão "Start Test Run"
+% - Validação se possível (campos required)
+% Salvar como: diagrams/screenshot_03_testrun_form.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Formulário de Criação de Test Run com Validação}
+% \includegraphics[width=0.85\textwidth]{diagrams/screenshot_03_testrun_form.png}
+% \label{fig:screenshot-testrun-form}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\subsection{Visualização de Dados com Recharts}
+
+A visualização de métricas de performance foi implementada utilizando Recharts, biblioteca de charts composable baseada em React e D3. Dois componentes principais foram desenvolvidos: ResponseTimeChart para distribuição de tempos de resposta e PercentilesChart para evolução de percentis.
+
+O ResponseTimeChart renderiza gráfico de barras com distribuição de requests por faixa de tempo de resposta. Os dados brutos (array de tempos individuais) são transformados em buckets: requests abaixo da média, entre média e P95, entre P95 e P99, e acima de P99. Esta categorização permite visualizar rapidamente quantas requisições foram outliers.
+
+A implementação do processamento de dados utiliza reduce para contar requests em cada bucket:
+
+\begin{lstlisting}[language=JavaScript]
+const buckets = responseTimes.reduce((acc, time) => {
+  if (time < avg) acc.belowAvg++;
+  else if (time < p95) acc.avgToP95++;
+  else if (time < p99) acc.p95ToP99++;
+  else acc.aboveP99++;
+  return acc;
+}, { belowAvg: 0, avgToP95: 0, p95ToP99: 0, aboveP99: 0 });
+\end{lstlisting}
+
+Os buckets são então transformados em array de objetos com name e value para consumo pelo Recharts:
+
+\begin{lstlisting}[language=JavaScript]
+const chartData = [
+  { name: '< Avg', value: buckets.belowAvg },
+  { name: 'Avg-P95', value: buckets.avgToP95 },
+  { name: 'P95-P99', value: buckets.p95ToP99 },
+  { name: '> P99', value: buckets.aboveP99 },
+];
+\end{lstlisting}
+
+O componente Recharts utiliza composição declarativa:
+
+\begin{lstlisting}[language=JavaScript]
+<ResponsiveContainer width="100%" height={300}>
+  <BarChart data={chartData}>
+    <CartesianGrid strokeDasharray="3 3" />
+    <XAxis dataKey="name" />
+    <YAxis />
+    <Tooltip />
+    <Bar dataKey="value" fill="currentColor" />
+  </BarChart>
+</ResponsiveContainer>
+\end{lstlisting}
+
+O ResponsiveContainer garante que chart adapte ao tamanho do container pai, importante para responsividade. CartesianGrid adiciona linhas guia, XAxis e YAxis configuram eixos, Tooltip exibe valores on hover, e Bar renderiza as barras propriamente ditas.
+
+A integração com sistema de temas foi implementada através de CSS variables do Tailwind. A propriedade \texttt{fill="currentColor"} nas barras herda cor do tema ativo (light/dark), garantindo contraste adequado. O Tooltip foi customizado para usar cores do tema:
+
+\begin{lstlisting}[language=JavaScript]
+<Tooltip
+  contentStyle={{
+    backgroundColor: 'var(--card)',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
+  }}
+  cursor={{ fill: 'var(--muted)' }}
+/>
+\end{lstlisting}
+
+O PercentilesChart implementa line chart com três linhas representando P50, P95 e P99. Para este chart, dados precisam ser time-series ao invés de agregados. Como atualmente métricas são calculadas apenas ao final do teste, um único ponto é plotado. A implementação foi preparada para suportar múltiplos pontos quando streaming metrics for implementado no futuro.
+
+A estrutura de dados esperada é array de objetos com timestamp e valores de percentis:
+
+\begin{lstlisting}[language=JavaScript]
+const data = [
+  { time: '0:00', p50: 120, p95: 250, p99: 400 },
+  { time: '0:30', p50: 115, p95: 245, p99: 380 },
+  // ...
+];
+\end{lstlisting}
+
+O LineChart renderiza três linhas coloridas:
+
+\begin{lstlisting}[language=JavaScript]
+<LineChart data={data}>
+  <CartesianGrid strokeDasharray="3 3" />
+  <XAxis dataKey="time" />
+  <YAxis />
+  <Tooltip />
+  <Legend />
+  <Line
+    type="monotone"
+    dataKey="p50"
+    stroke="hsl(var(--primary))"
+    strokeWidth={2}
+  />
+  <Line
+    type="monotone"
+    dataKey="p95"
+    stroke="hsl(var(--destructive))"
+    strokeWidth={2}
+  />
+  <Line
+    type="monotone"
+    dataKey="p99"
+    stroke="hsl(var(--warning))"
+    strokeWidth={2}
+  />
+</LineChart>
+\end{lstlisting}
+
+Cores distintas (primary, destructive, warning do tema) facilitam diferenciação visual de percentis. A propriedade \texttt{type="monotone"} suaviza linhas, melhorando legibilidade de trends.
+
+Ambos charts implementam graceful empty state. Quando não há dados suficientes para plotar, mensagem descritiva é exibida ao invés de chart vazio ou erro. Esta atenção a edge cases melhora robustez da UI.
+
+Durante desenvolvimento, foi identificada necessidade de formatar valores numéricos no Tooltip. Custom formatter foi implementado para exibir tempos com unidade "ms" e arredondar para 2 casas decimais, melhorando legibilidade.
+
+\subsection{Monitoramento em Tempo Real via Polling}
+
+A implementação de monitoramento em tempo real utilizou estratégia de polling HTTP ao invés de WebSockets, trade-off consciente priorizando simplicidade sobre latência mínima. Para frequência de atualização de 2 segundos, polling mostrou-se adequado durante testes.
+
+O hook customizado useRealTimeMetrics encapsula toda lógica de polling e cálculo de tempo decorrido:
+
+\begin{lstlisting}[language=JavaScript]
+export function useRealTimeMetrics({
+  testRunId,
+  enabled = true,
+}: UseRealTimeMetricsParams): UseRealTimeMetricsReturn {
+  const [elapsedTime, setElapsedTime] = useState(0);
+
+  const { data: testRun, isLoading, error } = useTestRun(
+    testRunId,
+    enabled
+  );
+
+  // Polling condicional baseado em status
+  const isPolling = testRun?.status === 'RUNNING' ||
+                    testRun?.status === 'PENDING';
+
+  // Timer para elapsed time
+  useEffect(() => {
+    if (!testRun?.startTime || !isPolling) {
+      setElapsedTime(0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const elapsed = Date.now() -
+        new Date(testRun.startTime).getTime();
+      setElapsedTime(Math.floor(elapsed / 1000));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [testRun?.startTime, isPolling]);
+
+  return {
+    metrics: testRun?.metrics ?? null,
+    status: testRun?.status ?? null,
+    elapsedTime,
+    isPolling,
+    estimatedCompletion: calculateEstimatedCompletion(
+      testRun
+    ),
+    isLoading,
+    error,
+  };
+}
+\end{lstlisting}
+
+O hook utiliza useTestRun internamente, que já implementa polling condicional via refetchInterval. A decisão de polling está encapsulada em useTestRun, verificando se status é RUNNING ou PENDING. Quando teste completa, polling automaticamente para, economizando recursos.
+
+O cálculo de elapsed time utiliza setInterval separado executando a cada 1 segundo. Este timer é independente do polling de API (2 segundos), permitindo atualização mais fluida do contador de tempo. O useEffect implementa cleanup adequado, clearando interval quando componente desmonta ou quando polling para.
+
+A estratégia de refetchInterval no useTestRun utiliza função ao invés de valor fixo:
+
+\begin{lstlisting}[language=JavaScript]
+const { data, ... } = useQuery({
+  queryKey: ['test-runs', id],
+  queryFn: () => fetchTestRun(id),
+  refetchInterval: (query) => {
+    const status = query.state.data?.status;
+    const isActive = status === 'RUNNING' ||
+                     status === 'PENDING';
+    return isActive ? config.pollingInterval : false;
+  },
+  refetchIntervalInBackground: false,
+  enabled,
+});
+\end{lstlisting}
+
+A função recebe query object contendo state com dados atuais. Verificação do status determina se polling deve continuar. Retornar false desabilita polling, enquanto retornar número em milisegundos configura intervalo.
+
+A flag \texttt{refetchIntervalInBackground: false} é crucial para performance. Sem ela, polling continuaria mesmo com aba do browser inativa, desperdiçando recursos de rede e CPU. Com esta configuração, polling automaticamente pausa quando usuário troca de aba e resume quando retorna.
+
+A estratégia de polling implementada é ilustrada na \autoref{fig:polling-basico}, que apresenta o fluxo básico de requisições periódicas, e na \autoref{fig:polling-otimizacoes}, que detalha as otimizações implementadas incluindo polling condicional baseado em status e pausa automática quando aba está inativa.
+
+\begin{figure}[htb]
+\centering
+\caption{Fluxo Básico de Polling para Monitoramento em Tempo Real}
+\includegraphics[width=0.85\textwidth]{diagrams/08a_polling_basico.svg}
+\label{fig:polling-basico}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\caption{Otimizações de Polling Condicional e Gerenciamento de Recursos}
+\includegraphics[width=0.90\textwidth]{diagrams/08b_polling_otimizacoes.svg}
+\label{fig:polling-otimizacoes}
+\source{Elaborado pelo autor.}
+\end{figure}
+
+O cálculo de estimated completion demonstra uso de date-fns para manipulação de datas:
+
+\begin{lstlisting}[language=JavaScript]
+function calculateEstimatedCompletion(testRun) {
+  if (!testRun?.startTime ||
+      testRun.status !== 'RUNNING') {
+    return undefined;
+  }
+
+  const start = new Date(testRun.startTime);
+  const durationMs = testRun.benchmark.loadProfile.duration * 1000;
+  const estimated = addMilliseconds(start, durationMs);
+
+  return formatDistanceToNow(estimated, {
+    addSuffix: true,
+  });
+}
+\end{lstlisting}
+
+A função retorna string como "in 2 minutes" ou "in 30 seconds", formatada de forma human-readable. Este feedback auxilia usuário a planejar quando retornar para verificar resultados.
+
+Na página de detalhes de test run (\texttt{/test-runs/\$id}), useRealTimeMetrics é utilizado para exibir progresso:
+
+\begin{lstlisting}[language=JavaScript]
+function TestRunDetailPage() {
+  const { id } = Route.useParams();
+  const {
+    metrics,
+    status,
+    elapsedTime,
+    isPolling,
+    estimatedCompletion,
+  } = useRealTimeMetrics({ testRunId: id });
+
+  return (
+    <div>
+      <StatusBadge status={status} />
+      <ProgressBar
+        value={calculateProgress(
+          elapsedTime,
+          duration
+        )}
+      />
+      <MetricsCard metrics={metrics} />
+      {isPolling && (
+        <div>
+          Elapsed: {formatElapsedTime(elapsedTime)}
+          <br />
+          Estimated completion: {estimatedCompletion}
+        </div>
+      )}
+    </div>
+  );
+}
+\end{lstlisting}
+
+O componente ProgressBar utiliza \texttt{calculateProgress()} que divide elapsed time por duration total, retornando percentual de 0 a 100. Durante execução, barra é animada suavemente via CSS transitions.
+
+Para listas de test runs, polling de lista inteira foi implementado em useTestRuns. Contagem de testes ativos determina se polling está necessário:
+
+\begin{lstlisting}[language=JavaScript]
+const activeCount = testRuns?.filter(
+  (tr) => tr.status === 'RUNNING' ||
+          tr.status === 'PENDING'
+).length ?? 0;
+
+const shouldPoll = activeCount > 0;
+
+refetchInterval: shouldPoll ? 2000 : false
+\end{lstlisting}
+
+Esta abordagem garante que lista seja atualizada automaticamente quando qualquer teste está ativo, mas polling pare quando todos completam. O badge de contagem de testes ativos no Navigation é alimentado por este mesmo mecanismo.
+
+Durante testes, foi verificado que polling com \texttt{refetchInterval} não causa race conditions ou requests duplicados, pois TanStack Query espera request anterior completar antes de iniciar próximo. Esta garantia simplifica implementação e previne bugs sutis.
+
+A decisão de não usar WebSockets foi validada através de análise de network waterfall no DevTools, mostrando que overhead de HTTP polling (headers, connection setup) é negligível com HTTP/2 keep-alive. Latência observada entre mudança de status no backend e atualização no frontend foi consistentemente abaixo de 3 segundos, adequado para use case de monitoramento de testes que duram minutos.
+
+\subsection{Estratégias de Cache e Otimizações}
+
+O sistema de cache foi implementado em três níveis: cache do TanStack Query em memória, LocalStorage para preferências do usuário, e cache HTTP via headers. Esta abordagem em camadas otimiza diferentes tipos de dados conforme suas características de mutabilidade e importância.
+
+\subsubsection{Cache do TanStack Query}
+
+A configuração de cache do QueryClient diferencia entre dados estáveis (benchmarks, servers) e dados dinâmicos (test runs). Para benchmarks e servers, \texttt{staleTime: 5 * 60 * 1000} indica que dados podem ser considerados frescos por 5 minutos. Durante este período, componentes que montam e fazem mesma query recebem dados do cache instantaneamente sem requisição HTTP.
+
+O \texttt{gcTime} (garbage collection time) de 10 minutos mantém dados no cache mesmo após todos componentes que os usam desmontarem. Este cache persistente permite instant back navigation - ao retornar para página de lista de benchmarks, dados aparecem imediatamente do cache ao invés de loading skeleton.
+
+Para test runs, cache agressivo seria problemático pois status muda frequentemente. Por isso, \texttt{staleTime: 0} foi configurado para queries de test runs, marcando dados como stale imediatamente. Combinado com \texttt{refetchOnMount: true}, garante que dados sejam sempre atualizados quando componente monta.
+
+A invalidação de cache após mutations garante consistência. Quando benchmark é criado, editado ou deletado, \texttt{queryClient.invalidateQueries(['benchmarks'])} marca todas queries com esta key como stale. Na próxima renderização, componentes automaticamente refetch dados atualizados.
+
+Updates otimistas melhoram perceived performance. Ao criar benchmark, antes mesmo da requisição completar, \texttt{setQueryData} adiciona novo item ao cache:
+
+\begin{lstlisting}[language=JavaScript]
+const createMutation = useMutation({
+  mutationFn: createBenchmark,
+  onMutate: async (newBenchmark) => {
+    // Cancel ongoing queries
+    await queryClient.cancelQueries(['benchmarks']);
+
+    // Snapshot previous value
+    const previous = queryClient.getQueryData(
+      ['benchmarks']
+    );
+
+    // Optimistically update
+    queryClient.setQueryData(
+      ['benchmarks'],
+      (old) => [...(old ?? []), {
+        ...newBenchmark,
+        id: 'temp-' + Date.now(),
+      }]
+    );
+
+    return { previous };
+  },
+  onError: (err, variables, context) => {
+    // Rollback on error
+    queryClient.setQueryData(
+      ['benchmarks'],
+      context.previous
+    );
+  },
+});
+\end{lstlisting}
+
+O padrão implementa rollback automático em caso de erro. Snapshot do estado anterior é salvo em context, e onError o restaura. Esta abordagem previne que UI mostre dados inconsistentes caso criação falhe.
+
+\subsubsection{LocalStorage para Preferências}
+
+O PreferencesStorage em \texttt{lib/utils/storage.ts} implementa wrapper sobre LocalStorage para persistir preferências do usuário entre sessões. Interface \texttt{UserPreferences} define estrutura type-safe:
+
+\begin{lstlisting}[language=JavaScript]
+interface UserPreferences {
+  defaultFilters: {
+    benchmark?: string;
+    server?: string;
+    status?: TestRunStatus;
+  };
+  paginationSize: number;
+  theme?: 'light' | 'dark';
+}
+\end{lstlisting}
+
+A classe PreferencesStorage implementa métodos get, set e clear com tratamento robusto de erros. O método \texttt{get()} tenta ler do LocalStorage, parsear JSON e fazer merge com defaults. Caso LocalStorage seja inacessível (modo privado do browser) ou quota excedida, fallback para defaults é usado:
+
+\begin{lstlisting}[language=JavaScript]
+get(): UserPreferences {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return DEFAULT_PREFERENCES;
+
+    const parsed = JSON.parse(stored);
+    return { ...DEFAULT_PREFERENCES, ...parsed };
+  } catch (error) {
+    console.warn('Failed to read preferences:', error);
+    return DEFAULT_PREFERENCES;
+  }
+}
+\end{lstlisting}
+
+O método \texttt{set()} persiste preferências com tratamento de quota exceeded. Caso escrita falhe por exceder limite de storage, cache é limpo e retry é tentado:
+
+\begin{lstlisting}[language=JavaScript]
+set(preferences: Partial<UserPreferences>): void {
+  try {
+    const current = this.get();
+    const updated = { ...current, ...preferences };
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(updated)
+    );
+  } catch (error) {
+    if (error.name === 'QuotaExceededError') {
+      this.clear();
+      // Retry
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(preferences)
+      );
+    }
+  }
+}
+\end{lstlisting}
+
+A sincronização cross-tab foi implementada via storage event listener. Quando preferências mudam em outra aba, evento é disparado e callback é executado:
+
+\begin{lstlisting}[language=JavaScript]
+export function subscribeToStorageChanges(
+  callback: (prefs: UserPreferences) => void
+): () => void {
+  const handler = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY && event.newValue) {
+      const prefs = JSON.parse(event.newValue);
+      callback(prefs);
+    }
+  };
+
+  window.addEventListener('storage', handler);
+  return () => window.removeEventListener(
+    'storage',
+    handler
+  );
+}
+\end{lstlisting}
+
+Esta funcionalidade permite que mudanças de tema ou filtros em uma aba sejam refletidas imediatamente em todas abas abertas, melhorando consistência de experiência.
+
+\subsubsection{Otimizações de Performance}
+
+Diversas otimizações foram implementadas durante desenvolvimento para melhorar performance percebida e real da aplicação.
+
+O code splitting baseado em rotas foi configurado automaticamente pelo TanStack Router. Cada rota é lazy-loaded apenas quando navegada, reduzindo tamanho do bundle inicial. O Vite gera chunks separados para cada route component durante build.
+
+O preloading on intent via \texttt{defaultPreload: "intent"} carrega código de rotas quando usuário passa mouse sobre links. Esta técnica de speculative loading reduz tempo percebido de navegação, pois código já está carregado quando clique ocorre.
+
+Skeleton screens foram implementados para todos estados de loading, prevenindo layout shifts. Componentes Skeleton do shadcn/ui com dimensões fixas garantem que layout seja estabelecido imediatamente, mesmo sem dados.
+
+Debouncing foi implementado em inputs de busca e filtros usando hook customizado useDebounce:
+
+\begin{lstlisting}[language=JavaScript]
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] =
+    useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+\end{lstlisting}
+
+Aplicado a filtros, debounce de 300ms previne queries HTTP a cada keystroke, executando apenas após usuário parar de digitar.
+
+Memoização de cálculos caros foi implementada via useMemo. O processamento de dados para charts, que envolve sorts e aggregations, é memoizado baseado em dependencies de dados brutos:
+
+\begin{lstlisting}[language=JavaScript]
+const chartData = useMemo(() => {
+  return processResponseTimes(metrics.responseTimes);
+}, [metrics.responseTimes]);
+\end{lstlisting}
+
+Esta otimização previne recalculations em re-renders causados por mudanças não relacionadas no componente.
+
+Virtualização de listas longas foi considerada mas não implementada, pois testes mostraram que listas com até 100 itens renderizam performanticamente. Caso volumes cresçam, biblioteca react-virtual poderia ser integrada futuramente.
+
+Image optimization não foi necessária pois aplicação é primariamente data-driven sem imagens pesadas. Icons da biblioteca Lucide são SVGs inline que adicionam overhead mínimo.
+
+O bundle size final após build e minification é aproximadamente 250KB gzipped para chunk inicial, incluindo React, TanStack Router/Query e shadcn/ui. Chunks de rotas variam entre 10-30KB cada. Este tamanho é considerado excelente para SPA moderna, resultando em First Contentful Paint abaixo de 1.5s em conexões 3G.
+
+Durante desenvolvimento, ferramentas de análise de bundle (Vite bundle analyzer) foram utilizadas para identificar imports desnecessários. Biblioteca date-fns foi tree-shaken importando apenas funções usadas ao invés do pacote completo. Lodash foi evitado em favor de métodos nativos de array do JavaScript moderno, reduzindo bundle size.
+
+A configuração de caching HTTP headers seria responsabilidade do servidor que hospeda build de produção. Arquivos JS/CSS gerados pelo Vite incluem content hash no filename, permitindo cache agressivo (1 ano) pois mudanças resultam em novo filename. O index.html deve ter cache curto ou desabilitado para garantir que usuários recebam atualizações.
+
+\section{CONSIDERAÇÕES SOBRE A IMPLEMENTAÇÃO}
+
+Este capítulo apresentou os aspectos práticos da implementação do WSPA, descrevendo como a arquitetura especificada no capítulo anterior foi efetivamente materializada em código. A organização modular do projeto, separando backend e frontend em aplicações independentes dentro de um monorepo, facilitou o desenvolvimento paralelo e a manutenção de responsabilidades claras entre as camadas.
+
+No backend, a implementação seguiu princípios de Clean Architecture, com separação evidente entre rotas HTTP, serviços de negócio e acesso a dados. A escolha do Bun como runtime e Hono como framework HTTP se mostrou acertada, proporcionando tempos de resposta consistentemente baixos mesmo em operações complexas de orquestração de containers Docker. O TestRunService, componente central do sistema, demonstrou robustez no gerenciamento do ciclo de vida completo de execuções de teste, incluindo tratamento de erros e cleanup de recursos. A implementação de algoritmos estatísticos corretos para cálculo de percentis utilizando interpolação linear garante precisão nas métricas reportadas, aspecto fundamental para uma ferramenta de análise de performance.
+
+No frontend, a combinação de React 19, TanStack Router e TanStack Query resultou em aplicação type-safe e performática. O sistema de polling condicional implementado para monitoramento em tempo real representa solução pragmática que equilibra simplicidade de implementação com adequação ao caso de uso. As otimizações de cache em múltiplas camadas, incluindo TanStack Query, LocalStorage e content hashing, garantem experiência responsiva ao usuário minimizando requisições desnecessárias ao backend. A biblioteca shadcn/ui proporcionou base sólida de componentes acessíveis, permitindo foco em lógica de negócio ao invés de implementação de primitivos de UI.
+
+Decisões técnicas tomadas durante o desenvolvimento, como uso de port binding dinâmico para containers Docker, fire-and-forget pattern para execução assíncrona de testes, e updates otimistas no cache do frontend, demonstram atenção a trade-offs entre complexidade e funcionalidade adequada ao escopo do projeto. A validação em múltiplas camadas através de Zod schemas garante robustez sem sacrificar developer experience proporcionada por inferência automática de tipos.
+
+O código fonte completo do WSPA está disponível publicamente, permitindo que desenvolvedores examinem implementações específicas e adaptem conceitos para suas próprias ferramentas de análise de performance. Os padrões arquiteturais aplicados são generalizáveis e podem servir de referência para desenvolvimento de outras ferramentas que necessitem orquestração de ambientes isolados via containers e monitoramento de processos assíncronos de longa duração.

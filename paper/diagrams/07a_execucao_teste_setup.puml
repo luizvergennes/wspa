@@ -1,0 +1,106 @@
+@startuml execucao_teste_setup
+!theme plain
+autonumber
+
+title Fluxo de Execução de Teste - Fase 1: Setup e Preparação do Contêiner
+
+actor "Usuário" as User
+participant "Dashboard" as Dashboard
+participant "API REST" as API
+participant "TestRunService" as TRS
+participant "DockerService" as DS
+participant "Docker Engine" as Docker
+database "MongoDB" as DB
+
+User -> Dashboard: Seleciona benchmark +\nservidor e clica "Start Test"
+activate Dashboard
+
+Dashboard -> API: POST /test-runs\n{benchmarkId, serverId}
+activate API
+
+API -> TRS: createAndRun(data)
+activate TRS
+
+== Fase de Validação ==
+
+TRS -> DB: Buscar BenchmarkConfig\npor benchmarkId
+activate DB
+DB --> TRS: BenchmarkConfig
+deactivate DB
+
+TRS -> DB: Buscar ServerConfig\npor serverId
+activate DB
+DB --> TRS: ServerConfig
+deactivate DB
+
+TRS -> TRS: Verificar limite de\n3 testes simultâneos
+note right: Se atingido, retorna\nerro 429 Too Many Requests
+
+== Criação do Test Run ==
+
+TRS -> DB: Criar novo TestRun\nstatus = PENDING
+activate DB
+DB --> TRS: TestRun criado (com ID)
+deactivate DB
+
+TRS --> API: Test Run ID
+API --> Dashboard: 201 Created\n{testRun: {id, status: "PENDING"}}
+Dashboard --> User: Mostra teste\nna lista (badge PENDING)
+deactivate Dashboard
+
+== Preparação do Contêiner ==
+
+TRS -> DS: pullImage(serverImage)
+activate DS
+DS -> Docker: Pull image se não existe
+activate Docker
+Docker --> DS: Image ready
+deactivate Docker
+DS --> TRS: Pull concluído
+deactivate DS
+
+TRS -> DS: createContainer(config)
+activate DS
+DS -> Docker: Create container com:\n- Image\n- Resource limits (CPU, memory)\n- Port mapping\n- Network config
+activate Docker
+Docker --> DS: Container ID
+deactivate Docker
+DS --> TRS: Container criado
+deactivate DS
+
+TRS -> DS: startContainer(containerId)
+activate DS
+DS -> Docker: Start container
+activate Docker
+Docker --> DS: Container running
+deactivate Docker
+DS --> TRS: Container iniciado
+deactivate DS
+
+TRS -> DS: waitForReady(containerId)
+activate DS
+DS -> Docker: Health check loop\n(verificar se porta está respondendo)
+activate Docker
+Docker --> DS: Container healthy
+deactivate Docker
+DS --> TRS: Container pronto para receber tráfego
+deactivate DS
+
+== Atualização de Status ==
+
+TRS -> DB: Atualizar TestRun:\n- status = RUNNING\n- containerId\n- startTime = now()
+activate DB
+DB --> TRS: Atualizado
+deactivate DB
+
+note over TRS, DB
+  **Próxima Fase:**
+  Execução do teste e
+  coleta de métricas
+  (ver diagrama 07b)
+end note
+
+deactivate TRS
+deactivate API
+
+@enduml

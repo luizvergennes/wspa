@@ -1,0 +1,103 @@
+@startuml polling_basico
+!theme plain
+autonumber
+
+title Monitoramento em Tempo Real - Ciclo de Polling (2 segundos)
+
+actor "Usuário" as User
+participant "Dashboard" as Dashboard
+participant "useRealTimeMetrics\nHook" as Hook
+participant "TanStack Query" as Query
+participant "API REST" as API
+participant "TestRunService" as TRS
+database "In-Memory\nMetrics Cache" as MemCache
+
+User -> Dashboard: Navega para página\nde test run ativo
+activate Dashboard
+
+Dashboard -> Hook: Inicializar hook\ncom testRunId
+activate Hook
+
+Hook -> Query: useQuery({\n  queryKey: ['testRun', id],\n  refetchInterval: 2000,\n  enabled: true\n})
+activate Query
+
+== Loop de Polling (a cada 2 segundos) ==
+
+loop Enquanto status = RUNNING ou PENDING
+
+    Query -> API: GET /test-runs/:id/metrics
+    activate API
+
+    API -> TRS: getCurrentMetrics(testRunId)
+    activate TRS
+
+    TRS -> TRS: Verificar se test run\nestá ativo
+
+    alt Test Run ATIVO (RUNNING ou PENDING)
+
+        TRS -> MemCache: Map.get(testRunId)
+        activate MemCache
+        MemCache --> TRS: CurrentMetrics {\n  totalRequests,\n  successfulRequests,\n  failedRequests,\n  avgResponseTime\n}
+        deactivate MemCache
+
+        TRS -> TRS: Calcular tempo decorrido:\nelapsedTime = Date.now() - startTime
+
+        TRS -> TRS: Calcular estimativa:\nestimated = duration - elapsedTime
+
+        TRS --> API: {\n  totalRequests: 1543,\n  successfulRequests: 1540,\n  failedRequests: 3,\n  avgResponseTime: 45.2,\n  elapsedTime: 28000,\n  estimatedCompletion: 32000\n}
+
+    else Test Run FINALIZADO (COMPLETED/FAILED/CANCELLED)
+
+        TRS -> TRS: Buscar métricas finais\ndo MongoDB
+
+        TRS --> API: PerformanceMetrics\n(completo com percentis,\nhistograma, etc.)
+
+        note right: Métricas finais são\nmais detalhadas
+
+    end
+
+    deactivate TRS
+    API --> Query: 200 OK\nMetrics JSON
+    deactivate API
+
+    Query -> Query: Atualizar cache interno\ncom novas métricas
+
+    Query --> Hook: Novas métricas disponíveis
+
+    Hook --> Dashboard: Trigger re-render
+
+    Dashboard -> Dashboard: Atualizar UI:\n- Progress bar\n- Metrics cards\n- Counters animados\n- Tempo restante
+
+    Dashboard --> User: Exibe métricas\natualizadas
+
+    note over User, Dashboard
+        **Atualização Visual:**
+        - Barra de progresso: 46%
+        - Requests: 1543/3000
+        - Avg RT: 45.2ms
+        - Tempo restante: 32s
+    end note
+
+    == Verificação de Status ==
+
+    alt Status mudou para COMPLETED
+
+        Hook -> Query: Desabilitar polling:\nrefetchInterval = false
+
+        Query -> Query: Parar loop de polling
+
+        Hook --> Dashboard: Exibir resultados finais
+
+        Dashboard -> Dashboard: Renderizar:\n- Métricas completas\n- Gráficos (histograma)\n- Percentis (p50/p95/p99)
+
+        Dashboard --> User: Análise completa\ncom visualizações
+
+        deactivate Hook
+        deactivate Query
+        deactivate Dashboard
+
+    end
+
+end
+
+@enduml

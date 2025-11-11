@@ -11,7 +11,9 @@
       "Bash(bun db:push:*)",
       "Bash(bunx prisma migrate:*)",
       "Bash(.specify/scripts/bash/create-new-feature.sh:*)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(cat:*)",
+      "Bash(tree:*)"
     ],
     "deny": [],
     "ask": []

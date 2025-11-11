@@ -1,0 +1,406 @@
+\chapter{MODELO DE NEGÓCIO}
+\label{cap:ModNego}
+
+% Aplicativos móveis são um tipo de \textit{software} projetados para serem executados em dispositivos móveis, como celulares e \textit{tablets}. Os aplicativos são geralmente pequenas unidades de \textit{software} individuais, destinado a executar um grupo de funções específico, como uma planilha eletrônica, um navegador web, um reprodutor de mídia, um visualizador de arquivos, jogos, um editor de fotos, entre muitos outros \cite{Techopedia}.
+% Com mais de 6.3 bilhões de usuários de celulares ao redor do mundo \cite{Buildfire}, não é surpresa que o uso de aplicativos esteja crescendo a um ritmo constante sem qualquer sinal de desaceleração no futuro próximo.
+
+Aplicativos móveis são uma das principais ferramentas de comunicação entre os usuários e empresas, com um grande poder de convergência \cite{350259663006}.
+% Por meio deles é possível criar uma experiência personalizada para seus clientes, também podendo ser utilizado para atualizações instantâneas através de notificações \textit{push}, que são mensagens curtas que aparecem na tela do usuário, estimulando-o a realizar alguma ação.
+Por meio deles é possível criar uma experiência personalizada para seus clientes, também podendo ser utilizado para atualizações instantâneas via notificações \textit{push}, que são mensagens curtas que aparecem na tela do usuário, estimulando-o a realizar alguma ação.
+
+Nas últimas décadas a comunicação sem fio ganhou um espaço considerável nas tecnologias de transmissão de dados dos aplicativos, deixando de existir apenas nas comunicações de longa distância (feitas por meio de satélite), para fazer parte de ambientes locais \cite{9021309123}. 
+Na comunicação sem fio, a transmissão dos dados é realizada por meio de ondas eletromagnéticas, como frequências de rádio, infravermelho e satélite, ao invés de cabos e fios. As tecnologias mais comuns que fazem de comunicações sem fios são LTE, LTE-Advanced, NFC, Wi-fi e Bluetooth. 
+
+A internet, como mecanismo de comunicação e compartilhamento de dados da qual aplicativos e sistemas utilizam, é um direito de acesso universal \cite{PUC:DireitoDeAcessoAInternet}, portanto, a construção de sites e aplicativos acessíveis, contribui a cultura de inclusão. Visto que os rápidos avanços tecnológicos transformam a interação social, criar uma cultura de acessibilidade e inclusão é essencial para permitir a independência e participação de PCDs (Pessoas Com Deficiência), as cativando a cooperação, criatividade e produtividade.
+
+A área de IHC (Interação Humano Computador) possui metodologias na qual permitem a inclusão de PCDs em meios tecnológicos, dedicando-se a estudar os fenômenos de comunicação entre pessoas e sistemas computacionais que está na interseção das ciências da computação e informação, ciências sociais, comportamentais e envolve todos os aspectos relacionados com a interação entre usuários e sistemas. \cite{Interaçã16:online}. 
+Por meio de IHC, pode-se assegurar que qualquer pessoa seja capaz de interagir com uma aplicação, independente de suas limitações, tornando-a mais acessível, utilizando-se de métodos, princípios e padrões focados na melhora da usabilidade do sistema. 
+
+Atualmente, IHC também se encontra em diversas áreas, como em museus, que são instituições responsáveis pela conservação da memória e da cultura material, permitindo a transmissão de conhecimento. Ao decorrer dos anos, os museus se transformaram, e atualmente, representam uma educação informal, na qual tecnologia, entretenimento e cultura andam juntas. As mudanças que ocorreram nos museus, são reflexo das transformações sociais ocorridas nas últimas décadas, na qual a utilização da tecnologia como meio de criação de conhecimento passou a desenvolver um papel fundamental tanto nas atividades econômicas quanto nas culturais \cite{45645646123}.
+
+% Neste trabalho, pretende-se contribuir na área de tecnologia da informação e comunicação, tendo foco na acessibilidade de aplicativos móveis, auxiliando a visitação de museus para PCDs  visuais, como também criando uma interatividade com o público geral, potencializando o processo de conhecimento, tornando a visitação mais amigável e funcional.
+
+Neste trabalho, pretende-se contribuir na área de tecnologia da informação e comunicação, com foco na acessibilidade de aplicativos móveis. A intenção é desenvolver um aplicativo MVP que facilite a visitação a museus para pessoas com deficiência visual (PCDs visuais) de qualquer nível, e promova a interatividade com o público em geral. Este MVP será uma base sólida, permitindo futuras expansões para aprimorar ainda mais a acessibilidade, adaptando-se de forma específica às necessidades de diferentes contextos museológicos.
+
+\section{FORMULAÇÃO DO PROBLEMA}
+
+A acessibilidade é necessária para quebrar barreiras sociais, pois por meio dela, o usuário com deficiência pode se inserir na sociedade e ter acesso ao lazer, educação, trabalho, cultura e a vida em geral. Aproximadamente cerca de 15\% da população mundial possui alguma deficiência, no qual pode afetar a forma como eles interagem com o mundo e seus dispositivos \cite{OMS:Disability}.
+
+Sendo museus altamente visuais, encontra-se a necessidade de aderir soluções alternativas capazes de incluir PCDs visuais em suas visitas. Apesar das soluções que facilitam a inclusão, a minoria dos museus e galerias as fornecem de modo parcial, ou seja, dificultando ou impossibilitando que os PCDs desfrutem do mesmo acervo que o público geral \cite{1312321314}.
+
+Atualmente, encontra-se algumas soluções no mercado que podem ser utilizadas para ajudar os museus a atender aos requisitos de acessibilidades. Um exemplo dessas soluções é o caso de áudios guias, como os disponibilizados no Museu do Louvre, na qual fornece o guia ao visitante que desejar, entretanto, é necessário a utilização de um Nintendo 3DS \cite{Nintendo:Louvre}.
+
+% Outra solução comum em diversos museus e galerias de artes para explicações das obras é a contratação de guias de turismo com foco no museu. Os guias também podem ser contratados por pessoas com deficiências para lhe ajudarem sua locomoção bem como acompanhar o que está sendo observado, porém deve ser notado seu alto custo para a contratação, além de que nem sempre, o momento da visita coincide com a disponibilidade da visita guiada. 
+Outra alternativa adotada por muitos museus e galerias de arte para fornecer explicações sobre as obras é a contratação de guias de turismo especializados no acervo do museu. Embora esses guias possam ser disponibilizados para auxiliar pessoas com deficiência em sua locomoção e acompanhamento visual, é importante destacar o elevado custo associado à contratação. Além disso, é relevante notar que o horário desejado para a visita nem sempre coincide com a disponibilidade dos guias para conduzir a visita.
+
+Este projeto representa a extensão das pesquisas realizadas durante o trabalho de Iniciação Científica no curso de Design Gráfico na Univali, conduzido pela estudante Louis Lane Zelinda Da Silva. Durante essa etapa, a acadêmica investigou as necessidades do MOVI (Museu Oceanográfico Univali), resultando no desenvolvimento do design de telas do aplicativo guia. As interfaces foram cuidadosamente elaboradas para incorporar as funcionalidades essenciais que abordam as questões identificadas durante a interação com o cliente de teste.
+
+% Este trabalho é a continuação do trabalho de Iniciação Científica do curso de Design Gráfico na Univali da acadêmica Louis Lane Zelinda Da Silva, na qual procurou entender as dores do MOVI, e com isso desenvolveu as telas do aplicativo guia, com as principais funcionalidades que  resolvem os pontos destacados pelo cliente de teste.
+
+\subsection{Solução Proposta}
+
+Este trabalho tem como proposta um sistema \textit{white-label}, que são produtos capazes de serem personalizados até certo ponto para outras empresas \cite{Develco:WhiteLabel}, de um aplicativo audioguia digital para dispositivos móveis e outro aplicativo administrativo. Integrado com um sistema de comunicação sem fio em um museu, capaz de guiar qualquer visitante por meio de um \textit{tour}, ao mesmo tempo em que irá detalhar os acervos utilizando um sintetizador de voz.
+
+O MOVI, localizado em Balneário Piçarras – SC, é o museu cliente deste trabalho. O MOVI é o maior museu oceanográfico das Américas e o terceiro maior do mundo nesta temática, além de estar entre os quatro principais acervos de história do Brasil. Possui um acervo de 200.000 peças e a sua exposição apresenta pouco mais de 1\% delas, sendo referência para diversas atividades de pesquisa e trabalhos, como também artigos científicos. Proporciona ao visitante um panorama da biodiversidade marinha brasileira, atraindo estudantes da área e entusiastas de toda a América. Conta também com animais vivos em aquários que acrescentam vida e movimento ao circuito expositivo  \cite{Museu:Movi}. 
+
+O circuito do museu é baseado em 7 diferentes alas, contando a história da oceanografia em ordem cronológica, sendo elas:
+
+\begin{enumerate}
+    \item \textbf{Ala azul} - Surgimento da vida e da Oceanografia;  
+    \item \textbf{Ala vermelha} - Invertebrados Marinhos; 
+    \item \textbf{Ala verde} - Peixes Cartilaginosos;  
+    \item \textbf{Ala marrom} - Peixes Ósseos;  
+    \item \textbf{Ala cinza} - Répteis Marinhos;  
+    \item \textbf{Ala bege} - Aves Marinhas; 
+    \item \textbf{Ala preta} -Mamíferos Marinhos.
+\end{enumerate}
+
+A plataforma conta com um aplicativo administrativo, permitindo que cada museu possa personalizar grande parte de seu aplicativo, como por exemplo, a configuração de \textit{tours}, os textos armazenados para fala nos pontos de sensoriamento, os quizzes, os emblemas, as imagens, e os produtos da loja. Permitindo assim, que cada museu decida as melhores opções para si, possibilitando um controle personalizável.
+
+% O usuário, através do aplicativo audioguia, carregado por meio de seu dispositivo móvel,
+O usuário, por meio do aplicativo audioguia carregado em seu dispositivo móvel, tem a opção de escolher entre múltiplos \textit{tours}, cadastrados previamente pelo aplicativo administrativo do museu em questão, na qual cada um conta com textos e motivações diferentes, como por exemplo, no caso de um percurso "padrão", e outro "acessível", onde o percurso acessível contará com informações adicionais necessárias para atender este público. Cada \textit{tour} possui um conjunto de pontos de interesse específicos, e o mesmo ponto poderá fazer parte de diferentes \textit{tours}, contendo diferentes textos.
+
+O aplicativo para visitantes conta com outras funcionalidades além de comentar o texto da obra, como a opção de o usuário favoritar as obras desejadas, controlar o áudio do guia, receber emblemas com base nas pontuações obtidas pelos \textit{quizzes} e consultar seus desempenhos. O design dos botões e telas do aplicativo propõe atender os padrões necessários para realizar a leitura de tela, que são softwares usados para obter resposta do dispositivo por meio sonoro, usado principalmente por deficientes visuais, existentes em lojas de aplicativos, e de forma nativa em sistemas operacionais Android e IOS.
+
+O aplicativo é integrado com o acervo, isto é, ao se aproximar de um dos pontos de interesses acoplados nas obras, o aplicativo consulta na API (\textit{Application Programming Interface}, em português: interface de programação de aplicações) qual o texto armazenado para este ponto de interesse no modelo de \textit{tour} selecionado. Estes \textit{tours} são percursos pré-configurados pelo próprio museu utilizando-se do aplicativo administrativo, na qual possuem pontos de interesses cadastrados, permitindo assim o aplicativo de guiar o visitante pelo museu, enquanto fala as informações relevantes sobre as obras.
+
+Este audioguia tem seu funcionamento baseado na comunicação do aplicativo com Beacons, que são dispositivos de geolocalização para ambientes fechados, utilizando-se de Bluetooth com baixo consumo energético. \cite{Kontakt:Beacon}
+
+Ao final de cada ala, o aplicativo guia pode exibir um \textit{quizz},  utilizando dos conceitos de gamificação, na qual implementa técnicas comuns aos games em situações de não jogo \cite{FIA:Gamificação}. Com isso, o visitante é capaz de testar os aprendizados que obteve durante sua visita, fortalecendo os conhecimentos.
+
+O público-alvo do produto é PCDs visuais, que poderão usufruir dos \textit{tours} focados em acessibilidade, se utilizando de leitores de telas nativos dos sistemas operacionais como também o público em geral, interessado em obter conhecimento ou entretenimento do museu. A partir disso, é definido que o público alvo são homens e mulheres, com ou sem formação superior, sem distinção de classe e idade, incluindo PCDs visuais.
+
+Com base no público alvo definido, foi possível realizar a criação das personas para abranger uma ampla gama de perfis e características, incluindo PCDs visuais, garantindo uma representação de diversos grupos de usuários. Essas personas foram elaboradas considerando diferentes idades, culturas, níveis de experiência e necessidades, com o objetivo de proporcionar uma compreensão do público-alvo.
+
+A criação das personas ajudam a entender as necessidades, experiências, comportamentos e objetivos de seus usuários. \cite{IDF:Personas}
+
+As personas criadas foram as seguintes:
+
+\begin{itemize}[topsep=0pt, partopsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Welliton tem 67 anos, e é aposentado. Ele nunca visitou nenhum museu, pois não gosta de realizar a leitura  das placas de texto, na qual possui dificuldades na leitura.
+  % \item Giovana tem 24 anos, é PCD visual, e estudante de oceanografia. Ela já visitou diversos museus, mas conta com dificuldade na visita dos mesmos, tendo necessidade de contratar um guia para ajuda-la. 
+  \item Giovana tem 24 anos, é PCD visual, e estudante de oceanografia. Ela já visitou diversos museus, mas conta com dificuldade em visita-los, tendo necessidade de contratar um guia para ajuda-la. 
+  \item Miguel tem 37 anos, e trabalha no financeiro de uma empresa. Sempre visita vários museus com sua filha, e gosta de passar o assunto sobre os acervos para ela.
+  \item Heitor tem 13 anos, e está estudando a oitava série. Ele gosta de jogos de teste de conhecimento, como Perguntados, e já visitou alguns museus com sua família.
+\end{itemize}
+
+Para uma compreensão mais abrangente e aprofundada do modelo de negócio do produto, o Canvas é empregado como uma ferramenta vital. Essa representação gráfica oferece uma visão visualmente rica e informativa do modelo de negócio concebido. Cada componente do Canvas proporciona \textit{insights} valiosos sobre os elementos fundamentais que moldam o funcionamento e a viabilidade do projeto. Dessa forma, o Canvas não apenas serve como uma ferramenta estática, mas sim como um guia dinâmico que evolui e adapta-se conforme o desenvolvimento do produto.
+
+A Figura \ref{fig:canvas} apresenta o Canvas do Museo, que é o nome atribuído a este trabalho.
+
+% Necessário para colocar imagem logo após a citação
+% \newpage
+
+\begin{figure}[ht]
+    \centering
+    \caption{Museo Business Model Canvas}
+    \fbox{
+         \parbox{0.975\textwidth}{
+            \centering
+            \includegraphics[width=0.975\textwidth]{images/canvas-26-11-2023.png}
+    }}
+    % \caption*{Fonte: Autor, 2022}
+    \vspace{-0.3cm}
+    \label{fig:canvas}
+\end{figure}
+
+\subsection{Delimitação do Escopo}
+
+Este trabalho propõe oferecer um aplicativo guia digital e um sistema de comunicação sem fio para que qualquer museu seja capaz de interagir com PCDs visuais, e ter uma experiência mais amigável com seu público geral. Por meio do aplicativo, o visitante conta com um guia, que é ativado ao chegar próximo de um ponto de interesse, falando o texto armazenado com base no \textit{tour} selecionado. Por fim, com o auxílio de um aplicativo para administradores, é possível realizar o cadastro de pontos de interesse para ativação no guia, bem como cadastro de falas, quizzes, \textit{tours}, outros administradores, e emblemas.
+
+O quadro \ref{tab:VersioningVisitors} apresenta o versionamento do aplicativo para visitantes. Inicialmente, o objetivo deste trabalho era implementar, no mínimo, o MVP (Minimum Viable Product), que representa uma versão do produto permitindo um ciclo completo de construção, medição e aprendizado, com o mínimo esforço e tempo de desenvolvimento \cite{TheLeanStartup}. 
+
+\begin{longtable}{|m{0.75\textwidth}|m{0.16\textwidth}|}
+\caption{Versionamento do aplicativo para visitantes}
+\label{tab:VersioningVisitors}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Item} & \textbf{Versão} \\
+        \hline
+        Ativação da fala em pontos de sensoriamento & MVP parcial \\
+        \hline
+        Diferentes \textit{tours} & MVP final \\
+        \hline
+        Cadastro de usuário & MVP final \\
+        \hline
+        Avaliação de conhecimentos (Quiz) & MVP final \\
+        \hline
+        Obras favoritas & MVP final \\
+        \hline
+        Suporte dentro do aplicativo & 1.1.0 \\
+        \hline
+        Avaliação do museu & 1.2.0 \\
+        \hline
+        Emblemas de usuário & 1.3.0 \\
+        \hline
+        Loja no aplicativo & 1.4.0 \\
+        \hline
+        Cupom de desconto na loja & 1.4.1 \\
+        \hline
+        Opção de escolha de idioma & 1.5.0 \\
+        \hline
+\end{longtable}
+
+Além disso, o aplicativo também incorporou emblemas de usuário (1.3), a interface gráfica da loja do aplicativo com cupons de desconto (1.4 e 1.4.1), excluindo a funcionalidade de efetuar a compra, e em parte, a escolha do idioma (1.5), atendendo apenas às variáveis definidas pelo próprio aplicativo, sem levar em conta os dados obtidos pela API. A configuração de idioma alternativo foi realizado por meio do \textit{package} (em português: pacote) Intl, que oferece recursos de internacionalização e localização, incluindo tradução de mensagens, plurais e gêneros, formatação e análise de data/número e texto bidirecional \cite{Flutter:Intl}. Atualmente os idiomas disponíveis são o Português - Brasil e o Inglês. A troca do idioma deve ser realizada nas configurações do próprio sistema operacional do dispositivo.
+% A troca do idioma deve ser realizada através das configurações do próprio sistema operacional do dispositivo.
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Versionamento do aplicativo para visitantes}
+%     \begin{tabular}{|m{0.75\textwidth}|m{0.16\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Item} & \textbf{Versão} \\
+%         \hline
+%         Ativação da fala em pontos de sensoriamento & MVP parcial \\
+%         \hline
+%         Diferentes \textit{tours} & MVP final \\
+%         \hline
+%         Cadastro de usuário & MVP final \\
+%         \hline
+%         Avaliação de conhecimentos (Quiz) & MVP final \\
+%         \hline
+%         Acervos favoritos & MVP final \\
+%         \hline
+%         Suporte dentro do aplicativo & 1.1.0 \\
+%         \hline
+%         Avaliação do museu & 1.2.0 \\
+%         \hline
+%         Emblemas de usuário & 1.3.0 \\
+%         \hline
+%         Loja no aplicativo & 1.4.0 \\
+%         \hline
+%         Cupom de desconto na loja & 1.4.1 \\
+%         \hline
+%         Opção de escolha de idioma & 1.5.0 \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:VersioningVisitors}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+O quadro \ref{tab:VersioningAdmin} apresenta o versionamento do aplicativo para administradores.
+
+\begin{longtable}{|m{0.75\textwidth}|m{0.16\textwidth}|}
+\caption{Versionamento do aplicativo para administradores}
+\label{tab:VersioningAdmin}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Item} & \textbf{Versão} \\
+        \hline
+        Cadastro de novos administradores & MVP parcial \\
+        \hline
+        Cadastro de novos pontos & MVP final \\
+        \hline
+        Cadastro de novas falas & MVP final \\
+        \hline
+        Cadastro de quizzes & MVP final \\
+        \hline
+        Resolução do suporte & 1.1.0 \\
+        \hline
+        Visualização de métricas dos pontos de sensoriamento & 1.2.0 \\
+        \hline
+        Visualização de avaliações & 1.2.1 \\
+        \hline
+        Simulação de \textit{tours} & 1.3 \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Versionamento do sistema para administradores}
+%     \begin{tabular}{|m{0.75\textwidth}|m{0.16\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Item} & \textbf{Versão} \\
+%         \hline
+%         Cadastro de novos administradores & MVP parcial \\
+%         \hline
+%         Cadastro de novos pontos & MVP final \\
+%         \hline
+%         Cadastro de novas falas & MVP final \\
+%         \hline
+%         Cadastro de quizzes & MVP final \\
+%         \hline
+%         Resolução do suporte & 1.1.0 \\
+%         \hline
+%         Visualização de métricas dos pontos de sensoriamento & 1.2.0 \\
+%         \hline
+%         Visualização de avaliações & 1.2.1 \\
+%         \hline
+%         Simulação de \textit{tours} & 1.3 \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:VersioningAdmin}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+Para a realização da comunicação do aplicativo com o museu, foi integrado um sistema de comunicação sem fio às obras por meio de dispositivos Beacons, utilizando-se de Bluetooth com baixo consumo energético. Por meio desses dispositivos, foi capaz de fornecer ao guia digital as informações necessárias para ativação de falas, e a realização de \textit{quizzes}.
+
+\subsection{Justificativa}
+
+Em 2010 foi lançado o Plano Nacional de Cultura, na qual foi definido como objetivo de prazo até 2020 que 100\% de bibliotecas públicas, museus, cinemas, teatros, arquivos públicos e centros culturais atendessem aos requisitos legais de acessibilidade e desenvolvessem ações de promoção da fruição cultural por parte das pessoas com deficiência \cite{Ipea:Metas}. 
+
+Atualmente, alguns museus possuem propostas alternativas à um museu convencional, como o exemplo de áudio guias, ou QR codes para leitura de informações. No entanto, essas soluções existentes não contemplam todas as necessidades de um portador de deficiência visual, nem facilitam completamente a visita do público geral, como por exemplo a necessidade de se utilizar de aparelhos de terceiros, conforme o museu do Louvre, na qual se utiliza de dispositivos alugados \cite{Nintendo:Louvre}.
+
+Uma pesquisa realizada em 2019 pela Oi, mostrou que 56\% dos entrevistados acreditam que ferramentas tecnológicas combinam com museus \cite{OI:Museus}. Com isso, pode-se observar a importância de uma solução tecnológica que, além de satisfazer as demandas de um portador de deficiência visual, também seja utilizada por todos os visitantes de forma amigável e interativa, aspectos que foram considerados durante o desenvolvimento deste trabalho.
+
+A ideia deste trabalho é oferecer uma solução que contemple os problemas abordados das soluções já existentes no mercado, na qual se assemelham ao aplicativo, porém com o diferencial de se utilizar o próprio celular do visitante, possuir diversos \textit{tours}, e com capacidade de fornecer uma experiência próxima de um guia real, sem a necessidade de pagar por um guia para o mesmo.
+
+\section{LEVANTAMENTO DE SOLUÇÕES EXISTENTES NO MERCADO}
+
+O levantamento de soluções concorrentes no mercado foi realizado por meio de pesquisas em páginas de museus. Foram definidos critérios de avaliação, com propósito de selecionar apenas os mais relevantes e reduzir a quantidade de soluções. Seus critérios foram: (i) a solução ser implementada em um museu; e (ii)  possuir tecnologia para guia com áudio. Ao total, foram levantados quatro soluções existentes, que serão descritas a seguir.
+
+\subsection{Crystal Sound}
+
+É uma empresa de origem Italiana. Oferece dispositivos para a realização de tour guiado utilizando-se de: (i) um receptor para o ouvinte; (ii) tags bluetooths; e (iii) aplicativo de configuração. Por meio desses equipamentos, é possível configurar pontos específicos por meio de seu aplicativo, para a ativação dos áudios pré-gravados \cite{CrystalSound:AudioGuide}.
+
+\subsection{Copernicus Guide}
+
+É uma solução oferecida pela empresa Contexagon de origem Suíça. A solução proposta é a utilização de um aplicativo mobile em dispositivos fornecidos, ou nos próprios dispositivos dos visitantes. Por meio deste aplicativo de visitante, é possível realizar tours em ambientes pré configurados, por meio de áudios pré-gravados,  de forma automática aproximando-se de "contexagon Beacons", ou de forma manual, selecionando o áudio desejado.
+% podendo ser estes automáticos através de  "contexagon Beacons", ou de forma manual, selecionando o áudio desejado \cite{CopernicusGuide:AudioGuide}.
+
+\subsection{Xamoom}
+
+É uma solução fornecida pela empresa Xamoon da Áustria. Oferece um aplicativo \textit{white-label}, capaz de realizar tours por ambientes configurados por meio de sua própria plataforma com áudio guia, e possuir quizzes gamificados durante a visita \cite{Xamoom:AudioGuide}.
+
+\subsection{Nintendo}
+
+A Nintendo fornece uma solução de guia áudio para o museu do Louvre, com rastreamento de geolocalização. Neste modelo, o visitante precisa alugar um Nintendo 3DS, e por meio dele, é possível detectar em que obra o visitante se encontra, e com a interação do usuário no dispositivo, é capaz de falar os textos sobre as obras, e observar detalhes em modelagem 3D \cite{Nintendo:Louvre}.
+
+\subsection{Análise Comparativa}
+
+A fim de comparação entre as funcionalidades apresentadas nas soluções existentes com as do Museo, que é o aplicativo proposto neste trabalho, foi desenvolvido o quadro \ref{tab:ComparationOfFuncionality}.
+
+\begin{longtable}{|m{0.29\textwidth}|m{0.09\textwidth}|m{0.13\textwidth}|m{0.11\textwidth}|m{0.10\textwidth}|m{0.12\textwidth}|}
+\caption{Comparativo entre as soluções}
+\label{tab:ComparationOfFuncionality}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Característica} & \textbf{Crystal Sound} & \textbf{Copernicus Guide} & \textbf{Xamoom} & \textbf{Nintendo} & \textbf{Museo}\\
+        \hline
+        Múltiplos \textit{tours} & & & & & X \\
+        \hline
+        Quizzes & & & X & & X \\
+        \hline
+        \textit{White-label} & & & X & & X \\
+        \hline
+        Dispositivo do visitante & & X & X & & X \\
+        \hline
+        Interação visual & & X & X & X & X \\
+        \hline
+        Gratuito ao visitante & X & X & X & & X \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Comparativo entre as soluções}
+%     \begin{tabular}{|m{0.29\textwidth}|m{0.09\textwidth}|m{0.13\textwidth}|m{0.11\textwidth}|m{0.10\textwidth}|m{0.12\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Característica} & \textbf{Crystal Sound} & \textbf{Copernicus Guide} & \textbf{Xamoom} & \textbf{Nintendo} & \textbf{Museo}\\
+%         \hline
+%         Múltiplos \textit{tours} & & & & & X \\
+%         \hline
+%         Quizzes & & & X & & X \\
+%         \hline
+%         White-label & & & X & & X \\
+%         \hline
+%         Dispositivo do visitante & & X & X & & X \\
+%         \hline
+%         Interação visual & & X & X & X & X \\
+%         \hline
+%         Gratuíto ao visitante & X & X & X & & X \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:ComparationOfFuncionality}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+Um fator importante a ser analisado além das funcionalidades, é seus custos envolvidos tanto para os visitantes, quanto para o estabelecimento em questão. Os custos associados ao sistema Museo são atribuídos ao valor dos dispositivos beacon, com uma média de R\$ 30,00. Além disso, é importante considerar o custo das pilhas, que têm uma durabilidade aproximada de um ano. A fim de se comparar os custos envolvidos, foi desenvolvido o quadro \ref{tab:CompationOfPrices}.
+
+\begin{longtable}{|m{0.31\textwidth}|m{0.30\textwidth}|m{0.30\textwidth}|}
+\caption{Comparativo entre os custos das soluções}
+\label{tab:CompationOfPrices}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \hline
+        \rowcolor[HTML]{C0C0C0}
+        \textbf{Produto} & \textbf{Valor para visitante} & \textbf{Valor para estabelecimento} \\
+        \hline
+        Crystal Sound & A critério do museu & 93€ (Receptor) \& € 35,00 (Bluetooth tag)  \\
+        \hline
+        Copernicus Guide & A critério do museu & Sob encomenda  \\
+        \hline
+        Xamoom & A critério do museu & Planos mensais (de € 229,00 até € 699,00)  \\
+        \hline
+        Nintendo & € 5,00 & Não fornecido  \\
+        \hline
+        Museo & Gratuito & R\$ 30,00 por Beacon  \\
+        \hline
+\end{longtable}
+
+% \renewcommand{\arraystretch}{1}
+% \begin{quadro}[H]
+%     \centering
+%     \caption{Comparativo entre os custos das soluções}
+%     \begin{tabular}{|m{0.31\textwidth}|m{0.30\textwidth}|m{0.30\textwidth}|}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Produto} & \textbf{Valor para visitante} & \textbf{Valor para estabelecimento} \\
+%         \hline
+%         Crystal Sound & A critério do museu & 93€ (Receiver) \& € 35,00 (Bluetooth tag)  \\
+%         \hline
+%         Copernicus Guide & A critério do museu & Sob encomenda  \\
+%         \hline
+%         Xamoom & A critério do museu & Planos mensais (de € 229,00 até € 699,00)  \\
+%         \hline
+%         Nintendo & € 5,00 & Não fornecido  \\
+%         \hline
+%         Museo & Gratuito & R\$ 30,00 por beacon  \\
+%         \hline
+%     \end{tabular}
+%     \vspace{-0.6cm}
+%     \label{tab:CompationOfPrices}
+% \end{quadro}
+% \renewcommand{\arraystretch}{1.1}
+
+\section{OBJETIVOS}
+
+\subsection{Objetivo Geral}
+
+Desenvolver um sistema de guia digital para um museu integrado com um sistema de comunicação sem fio.
+
+\subsection{Objetivos Específicos}
+
+\vspace*{0pt}
+
+\begin{enumerate}
+	\item Comparar as principais técnicas de comunicação sem fio;
+	\item Implementar dispositivos de sensoriamento para ativação nas obras do guia;
+	% \item Implementar dispositivos de sensoriamento nas obras para ativação do guia;
+    \item Desenvolver o aplicativo com interação ao sistema de comunicação implantado;
+    \item Realizar testes de usabilidade no aplicativo.
+    
+\end{enumerate}
+
+\section{ESTRUTURA DO TRABALHO}
+
+Este documento está estruturado em cinco capítulos. No Capítulo 1, encontra-se a introdução, apresentando os conceitos básicos, motivações e objetivos do trabalho. O Capítulo 2 aborda a especificação do produto, incluindo escolhas de tecnologias de desenvolvimento, documentação do sistema, levantamento de requisitos, casos de uso, diagramas de sequência e protótipos.
+
+No Capítulo 3, é oferecido um detalhamento do processo de desenvolvimento dos sistemas e seu fluxo. O Capítulo 4 fornece detalhes dos testes realizados, simulando a utilização real do sistema em um museu. Por fim, o Capítulo 5 apresenta uma análise crítica, fornecendo uma visão geral das tarefas realizadas, dos resultados obtidos e dos trabalhos futuros.
+
+% Este documento está estruturado em quatro capítulos. O Capítulo 1 é a introdução, onde são apresentados os conceitos básicos, motivações e objetivos do trabalho. O Capítulo 2 aborda a especificação do produto, incluindo as escolhas das tecnologias de desenvolvimento, a documentação do sistema, o levantamento de requisitos, os casos de uso, os diagramas de sequência e os protótipos. No Capítulo 3, é detalhado o processo de desenvolvimento dos sistemas e seu fluxo. O Capítulo 4 oferece uma análise crítica, fornecendo uma visão geral das tarefas realizadas e dos resultados obtidos.

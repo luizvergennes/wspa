@@ -8,14 +8,14 @@
  * - Docker image suggestions
  */
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { serverSchema, type ServerFormData } from '@/lib/utils/validators';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import type { ServerConfig } from '@/lib/types/api';
-import { useState } from 'react';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { ServerConfig } from "@/lib/types/api";
+import { type ServerFormData, serverSchema } from "@/lib/utils/validators";
 
 /**
  * ServerForm Props
@@ -31,10 +31,10 @@ interface ServerFormProps {
  * Common Docker images for suggestions
  */
 const DOCKER_IMAGE_SUGGESTIONS = [
-  { value: 'nginx:alpine', label: 'Nginx Alpine' },
-  { value: 'httpd:alpine', label: 'Apache HTTP Server' },
-  { value: 'litespeedtech/openlitespeed:latest', label: 'OpenLiteSpeed' },
-  { value: 'caddy:alpine', label: 'Caddy Web Server' },
+  { value: "nginx:alpine", label: "Nginx Alpine" },
+  { value: "httpd:alpine", label: "Apache HTTP Server" },
+  { value: "litespeedtech/openlitespeed:latest", label: "OpenLiteSpeed" },
+  { value: "caddy:alpine", label: "Caddy Web Server" },
 ];
 
 /**
@@ -51,6 +51,7 @@ export function ServerForm({
   );
 
   const {
+    getValues,
     register,
     handleSubmit,
     setValue,
@@ -59,27 +60,29 @@ export function ServerForm({
     resolver: zodResolver(serverSchema),
     defaultValues: initialData
       ? {
-          name: initialData.name || '',
-          containerImage: initialData.containerImage || '',
-          route: initialData.route || '/',
+          name: initialData.name || "",
+          containerImage: initialData.containerImage || "",
+          route: initialData.route || "/",
           containerOptions: initialData.containerOptions
             ? JSON.stringify(initialData.containerOptions, null, 2)
-            : '',
+            : "",
         }
       : {
-          name: '',
-          containerImage: '',
-          route: '/',
-          containerOptions: '',
+          name: "",
+          containerImage: "",
+          route: "/",
+          containerOptions: "",
         },
   });
 
   const handleImageSuggestion = (image: string) => {
-    setValue('containerImage', image);
+    setValue("containerImage", image);
   };
 
+  console.log({ values: getValues() });
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
       {/* Name Field */}
       <div className="space-y-2">
         <Label htmlFor="name">
@@ -87,14 +90,14 @@ export function ServerForm({
         </Label>
         <Input
           id="name"
-          {...register('name')}
-          placeholder="e.g., Nginx Alpine"
-          disabled={isLoading}
+          {...register("name")}
+          aria-describedby={errors.name ? "name-error" : undefined}
           aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? 'name-error' : undefined}
+          disabled={isLoading}
+          placeholder="e.g., Nginx Alpine"
         />
         {errors.name && (
-          <p id="name-error" className="text-sm text-destructive">
+          <p className="text-destructive text-sm" id="name-error">
             {errors.name.message}
           </p>
         )}
@@ -107,28 +110,30 @@ export function ServerForm({
         </Label>
         <Input
           id="containerImage"
-          {...register('containerImage')}
-          placeholder="e.g., nginx:alpine"
-          disabled={isLoading}
+          {...register("containerImage")}
+          aria-describedby={
+            errors.containerImage ? "containerImage-error" : undefined
+          }
           aria-invalid={!!errors.containerImage}
-          aria-describedby={errors.containerImage ? 'containerImage-error' : undefined}
+          disabled={isLoading}
+          placeholder="e.g., nginx:alpine"
         />
         {errors.containerImage && (
-          <p id="containerImage-error" className="text-sm text-destructive">
+          <p className="text-destructive text-sm" id="containerImage-error">
             {errors.containerImage.message}
           </p>
         )}
 
         {/* Image Suggestions */}
-        <div className="flex flex-wrap gap-2 mt-2">
-          <span className="text-sm text-muted-foreground">Quick select:</span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <span className="text-muted-foreground text-sm">Quick select:</span>
           {DOCKER_IMAGE_SUGGESTIONS.map((suggestion) => (
             <button
-              key={suggestion.value}
-              type="button"
-              onClick={() => handleImageSuggestion(suggestion.value)}
+              className="rounded border border-input px-2 py-1 text-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
               disabled={isLoading}
-              className="text-sm px-2 py-1 rounded border border-input hover:bg-accent hover:text-accent-foreground transition-colors disabled:opacity-50"
+              key={suggestion.value}
+              onClick={() => handleImageSuggestion(suggestion.value)}
+              type="button"
             >
               {suggestion.label}
             </button>
@@ -143,18 +148,18 @@ export function ServerForm({
         </Label>
         <Input
           id="route"
-          {...register('route')}
-          placeholder="/"
-          disabled={isLoading}
+          {...register("route")}
+          aria-describedby={errors.route ? "route-error" : undefined}
           aria-invalid={!!errors.route}
-          aria-describedby={errors.route ? 'route-error' : undefined}
+          disabled={isLoading}
+          placeholder="/"
         />
         {errors.route && (
-          <p id="route-error" className="text-sm text-destructive">
+          <p className="text-destructive text-sm" id="route-error">
             {errors.route.message}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           The path to test (must start with /)
         </p>
       </div>
@@ -162,11 +167,11 @@ export function ServerForm({
       {/* Advanced Options Toggle */}
       <div>
         <button
-          type="button"
+          className="font-medium text-primary text-sm hover:underline"
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className="text-sm font-medium text-primary hover:underline"
+          type="button"
         >
-          {showAdvanced ? '− Hide' : '+ Show'} Advanced Container Options
+          {showAdvanced ? "− Hide" : "+ Show"} Advanced Container Options
         </button>
       </div>
 
@@ -176,22 +181,22 @@ export function ServerForm({
           <Label htmlFor="containerOptions">Container Options (JSON)</Label>
           <textarea
             id="containerOptions"
-            {...register('containerOptions')}
-            placeholder='{\n  "memory": "512m",\n  "cpus": 1\n}'
-            disabled={isLoading}
-            rows={6}
-            className="font-mono flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            aria-invalid={!!errors.containerOptions}
+            {...register("containerOptions")}
             aria-describedby={
-              errors.containerOptions ? 'containerOptions-error' : undefined
+              errors.containerOptions ? "containerOptions-error" : undefined
             }
+            aria-invalid={!!errors.containerOptions}
+            className="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isLoading}
+            placeholder='{\n  "memory": "512m",\n  "cpus": 1\n}'
+            rows={6}
           />
           {errors.containerOptions && (
-            <p id="containerOptions-error" className="text-sm text-destructive">
+            <p className="text-destructive text-sm" id="containerOptions-error">
               {errors.containerOptions.message}
             </p>
           )}
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Optional Docker container resource constraints in JSON format
           </p>
         </div>
@@ -199,11 +204,20 @@ export function ServerForm({
 
       {/* Form Actions */}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
+        <Button
+          disabled={isLoading}
+          onClick={onCancel}
+          type="button"
+          variant="outline"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Saving...' : initialData ? 'Update Server' : 'Register Server'}
+        <Button disabled={isLoading} type="submit">
+          {isLoading
+            ? "Saving..."
+            : initialData
+              ? "Update Server"
+              : "Register Server"}
         </Button>
       </div>
     </form>

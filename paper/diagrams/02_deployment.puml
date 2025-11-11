@@ -1,0 +1,66 @@
+@startuml deployment
+!theme plain
+skinparam defaultTextAlignment center
+
+title Diagrama de Deployment do WSPA
+
+node "Máquina do Usuário" {
+    component [Navegador Web\n(Chrome/Firefox/Safari/Edge)] as Browser
+}
+
+node "Servidor Local (Host Machine)" {
+    component [API REST\nBun/Hono\nPorta 3000] as APIServer
+    component [Frontend Dev Server\nVite\nPorta 3001\n(apenas em desenvolvimento)] as ViteServer
+
+    node "Docker Engine" {
+        component [MongoDB Container\n(persistente)\nPorta 27017] as MongoContainer
+
+        frame "Contêineres de Teste (efêmeros)" {
+            component [Nginx Container\n(porta dinâmica)] as NginxContainer
+            component [Apache Container\n(porta dinâmica)] as ApacheContainer
+            component [Custom Container\n(porta dinâmica)] as CustomContainer
+        }
+    }
+}
+
+' Comunicações
+Browser -down-> APIServer : HTTP/REST\nlocalhost:3000
+Browser .down.> ViteServer : HTTP (dev)\nlocalhost:3001
+
+APIServer -down-> MongoContainer : TCP\nPorta 27017\n(Prisma)
+APIServer -down-> NginxContainer : HTTP\n(teste)
+APIServer -down-> ApacheContainer : HTTP\n(teste)
+APIServer -down-> CustomContainer : HTTP\n(teste)
+APIServer -right-> "Docker Engine" : Unix Socket\n/var/run/docker.sock\n(Dockerode)
+
+note right of Browser
+    Cliente executa SPA React
+    Comunica-se apenas com API
+end note
+
+note right of APIServer
+    Runtime: Bun 1.2+
+    Framework: Hono
+    Orquestração: Dockerode
+    ORM: Prisma
+end note
+
+note bottom of "Docker Engine"
+    Docker 20.10+
+    Gerencia contêineres
+    Rede bridge isolada
+end note
+
+note bottom of MongoContainer
+    MongoDB com replica set
+    Dados persistentes
+    Volume local montado
+end note
+
+note bottom of CustomContainer
+    Contêineres criados dinamicamente
+    Existem apenas durante testes
+    Removidos após conclusão
+end note
+
+@enduml

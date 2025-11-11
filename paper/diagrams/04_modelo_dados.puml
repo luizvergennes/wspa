@@ -1,0 +1,99 @@
+@startuml modelo_dados
+!theme plain
+skinparam linetype ortho
+
+title Diagrama Entidade-Relacionamento do Banco de Dados
+
+' Entidades principais
+class BenchmarkConfig {
+  + id : ObjectId <<PK>>
+  --
+  + name : String <<UNIQUE>>
+  + description : String
+  + loadProfile : JSON
+  + createdAt : DateTime
+  + updatedAt : DateTime
+  --
+  Embedded: LoadProfile
+  - duration : Integer (1-86400)
+  - testType : Enum(SIMPLE|CUSTOM)
+  - concurrency : Integer (1-10000)
+  - scriptPath : String?
+}
+
+class ServerConfig {
+  + id : ObjectId <<PK>>
+  --
+  + name : String <<UNIQUE>>
+  + containerImage : String
+  + route : String
+  + containerOptions : JSON?
+  + createdAt : DateTime
+  + updatedAt : DateTime
+}
+
+class TestRun {
+  + id : ObjectId <<PK>>
+  --
+  + benchmarkId : ObjectId <<FK>>
+  + serverId : ObjectId <<FK>>
+  + status : TestRunStatus
+  + containerId : String?
+  + startTime : DateTime
+  + endTime : DateTime?
+  + metrics : JSON?
+  + errorMessage : String?
+  + createdAt : DateTime
+}
+
+enum TestRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+note right of BenchmarkConfig
+  **Índices:**
+  - Primary: id (único)
+  - Unique: name
+  - Secondary: createdAt
+
+  **LoadProfile (embedded JSON):**
+  Armazenado como objeto
+  no campo loadProfile
+end note
+
+note right of ServerConfig
+  **Índices:**
+  - Primary: id (único)
+  - Unique: name
+  - Secondary: containerImage
+
+  **ContainerOptions (JSON):**
+  CPU limits, memory, env vars
+end note
+
+note right of TestRun
+  **Índices:**
+  - Primary: id (único)
+  - Compound: (benchmarkId,
+    serverId, createdAt)
+  - Secondary: status
+
+  **Metrics (embedded JSON):**
+  - totalRequests, successful,
+    failed
+  - Response times (avg, min,
+    max, p50, p95, p99)
+  - throughput, errorRate
+  - histograms, statusCodes
+end note
+
+' Relacionamentos
+BenchmarkConfig "1" -- "0..*" TestRun : usa
+ServerConfig "1" -- "0..*" TestRun : testa
+TestRun "1" -- "1" TestRunStatus : possui
+
+@enduml

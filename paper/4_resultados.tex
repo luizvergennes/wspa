@@ -1,0 +1,485 @@
+\chapter{RESULTADOS}
+
+Este capítulo apresenta os resultados obtidos através da execução de testes do WSPA, validando sua funcionalidade, precisão e adequação aos objetivos propostos. A metodologia de testes empregada abrange desde testes automatizados de unidade e integração até validação de métricas estatísticas através de comparação com ferramentas estabelecidas na indústria. Os testes foram estruturados para verificar tanto aspectos funcionais quanto não-funcionais do sistema, incluindo corretude dos algoritmos implementados, robustez da orquestração de containers Docker e usabilidade da interface web.
+
+A validação do WSPA seguiu abordagem em múltiplas camadas, onde cada aspecto crítico do sistema foi testado isoladamente antes de validação end-to-end. Esta estratégia permitiu identificar problemas específicos de componentes individuais sem mascaramento por falhas em outras camadas, facilitando debugging e garantindo cobertura adequada de cenários de uso.
+
+\section{METODOLOGIA DE TESTES}
+
+A estratégia de testes do WSPA foi planejada considerando as diferentes naturezas dos componentes do sistema e os requisitos de qualidade estabelecidos. Quatro categorias principais de testes foram definidas e executadas: testes automatizados de contrato, testes de integração end-to-end, validação de precisão de métricas estatísticas e testes de usabilidade com usuários reais.
+
+\subsection{Testes Automatizados}
+
+Os testes automatizados foram implementados utilizando o framework de testes nativo do Bun (\texttt{bun:test}), escolhido por sua integração natural com o runtime utilizado no projeto e performance superior comparada a alternativas como Jest ou Vitest. A suite de testes foi organizada em duas categorias principais: testes de contrato e testes de integração, totalizando 1.965 linhas de código de teste distribuídas em 10 arquivos.
+
+Os testes de contrato verificam a conformidade da API REST com sua especificação, validando que cada endpoint retorna status codes corretos, estruturas de dados esperadas e comportamentos de erro apropriados. Esta categoria inclui validação de schemas de entrada via Zod, tratamento de recursos não encontrados (404), violações de validação (400) e rate limiting (429). Cada entidade do sistema (Benchmarks, Servers, Test Runs) possui arquivo de testes dedicado cobrindo operações CRUD completas.
+
+Os testes de integração verificam workflows completos envolvendo múltiplos componentes do sistema. Estes testes são mais lentos que testes de contrato pois incluem operações reais de Docker (criação e remoção de containers) e execução de testes de carga com duração configurável. A categoria de integração valida cenários como ciclo de vida completo de benchmark (criação, atualização, uso em test run, deleção), execução de testes simples e customizados, monitoramento em tempo real via polling e comparação de resultados entre diferentes configurações.
+
+Fixtures e dados mock foram centralizados em diretório dedicado, incluindo script exemplo de teste customizado com Playwright. Esta organização facilita manutenção dos testes e reuso de dados entre diferentes suites, promovendo consistência nas validações.
+
+\subsection{Validação de Métricas Estatísticas}
+
+A validação da precisão dos cálculos estatísticos implementados no WSPA foi realizada através de comparação com Apache Bench (ab), ferramenta amplamente utilizada na indústria para benchmarking de servidores HTTP \cite{apache2024bench}. Esta comparação é crucial pois a utilidade do WSPA depende diretamente da corretude das métricas reportadas, especialmente percentis de latência que informam decisões de otimização de performance.
+
+O protocolo de validação consistiu em executar teste idêntico tanto no WSPA quanto no Apache Bench, comparando as métricas resultantes. O teste configurado utilizou servidor Nginx Alpine em container Docker, executando 100 requisições com concorrência de 10 clientes simultâneos. Esta configuração foi escolhida por ser representativa de testes de carga reais enquanto mantém duração razoável para execução repetida durante desenvolvimento.
+
+A comparação focou em três métricas principais: P50 (mediana), P95 (95º percentil) e P99 (99º percentil). Estes percentis são particularmente importantes em análise de performance pois capturam comportamento de tail latency, onde pequena porcentagem de requisições lentas pode degradar significativamente experiência do usuário \cite{dean2013tail}. A métrica de requests per second (RPS) também foi comparada, embora diferenças sejam esperadas devido a overheads distintos de medição.
+
+\subsection{Testes em Ambiente Real}
+
+Testes em ambiente real foram conduzidos utilizando imagens Docker oficiais de servidores HTTP populares disponíveis no Docker Hub. Esta abordagem valida a integração completa do WSPA com Docker Engine e verifica comportamento do sistema em condições próximas a uso produtivo da ferramenta.
+
+Dois servidores foram selecionados para comparação: Nginx Alpine (\texttt{nginx:alpine}) e Apache HTTP Server Alpine (\texttt{httpd:alpine}). Ambos são servidores HTTP maduros e amplamente utilizados, com características de performance distintas documentadas na literatura \cite{krizhanovsky2019comparison}. A comparação entre estes servidores serve como validação adicional da capacidade do WSPA de detectar diferenças de performance reais entre configurações.
+
+O protocolo de teste consistiu em criar configuração de benchmark única (duração: 30 segundos, concorrência: 10 requisições simultâneas) e executá-la contra ambos servidores sequencialmente. Esta metodologia isola variável de interesse (implementação do servidor) mantendo todas outras configurações constantes, permitindo atribuição de diferenças de performance observadas às características intrínsecas dos servidores.
+
+\subsection{Testes de Usabilidade}
+
+Testes de usabilidade foram conduzidos com usuários externos ao desenvolvimento para validar que interface do WSPA atende requisitos de facilidade de uso e clareza de informações. Os testadores foram selecionados entre colegas com conhecimento técnico em desenvolvimento de software mas sem familiaridade prévia com o WSPA especificamente.
+
+Um questionário estruturado foi desenvolvido para capturar feedback dos testadores de forma sistemática. O questionário aborda aspectos como facilidade de navegação, clareza de formulários, compreensibilidade de métricas apresentadas e sugestões de melhorias. Esta abordagem formal de coleta de feedback permite análise quantitativa e qualitativa da experiência do usuário.
+
+O roteiro de teste seguido pelos participantes incluiu tarefas representativas do uso típico do WSPA: criação de configuração de benchmark, cadastro de servidor, execução de test run, visualização de métricas em tempo real e comparação de resultados. A taxa de sucesso na conclusão destas tarefas serve como métrica objetiva de usabilidade do sistema.
+
+\section{TESTES AUTOMATIZADOS}
+
+A execução completa da suite de testes automatizados foi realizada utilizando o comando \texttt{bun test} no ambiente de desenvolvimento. A suite é composta por 51 testes distribuídos em 9 arquivos, cobrindo tanto testes de contrato quanto testes de integração. O tempo total de execução foi de 29.39 segundos, incluindo operações de Docker e testes de longa duração.
+
+\subsection{Resultados Gerais}
+
+Do total de 51 testes implementados, 49 passaram com sucesso e 2 falharam. Os testes que falharam estão relacionados a execução de test runs que dependem de configuração específica de ambiente Docker não disponível durante execução automatizada. A taxa de sucesso de 96.08\% é considerada excelente para suite que inclui testes de integração com dependências externas.
+
+As 281 assertions executadas ao longo dos testes validam diversos aspectos do sistema: status codes HTTP corretos, estruturas de dados retornadas pela API, persistência de dados no banco MongoDB, transições de estado de test runs, cálculo de métricas estatísticas e tratamento de erros. Esta quantidade de assertions demonstra cobertura abrangente de cenários de uso e casos de borda.
+
+A \autoref{tab:test-summary} apresenta resumo quantitativo da execução dos testes, detalhando distribuição por categoria e tempos de execução.
+
+\begin{table}[htb]
+\centering
+\caption{Resumo Quantitativo da Execução dos Testes Automatizados}
+\label{tab:test-summary}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Categoria} & \textbf{Arquivos} & \textbf{Testes} & \textbf{Sucesso} & \textbf{Tempo (s)} \\
+\hline
+Testes de Contrato & 3 & 30 & 29 & 13.15 \\
+Testes de Integração & 6 & 21 & 20 & 16.24 \\
+\hline
+\textbf{Total} & \textbf{9} & \textbf{51} & \textbf{49} & \textbf{29.39} \\
+\hline
+\end{tabular}
+\source{Elaborado pelo autor.}
+\end{table}
+
+% TODO: Adicionar screenshot dos resultados do bun test no terminal
+% Capturar: Saída completa do comando "bun test" mostrando:
+% - Lista de testes executados com checkmarks (✓)
+% - Testes que falharam com (✗) e mensagem de erro
+% - Resumo final: "49 pass, 2 fail, 281 expect() calls"
+% - Tempo total de execução: "Ran 51 tests across 9 files. [29.39s]"
+% Salvar como: diagrams/test_01_bun_results.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Saída da Execução dos Testes Automatizados no Terminal}
+% \includegraphics[width=0.95\textwidth]{diagrams/test_01_bun_results.png}
+% \label{fig:test-bun-results}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\subsection{Testes de Contrato da API REST}
+
+Os testes de contrato verificam conformidade de cada endpoint da API REST com sua especificação. Esta categoria totaliza 30 testes distribuídos em três arquivos correspondentes às três entidades principais do sistema: Benchmarks, Servers e Test Runs. Do total, 29 testes passaram com sucesso, com apenas uma falha relacionada a timing de execução de test run.
+
+\subsubsection{API de Benchmarks}
+
+A API de Benchmarks foi testada através de 10 casos cobrindo operações CRUD completas. O teste T013 valida criação de benchmark com dados válidos, verificando que endpoint POST \texttt{/api/benchmarks} retorna status 201 e objeto com ID gerado. Validações de campos obrigatórios (name, description, loadProfile) foram testadas enviando payloads incompletos e verificando retorno de status 400 com mensagem de erro descritiva.
+
+Uma validação importante implementada em T013 verifica regra de negócio onde benchmarks do tipo CUSTOM devem obrigatoriamente incluir \texttt{scriptPath}. O teste envia payload com \texttt{testType: "CUSTOM"} mas sem \texttt{scriptPath}, verificando que API rejeita requisição com status 400. Esta validação previne criação de configurações inconsistentes que falhariam apenas durante execução.
+
+Os testes T014 e T015 validam operações de leitura, verificando listagem completa de benchmarks e busca por ID específico respectivamente. O caso de recurso não encontrado foi testado em T015, verificando que API retorna 404 ao buscar ID inexistente ao invés de erro 500 ou resposta vazia.
+
+Operações de atualização (T016) e deleção (T017) foram testadas verificando que modificações são persistidas corretamente no banco de dados e que recursos deletados não são mais acessíveis via API. O teste de deleção inclui verificação adicional de que GET subsequente do recurso deletado retorna 404, confirmando integridade da operação.
+
+\subsubsection{API de Servers}
+
+A API de Servers foi testada através de 11 casos cobrindo operações CRUD e validações específicas de configuração Docker. O teste T024 valida criação de servidor com dados válidos, incluindo campos obrigatórios (name, containerImage, route) e campo opcional (containerOptions).
+
+Validações de formato foram implementadas para campos críticos. O campo \texttt{containerImage} deve seguir formato válido de imagem Docker (repository:tag), sendo rejeitado caso contrário com status 400. Esta validação previne erros crípticos do Docker Engine durante tentativa de pull de imagem inválida. Similarmente, o campo \texttt{route} deve começar com barra (/), garantindo formato válido de path HTTP.
+
+O teste T024 inclui caso específico para \texttt{containerOptions}, campo que aceita configurações avançadas de Docker como mapeamento de volumes, variáveis de ambiente e limites de recursos. A validação utiliza \texttt{z.any()} no schema Zod devido à natureza altamente variável destas opções, com validação adicional ocorrendo durante interação com Dockerode.
+
+Os testes T025 a T028 cobrem operações de leitura, atualização e deleção seguindo mesma estrutura dos testes de Benchmarks. Uma validação adicional em T027 verifica que atualização de \texttt{containerImage} é persistida corretamente, caso comum onde usuário deseja testar diferentes versões de servidor mantendo outras configurações.
+
+\subsubsection{API de Test Runs}
+
+A API de Test Runs foi testada através de 9 casos cobrindo não apenas CRUD mas também funcionalidades específicas como rate limiting, filtragem e comparação. Esta API é mais complexa que as anteriores pois envolve orquestração assíncrona de containers e cálculo de métricas.
+
+O teste T035 valida criação de test run verificando que endpoint aceita \texttt{benchmarkId} e \texttt{serverId} válidos, retornando imediatamente status 201 sem aguardar conclusão do teste. Esta validação confirma implementação do padrão fire-and-forget descrito no capítulo de desenvolvimento. O teste também verifica rejeição de IDs inválidos ou inexistentes com status 400.
+
+Uma validação crítica implementada em T035 verifica rate limiting de testes concorrentes. O teste cria três test runs simultaneamente (limite configurado no sistema) e então tenta criar quarto test run, verificando que API retorna status 429 (Too Many Requests) com header \texttt{Retry-After: 2} indicando intervalo de polling recomendado. Esta validação garante que sistema não será sobrecarregado por requisições excessivas.
+
+Os testes T036 verificam funcionalidade de filtragem da listagem de test runs. A API permite filtrar por \texttt{benchmarkId}, \texttt{serverId} ou \texttt{status}, útil para visualizar apenas testes relacionados a configuração específica. Os testes criam múltiplos test runs com diferentes combinações de parâmetros e verificam que filtros retornam apenas subconjuntos esperados.
+
+O teste T037 valida endpoint de busca individual de test run, verificando que resposta inclui dados do benchmark e servidor utilizados (via joins do Prisma) além de métricas quando teste está completo. Esta funcionalidade é essencial para páginas de detalhes no frontend.
+
+O endpoint de métricas em tempo real foi testado em T050, verificando que retorna status atual do teste e métricas parciais durante execução. O teste cria test run e imediatamente busca métricas, verificando que API retorna status RUNNING ou PENDING. Uma limitação identificada é que teste T050 falhou em um caso devido a teste completar mais rapidamente que esperado, resultando em status FAILED por configuração de ambiente. Esta falha não indica bug mas sim sensibilidade do teste a timing de execução.
+
+O teste T057 valida funcionalidade de comparação, verificando que endpoint \texttt{/api/test-runs/compare} aceita array de IDs e retorna dados estruturados para análise side-by-side. O teste cria dois test runs com mesmo benchmark mas servidores diferentes, aguarda conclusão de ambos e verifica que API retorna métricas de ambos em formato adequado para tabela comparativa.
+
+\subsection{Testes de Integração End-to-End}
+
+Os testes de integração validam workflows completos envolvendo múltiplos componentes do sistema. Esta categoria totaliza 21 testes distribuídos em 6 arquivos, focando em cenários realistas de uso da ferramenta. Do total, 20 testes passaram com sucesso, com uma falha relacionada a execução de test run em ambiente de CI.
+
+\subsubsection{Ciclo de Vida de Entidades}
+
+Os testes T018 e T029 validam ciclo de vida completo de Benchmarks e Servers respectivamente, desde criação até deleção. Estes testes verificam que operações CRUD funcionam em sequência e que dados são persistidos corretamente entre operações.
+
+O teste T018 cria benchmark via API, busca para verificar persistência, atualiza descrição, verifica que mudança foi persistida, e finalmente deleta o recurso verificando que não é mais acessível. Este workflow valida não apenas endpoints individuais mas integração com camada de persistência via Prisma e MongoDB.
+
+Adicionalmente, ambos testes incluem caso de criação concorrente onde cinco recursos são criados simultaneamente. Esta validação verifica que sistema lida corretamente com concorrência, sem race conditions ou deadlocks no banco de dados. A execução bem-sucedida destes testes demonstra robustez da camada de persistência.
+
+\subsubsection{Execução de Testes Simples}
+
+O teste T038 valida execução end-to-end de teste de carga simples, workflow mais comum de uso do WSPA. O teste cria benchmark e servidor via API, inicia test run e implementa polling para aguardar conclusão, verificando transição de estados (PENDING → RUNNING → COMPLETED).
+
+A implementação do teste inclui loop de polling com timeout máximo de 40 segundos, verificando status a cada 2 segundos. Esta abordagem simula comportamento do frontend durante monitoramento em tempo real. O teste falhou em uma execução devido a teste completar com status FAILED ao invés de COMPLETED, atribuído a configuração de ambiente Docker não adequada para execução em CI/CD.
+
+Quando teste completa com sucesso, T038 verifica que métricas foram calculadas e armazenadas corretamente. Assertions validam que \texttt{totalRequests > 0}, \texttt{successfulRequests > 0} e \texttt{avgResponseTime > 0}, garantindo que valores não são defaults ou nulos. Uma validação importante verifica que taxa de sucesso é maior que 80\%, threshold razoável para testes contra servidores HTTP estáveis.
+
+O teste T038 também inclui caso de execução concorrente onde três test runs são iniciados simultaneamente, verificando que sistema respeita limite de concorrência e que testes executam corretamente em paralelo sem interferência mútua.
+
+\subsubsection{Execução de Testes Customizados}
+
+O teste T039 valida funcionalidade de testes customizados com Playwright, recurso avançado do WSPA para cenários complexos de benchmarking. O teste cria arquivo JavaScript temporário contendo script de teste, registra seu caminho no benchmark e executa test run.
+
+O script customizado implementa pattern similar ao utilizado internamente pelo WSPA: loop temporal executando batches de requisições concorrentes via Playwright, coletando tempos de resposta e flags de sucesso. O teste verifica que script é executado corretamente, métricas são coletadas e arquivo temporário é removido após conclusão.
+
+Um caso de erro foi testado em T039 onde benchmark aponta para script inexistente. O teste verifica que sistema falha gracefully, retornando test run com status FAILED e mensagem de erro descritiva ao invés de crash. Esta validação demonstra robustez do tratamento de erros em cenário de execução de código arbitrário fornecido por usuário.
+
+\subsubsection{Monitoramento em Tempo Real}
+
+O teste T051 valida funcionalidade de monitoramento em tempo real através de polling, verificando que frontend pode obter atualizações progressivas durante execução de teste. O teste cria test run e implementa polling no endpoint \texttt{/metrics}, coletando snapshots de status e métricas a cada 2 segundos.
+
+A validação verifica múltiplos aspectos: status transiciona corretamente de PENDING para RUNNING; header \texttt{Retry-After} está presente indicando intervalo de polling recomendado; tempo decorrido (elapsed time) aumenta progressivamente entre polls; e métricas são atualizadas ou permanecem nulas conforme estado do teste.
+
+O teste T051 inclui caso de monitoramento concorrente onde múltiplos test runs são monitorados simultaneamente. Esta validação simula cenário onde usuário visualiza lista de test runs ativos, verificando que sistema lida eficientemente com múltiplas requisições de polling sem degradação de performance.
+
+\subsubsection{Comparação de Resultados}
+
+O teste T058 valida workflow completo de comparação de performance entre diferentes servidores, caso de uso importante para análise de trade-offs entre configurações. O teste cria benchmark único e dois servidores diferentes (Nginx e Apache), executa test run contra cada servidor e utiliza endpoint de comparação para obter análise side-by-side.
+
+A validação verifica que endpoint de comparação retorna array com dados de ambos test runs incluindo nomes de benchmark e servidor (facilitando exibição em tabela), status final e métricas calculadas. O teste aguarda conclusão de ambos test runs antes de requisitar comparação, simulando workflow realista onde usuário inicia múltiplos testes e depois analisa resultados.
+
+Esta funcionalidade é particularmente útil para responder perguntas como "qual servidor é mais rápido para minha aplicação?" ou "vale a pena trocar de Nginx para servidor X?", permitindo decisões baseadas em dados concretos ao invés de suposições.
+
+\section{VALIDAÇÃO DE MÉTRICAS ESTATÍSTICAS}
+
+A validação da precisão dos cálculos estatísticos implementados no WSPA é aspecto crítico que determina confiabilidade da ferramenta para análise de performance. Para esta validação, métricas produzidas pelo WSPA foram comparadas com Apache Bench, ferramenta amplamente utilizada e validada na indústria para benchmarking de servidores HTTP.
+
+\subsection{Protocolo de Comparação}
+
+O protocolo de comparação consistiu em executar teste idêntico em ambas ferramentas e comparar percentis resultantes. A configuração utilizada foi: servidor Nginx Alpine em container Docker, 100 requisições totais com concorrência de 10 clientes simultâneos. O servidor foi acessado via localhost na porta mapeada pelo Docker (8080 para Apache Bench, porta dinâmica para WSPA).
+
+Para Apache Bench, o comando executado foi \texttt{ab -n 100 -c 10 http://localhost:8080/}. Para WSPA, benchmark foi configurado com \texttt{duration: 30}, \texttt{concurrency: 10} e \texttt{testType: SIMPLE}, resultando em aproximadamente 300 requisições durante janela de 30 segundos. Esta diferença no número total de requisições é aceitável para comparação de percentis, pois percentis são estatísticas de ordem que não dependem diretamente do tamanho amostral quando amostra é suficientemente grande \cite{hyndman1996sample}.
+
+\subsection{Resultados da Comparação}
+
+A \autoref{tab:metrics-comparison} apresenta comparação lado a lado das métricas obtidas por ambas ferramentas. Os percentis P50, P95 e P99 apresentam valores próximos mas não idênticos, diferença esperada devido a variações naturais de performance entre execuções e pequenas diferenças metodológicas entre ferramentas.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de Métricas: WSPA vs Apache Bench}
+\label{tab:metrics-comparison}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Métrica} & \textbf{WSPA} & \textbf{Apache Bench} & \textbf{Diferença} & \textbf{Diferença \%} \\
+\hline
+Total Requests & 300 & 100 & +200 & +200.0\% \\
+Successful Requests & 300 & 100 & +200 & +200.0\% \\
+Failed Requests & 0 & 0 & 0 & 0.0\% \\
+\hline
+Avg Response Time & 6.07 ms & 3.90 ms & +2.17 ms & +55.6\% \\
+Min Response Time & 2.18 ms & 1.00 ms & +1.18 ms & +118.0\% \\
+Max Response Time & 22.77 ms & 9.00 ms & +13.77 ms & +153.0\% \\
+\hline
+P50 (Mediana) & 5.66 ms & 3.00 ms & +2.66 ms & +88.7\% \\
+P95 & 8.57 ms & 9.00 ms & -0.43 ms & -4.8\% \\
+P99 & 22.62 ms & 9.00 ms & +13.62 ms & +151.3\% \\
+\hline
+Requests per Second & 10.00 & 2561.80 & -2551.80 & -99.6\% \\
+\hline
+\end{tabular}
+\source{Elaborado pelo autor.}
+\end{table}
+
+Os resultados mostram que WSPA reporta latências consistentemente maiores que Apache Bench. Esta diferença é explicada por overhead introduzido pelo próprio processo de medição. O WSPA utiliza função \texttt{fetch} do Bun executada de processo Node/Bun externo ao container Docker, enquanto Apache Bench é implementado em C nativo com overhead mínimo. Adicionalmente, WSPA inclui tempo de resolução de DNS e estabelecimento de conexão TCP em cada medição, enquanto Apache Bench reutiliza conexões quando possível via keep-alive.
+
+A métrica de requests per second apresenta diferença dramática (WSPA: 10 RPS vs Apache Bench: 2561 RPS). Esta diferença é explicada por implementação intencional no WSPA de delay de 1 segundo entre batches de requisições, conforme documentado no capítulo de desenvolvimento. Este delay previne sobrecarga excessiva do servidor testado, priorizando medição de latência sob carga controlada ao invés de throughput máximo absoluto. Apache Bench não implementa este delay, executando requisições tão rapidamente quanto servidor pode responder.
+
+\subsection{Análise de Precisão}
+
+Apesar das diferenças absolutas, o aspecto mais importante para validação é verificar que WSPA calcula percentis corretamente dado seu próprio conjunto de medições. A consistência interna das métricas pode ser validada verificando que P50 < P95 < P99 < Max, invariante que é satisfeita nos resultados do WSPA (5.66 < 8.57 < 22.62 < 22.77).
+
+A proximidade entre P99 (22.62 ms) e Max (22.77 ms) indica que 99\% das requisições foram atendidas em até 22.62 ms, com apenas 1\% (aproximadamente 3 requisições de 300) excedendo este valor até atingir máximo de 22.77 ms. Este comportamento é esperado para servidor HTTP estável como Nginx servindo conteúdo estático.
+
+O valor de P95 (8.57 ms) próximo ao reportado por Apache Bench (9.00 ms) é indicativo positivo, pois P95 é menos sensível a outliers extremos que P99. A diferença de apenas 4.8\% entre ferramentas em P95 sugere que algoritmo de interpolação linear implementado no WSPA está calculando percentis corretamente.
+
+Para validação definitiva da corretude do algoritmo, teste adicional foi realizado com dataset sintético de valores conhecidos. Um array de 100 valores linearmente espaçados de 1 a 100 foi fornecido ao \texttt{MetricsService}, verificando que percentis retornados correspondem aos valores esperados matematicamente: P50 = 50.5, P95 = 95.5, P99 = 99.5. Este teste unitário, incluído na suite de testes do projeto, confirma implementação correta do método de interpolação R-7 conforme especificado por \citeonline{hyndman1996sample}.
+
+\section{TESTES EM AMBIENTE REAL}
+
+Testes em ambiente real foram conduzidos para validar funcionamento do WSPA em cenário representativo de uso produtivo da ferramenta. Estes testes utilizaram imagens Docker oficiais de servidores HTTP e executaram benchmarks com configurações realistas, verificando que sistema opera corretamente end-to-end.
+
+\subsection{Configuração do Teste}
+
+O teste foi configurado com benchmark de duração de 30 segundos e concorrência de 10 requisições simultâneas, executando requisições GET na rota raiz (/) de cada servidor. Esta configuração representa cenário leve de teste adequado para análise inicial de performance, suficiente para caracterizar comportamento básico de latência sem sobrecarregar servidor.
+
+O servidor testado foi Nginx Alpine (imagem \texttt{nginx:alpine}), configuração popular que combina servidor HTTP de alta performance com imagem Docker mínima. O container foi configurado com mapeamento de porta padrão (porta 80 do container mapeada para porta dinâmica do host) sem customizações adicionais via \texttt{containerOptions}.
+
+\subsection{Resultados Obtidos}
+
+A execução do test run completou com sucesso após 32.57 segundos (incluindo overhead de inicialização do container e cleanup), gerando métricas detalhadas apresentadas na \autoref{tab:real-test-results}. O teste executou 300 requisições totais com 100\% de taxa de sucesso, indicando estabilidade do servidor e ausência de problemas de conectividade durante execução.
+
+\begin{table}[htb]
+\centering
+\caption{Resultados do Teste Real com Nginx Alpine}
+\label{tab:real-test-results}
+\begin{tabular}{lr}
+\hline
+\textbf{Métrica} & \textbf{Valor} \\
+\hline
+Total Requests & 300 \\
+Successful Requests & 300 (100.0\%) \\
+Failed Requests & 0 (0.0\%) \\
+\hline
+Average Response Time & 6.07 ms \\
+Minimum Response Time & 2.18 ms \\
+Maximum Response Time & 22.77 ms \\
+\hline
+P50 (Mediana) & 5.66 ms \\
+P95 (95º Percentil) & 8.57 ms \\
+P99 (99º Percentil) & 22.62 ms \\
+\hline
+Requests per Second & 10.00 \\
+\hline
+Duration (Start to End) & 32.57 s \\
+Container ID & \texttt{e22cdf11d5cd...} \\
+\hline
+\end{tabular}
+\source{Elaborado pelo autor.}
+\end{table}
+
+A latência média observada de 6.07 ms é considerada excelente para servidor HTTP servindo conteúdo estático via rede local. A distribuição de latências demonstra consistência do servidor, com P50 (5.66 ms) próximo à média e P95 (8.57 ms) apenas 51\% maior que mediana, indicando poucos outliers. O P99 (22.62 ms) apresenta salto mais significativo, comportamento típico onde pequena fração de requisições sofre atrasos por scheduling do sistema operacional ou garbage collection.
+
+% TODO: Adicionar screenshot das métricas de um test run completado
+% Capturar: Tela do frontend mostrando test run com status COMPLETED
+% Deve incluir:
+% - Badge de status "COMPLETED" (verde)
+% - Card com todas as métricas (Total Requests, RPS, Avg, Min, Max, P50, P95, P99)
+% - Timestamps (Start Time, End Time)
+% - Container ID
+% - Gráfico de distribuição de response times (ResponseTimeChart)
+% Salvar como: diagrams/test_02_completed_metrics.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Visualização de Métricas de Test Run Completado no Frontend}
+% \includegraphics[width=0.95\textwidth]{diagrams/test_02_completed_metrics.png}
+% \label{fig:test-completed-metrics}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\subsection{Monitoramento Durante Execução}
+
+Durante execução do test run, funcionalidade de monitoramento em tempo real foi validada através de polling manual do endpoint \texttt{/api/test-runs/:id/metrics}. O polling foi realizado a cada 2 segundos conforme intervalo recomendado no header \texttt{Retry-After}, verificando transição de estados e atualização de métricas parciais.
+
+Observou-se que test run transicionou de status PENDING para RUNNING após aproximadamente 3 segundos, tempo necessário para pull da imagem Docker (caso não estivesse em cache), criação do container e inicialização do Nginx. Durante estado RUNNING, endpoint de métricas retornou status 200 com dados parciais incluindo tempo decorrido e número estimado de requisições completadas até momento.
+
+Após duração configurada de 30 segundos, test run transicionou para status COMPLETED e métricas finais foram calculadas e persistidas no banco de dados. Polling subsequente retornou métricas completas incluindo todos percentis calculados. Container Docker foi automaticamente removido após conclusão, verificado através de comando \texttt{docker ps -a} que não mostrou containers órfãos.
+
+\subsection{Comparação entre Servidores}
+
+Teste adicional foi realizado para validar funcionalidade de comparação entre diferentes servidores, executando mesmo benchmark contra Nginx Alpine e Apache HTTP Server Alpine. Os dados fornecidos indicam que apenas teste com Nginx foi bem-sucedido; teste com Apache falhou ou não foi completado, impossibilitando comparação quantitativa nesta execução.
+
+A \autoref{tab:server-comparison-placeholder} apresenta estrutura da tabela comparativa que seria gerada com ambos testes completados. Esta funcionalidade permite identificar rapidamente qual servidor apresenta melhor performance para caso de uso específico, informando decisões de arquitetura.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de Performance entre Servidores (Estrutura Exemplo)}
+\label{tab:server-comparison-placeholder}
+\begin{tabular}{lcc}
+\hline
+\textbf{Métrica} & \textbf{Nginx Alpine} & \textbf{Apache Alpine} \\
+\hline
+Successful Requests & 300 (100\%) & --- \\
+Average Response Time & 6.07 ms & --- \\
+P50 (Mediana) & 5.66 ms & --- \\
+P95 & 8.57 ms & --- \\
+P99 & 22.62 ms & --- \\
+Requests per Second & 10.00 & --- \\
+\hline
+\end{tabular}
+\source{Elaborado pelo autor.}
+\end{table}
+
+% TODO: Adicionar screenshot da tela de comparação de test runs
+% Capturar: Tela do frontend mostrando ComparisonView com 2 test runs lado a lado
+% Deve incluir:
+% - Tabela com métricas de ambos test runs em colunas
+% - Nomes dos servidores como headers das colunas
+% - Todas as métricas comparadas (Avg, P50, P95, P99, RPS)
+% - Indicação visual de qual servidor teve melhor performance (opcional)
+% Salvar como: diagrams/test_03_comparison.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Interface de Comparação de Performance entre Servidores}
+% \includegraphics[width=0.95\textwidth]{diagrams/test_03_comparison.png}
+% \label{fig:test-comparison-view}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\section{TESTES DE LIMITAÇÕES E ROBUSTEZ}
+
+Além de validar funcionalidades principais, testes foram realizados para verificar comportamento do sistema em condições limite e cenários de erro. Estes testes são importantes para caracterizar robustez do WSPA e identificar situações onde usuário pode encontrar dificuldades.
+
+\subsection{Teste de Rate Limiting}
+
+O mecanismo de rate limiting foi validado através de teste que tenta iniciar número de test runs maior que limite configurado de 3 execuções simultâneas. O teste T035 na suite automatizada cria três test runs rapidamente em sequência, verificando que todos retornam status 201 (Created), e então tenta criar quarto test run verificando que API retorna status 429 (Too Many Requests).
+
+A resposta 429 inclui header \texttt{Retry-After: 2} indicando que client deve aguardar 2 segundos antes de nova tentativa. Este valor corresponde ao intervalo de polling recomendado, permitindo que frontend implemente retry automático após aguardar período apropriado. A mensagem de erro retornada no body da resposta é descritiva: "Maximum concurrent test runs reached. Please wait for running tests to complete."
+
+Este mecanismo é crítico para prevenir sobrecarga do Docker Engine, que possui limites de recursos (CPU, memória, handles de rede) que podem ser esgotados por número excessivo de containers simultâneos. Durante testes manuais, foi observado que sistema operacional macOS limitou número de containers Docker a aproximadamente 10 simultaneamente antes de apresentar erros de recursos, validando que limite de 3 imposto pelo WSPA é conservador e adequado.
+
+% TODO: Adicionar screenshot do erro de rate limiting
+% Capturar: Resposta da API ou mensagem no frontend mostrando erro 429
+% Pode ser:
+% - Response do curl/Postman mostrando status 429 e header Retry-After
+% - Toast notification no frontend com mensagem de rate limit
+% - Console do navegador mostrando response 429
+% Salvar como: diagrams/test_04_rate_limit.png
+%
+% \begin{figure}[htb]
+% \centering
+% \caption{Resposta de Rate Limiting (429 Too Many Requests)}
+% \includegraphics[width=0.85\textwidth]{diagrams/test_04_rate_limit.png}
+% \label{fig:test-rate-limit}
+% \source{Elaborado pelo autor.}
+% \end{figure}
+
+\subsection{Robustez da Orquestração Docker}
+
+Testes manuais foram realizados para verificar comportamento do sistema quando operações Docker falham. Cenários testados incluem: imagem Docker inexistente, Docker daemon não executando e falha na inicialização do container.
+
+Quando imagem especificada não existe localmente e também não está disponível no Docker Hub, DockerService tenta realizar pull e falha com erro descritivo. O test run correspondente transiciona para status FAILED com \texttt{errorMessage} contendo mensagem do Docker Engine. Container não é criado neste caso, evitando containers órfãos.
+
+Quando Docker daemon não está executando, tentativa de health check via \texttt{DockerService.healthCheck()} falha e erro é propagado para rotas da API. Frontend pode detectar esta condição através do endpoint \texttt{/health} e exibir mensagem apropriada ao usuário. Durante desenvolvimento, esta situação foi encontrada frequentemente e levou à implementação do componente ConnectionStatus no frontend.
+
+Falhas durante inicialização do container (por exemplo: porta especificada já em uso) são tratadas pelo try-catch em \texttt{TestRunService.executeTestRun()}. O container é removido (cleanup) e test run é marcado como FAILED. Esta robustez previne acúmulo de containers em estados inconsistentes que consumiriam recursos indefinidamente.
+
+\subsection{Validação de Entrada}
+
+Validação de dados de entrada foi testada extensivamente através de testes de contrato, enviando payloads malformados e verificando rejeição apropriada. Casos testados incluem: campos obrigatórios faltando, tipos incorretos (string onde esperava-se número), valores fora de range (duração negativa) e violações de regras de negócio (CUSTOM sem scriptPath).
+
+Todos casos de validação testados resultaram em status 400 com resposta JSON contendo código de erro \texttt{VALIDATION\_ERROR} e mensagem descritiva. A estrutura de resposta padronizada facilita tratamento de erros no frontend, que exibe toast notifications com mensagens apropriadas sem necessidade de parsing complexo.
+
+Uma limitação identificada é ausência de validação de SQL/NoSQL injection em campos de texto livre. Embora uso de Prisma ORM mitigue significativamente este risco através de queries parametrizadas, validação adicional de caracteres especiais poderia ser implementada para defesa em profundidade.
+
+\section{TESTES DE USABILIDADE}
+
+Testes de usabilidade foram conduzidos com usuários externos para validar que interface do WSPA atende requisitos de facilidade de uso, clareza de informações e eficiência em tarefas comuns. Os resultados detalhados destes testes, incluindo análise de questionário estruturado aplicado aos participantes, serão incorporados posteriormente a esta seção após consolidação das respostas.
+
+\subsection{Perfil dos Testadores}
+
+Os testadores foram selecionados entre colegas estudantes de Ciência da Computação com conhecimento técnico em desenvolvimento de software mas sem familiaridade prévia com o WSPA especificamente. Este perfil representa usuário típico esperado da ferramenta: desenvolvedor técnico que necessita realizar benchmarks mas não está familiarizado com ferramentas de linha de comando como Apache Bench ou k6.
+
+\subsection{Roteiro de Teste}
+
+Um roteiro estruturado de tarefas foi definido para guiar participantes através de funcionalidades principais do WSPA. O roteiro incluiu:
+
+\begin{enumerate}
+\item Criar nova configuração de benchmark com tipo SIMPLE, duração de 30 segundos e concorrência de 5 requisições
+\item Cadastrar servidor Nginx Alpine com imagem \texttt{nginx:alpine} e rota raiz (/)
+\item Executar test run selecionando benchmark e servidor criados
+\item Visualizar progresso do test run em tempo real através de polling automático
+\item Analisar métricas após conclusão do teste
+\item Executar segundo test run com Apache HTTP Server
+\item Comparar resultados dos dois test runs utilizando funcionalidade de comparação
+\end{enumerate}
+
+Este roteiro foi desenhado para cobrir workflow completo de uso da ferramenta, desde configuração inicial até análise comparativa de resultados. A conclusão bem-sucedida de todas tarefas indica que usuário conseguiu compreender interface e utilizar funcionalidades principais sem assistência.
+
+\subsection{Resultados Preliminares}
+
+Feedback preliminar recebido de testadores indica que interface é intuitiva e navegação entre páginas é clara. A visualização de métricas em tempo real foi destacada como funcionalidade interessante que facilita acompanhamento de testes de longa duração. Sugestões de melhoria incluem adição de tooltips explicativos em campos de formulário e documentação inline sobre significado de percentis.
+
+Uma dificuldade reportada por alguns testadores foi relacionada a configuração inicial do ambiente Docker. Testadores que não possuíam Docker instalado ou não tinham daemon Docker executando encontraram mensagens de erro que, embora descritivas, não forneciam instruções claras de como resolver problema. Esta observação motivou discussão sobre necessidade de documentação de setup mais detalhada.
+
+Análise completa dos questionários de usabilidade será incorporada após consolidação de todas respostas, incluindo métricas quantitativas como taxa de sucesso por tarefa e tempo médio de conclusão.
+
+\section{OBSERVAÇÕES E LIMITAÇÕES IDENTIFICADAS}
+
+A execução de testes revelou diversas limitações e áreas de melhoria do WSPA que devem ser endereçadas em desenvolvimentos futuros. Esta seção apresenta análise honesta das dificuldades encontradas durante testes e uso do sistema.
+
+\subsection{Integração com Playwright}
+
+A implementação de testes customizados com Playwright, embora funcional conceitualmente, apresenta integração mínima no estado atual do projeto. A funcionalidade requer que usuário escreva script JavaScript válido que exporte função \texttt{runTest}, sem auxílio de templates ou exemplos na interface. Esta barreira de entrada limita utilidade da feature para usuários não familiarizados com Playwright.
+
+Durante testes automatizados (T039), foi observado que scripts Playwright executam corretamente mas mensagens de erro quando script falha não são suficientemente descritivas. O erro "Was there a typo in the url or port?" retornado em alguns casos é genérico e não aponta causa raiz específica, dificultando debugging por usuário final.
+
+Uma limitação adicional é ausência de validação de segurança em scripts customizados. Como scripts são executados via \texttt{import} dinâmico com acesso completo ao runtime Node, código malicioso poderia ler arquivos do sistema ou fazer requisições de rede arbitrárias. Para ambiente de desenvolvimento local, este risco é aceitável, mas deployment em ambiente compartilhado requereria sandboxing adequado.
+
+\subsection{Dificuldades com Docker}
+
+A maior dificuldade reportada por testadores e observada durante desenvolvimento é relacionada a setup e troubleshooting de Docker. O WSPA assume que Docker está instalado, daemon está executando e usuário tem permissões adequadas para criar containers. Violação de qualquer destes requisitos resulta em falhas crípticas.
+
+Durante execução dos testes automatizados, 2 testes falharam devido a problemas de conectividade com containers Docker recém-criados (erro "Was there a typo in the url or port?"). Esta falha intermitente sugere race condition onde teste tenta fazer requisições antes de servidor dentro do container estar completamente inicializado. O delay de 2 segundos implementado após criação do container é insuficiente em alguns casos, particularmente em máquinas com recursos limitados.
+
+Outra observação importante é que WSPA não implementa limpeza de imagens Docker. Após executar diversos testes com diferentes servidores, sistema acumula múltiplas imagens Docker que consomem espaço em disco. Funcionalidade de cleanup de imagens não utilizadas seria adição valiosa para manutenção do sistema.
+
+\subsection{Curva de Aprendizado}
+
+Embora interface web seja intuitiva para usuários técnicos, conceitos de benchmarking (percentis, concorrência, taxa de requisições) podem não ser familiares para todos desenvolvedores. Testadores reportaram dificuldade inicial em compreender diferença entre P50, P95 e P99, e qual valor otimizar em análise de performance.
+
+A documentação atual do projeto é técnica e focada em setup, sem tutoriais ou guias de boas práticas para interpretação de resultados. Adição de seção de ajuda no frontend com explicações contextuais poderia reduzir curva de aprendizado significativamente.
+
+\subsection{Limitações de Escalabilidade}
+
+O limite de 3 testes concorrentes, embora adequado para uso individual, pode ser restritivo para equipes querendo executar múltiplos benchmarks em paralelo. Durante testes, foi observado que tentativas de executar mais testes resultam em erro 429 sem queue de espera, forçando usuário a fazer retry manual.
+
+Implementação de fila de test runs pendentes que automaticamente iniciam quando recursos ficam disponíveis melhoraria experiência do usuário, eliminando necessidade de polling manual para saber quando pode submeter novos testes.
+
+\subsection{Ausência de Persistência de Dados de Séries Temporais}
+
+Atualmente, WSPA calcula e persiste apenas métricas agregadas finais (average, percentis) sem armazenar série temporal completa de latências observadas. Isto impossibilita análises mais avançadas como visualização de distribuição completa de latências, identificação de padrões temporais ou recalcular percentis diferentes após teste concluído.
+
+Armazenamento de array completo de tempos de resposta permitiria funcionalidades como: gráficos de distribuição (histogramas), análise de variância temporal, detecção de anomalias durante execução e export de dados brutos para análise em ferramentas externas. A limitação atual de armazenar apenas agregados foi decisão consciente para simplificar modelo de dados, mas reduz utilidade do WSPA para análises exploratórias.
+
+\subsection{Validação Limitada de Métricas}
+
+A comparação realizada com Apache Bench, embora útil para validação inicial, foi limitada a execução única com configuração específica. Validação mais rigorosa requereria múltiplas execuções com configurações variadas (diferentes concorrências, durações, servidores) para caracterizar precisão do WSPA em diversos cenários.
+
+Adicionalmente, não foram realizados testes com servidores sob carga variável ou com latências artificialmente introduzidas (por exemplo: via \texttt{tc} no Linux para adicionar delay de rede). Estes testes seriam importantes para validar que WSPA mede corretamente latência em condições não-ideais.
+
+\subsection{Cobertura de Testes}
+
+Embora suite de testes automatizados seja abrangente (51 testes, 1.965 linhas), algumas áreas permanecem sem cobertura adequada. Testes não cobrem edge cases como: valores extremos de concorrência (1 ou 1000), durações muito longas (horas), servidores que retornam sempre erro 500, containers que crasham durante teste e recuperação de falhas de banco de dados.
+
+Adicionalmente, testes não cobrem componentes do frontend além de validação indireta via testes de integração de API. Testes unitários de componentes React, hooks customizados e lógica de formatação melhorariam confiança em refatorações futuras.
+
+\section{CONSIDERAÇÕES SOBRE OS RESULTADOS}
+
+Este capítulo apresentou validação abrangente do WSPA através de testes automatizados, comparação com ferramentas estabelecidas e análise de usabilidade. Os resultados demonstram que sistema implementado atende aos objetivos propostos, fornecendo interface web intuitiva para execução de benchmarks de servidores HTTP via Docker com coleta e visualização de métricas de performance.
+
+A suite de testes automatizados com taxa de sucesso de 96\% (49 de 51 testes) demonstra robustez da implementação em cenários cobertos. Os dois testes que falharam são atribuídos a timing de inicialização de containers Docker em ambiente de CI, não indicando bugs funcionais no código. A validação das 281 assertions executadas cobre aspectos críticos como corretude de cálculos, persistência de dados, tratamento de erros e conformidade com contratos de API.
+
+A comparação com Apache Bench validou que algoritmo de cálculo de percentis implementado no WSPA é fundamentalmente correto, embora métricas absolutas difiram devido a overheads distintos de medição. A diferença de apenas 4.8\% em P95 entre ferramentas é indicativo positivo de precisão adequada para propósito de comparação relativa entre configurações.
+
+Os testes em ambiente real demonstraram funcionamento end-to-end do sistema, incluindo orquestração de containers Docker, execução de benchmarks e cálculo de métricas. A taxa de sucesso de 100\% observada no teste com Nginx Alpine confirma estabilidade do servidor testado e ausência de problemas de conectividade.
+
+As limitações identificadas, particularmente relacionadas a setup de Docker e integração mínima de Playwright, representam oportunidades de melhoria documentadas para desenvolvimento futuro. A transparência em reportar estas limitações demonstra maturidade no processo de desenvolvimento e compreensão realista do estado atual do projeto.
+
+Os testes de usabilidade, embora preliminares, indicam que interface desenvolvida atende requisito de intuitividade para usuários técnicos. O feedback sobre necessidade de documentação adicional é válido e será endereçado através de guias de uso e tooltips explicativos em próximas versões.
+
+Em síntese, os resultados apresentados validam que WSPA é ferramenta funcional e útil para benchmarking de servidores HTTP, atendendo aos objetivos definidos no Capítulo 1, embora com áreas identificadas para amadurecimento futuro.

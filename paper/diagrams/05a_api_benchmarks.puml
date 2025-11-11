@@ -1,0 +1,76 @@
+@startuml api_benchmarks
+!theme plain
+skinparam componentStyle rectangle
+skinparam rectangleBorderColor #4CAF50
+skinparam rectangleBackgroundColor #E8F5E9
+
+title Endpoints da API REST - Recurso /benchmarks
+
+rectangle "POST /benchmarks" as POST_B {
+  usecase "Criar Benchmark" as UC_POST_B
+}
+
+rectangle "GET /benchmarks" as GET_B_ALL {
+  usecase "Listar Todos os Benchmarks" as UC_GET_ALL
+}
+
+rectangle "GET /benchmarks/:id" as GET_B_ID {
+  usecase "Obter Benchmark por ID" as UC_GET_ID
+}
+
+rectangle "PUT /benchmarks/:id" as PUT_B {
+  usecase "Atualizar Benchmark" as UC_PUT
+}
+
+rectangle "DELETE /benchmarks/:id" as DEL_B {
+  usecase "Deletar Benchmark" as UC_DEL
+}
+
+note right of POST_B
+  **Request Body:**
+  {
+    "name": "Homepage Load Test",
+    "description": "Teste de carga...",
+    "loadProfile": {
+      "duration": 60,
+      "testType": "SIMPLE",
+      "concurrency": 100
+    }
+  }
+
+  **Response:** 201 Created
+  **Validação:** Zod schema
+  **Errors:** 400 (validação), 500
+end note
+
+note right of GET_B_ALL
+  **Response:** 200 OK
+  Array de BenchmarkConfig
+
+  **Errors:** 500
+end note
+
+note right of GET_B_ID
+  **Response:** 200 OK
+  BenchmarkConfig object
+
+  **Errors:** 404, 500
+end note
+
+note right of PUT_B
+  **Request Body:**
+  Campos a atualizar
+  (name, description, loadProfile)
+
+  **Response:** 200 OK
+  **Errors:** 400, 404, 500
+end note
+
+note right of DEL_B
+  **Response:** 200 OK
+  { "message": "Deleted" }
+
+  **Errors:** 404, 500
+end note
+
+@enduml

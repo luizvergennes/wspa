@@ -1,0 +1,142 @@
+@startuml componentes_backend
+!theme plain
+skinparam componentStyle rectangle
+
+title Diagrama de Componentes Internos do Backend
+
+package "Route Handlers" {
+    [BenchmarkRouter] as BR
+    [ServerRouter] as SR
+    [TestRunRouter] as TRR
+}
+
+package "Middleware" {
+    [zValidator\n(Zod Schemas)] as ZV
+    [Error Handler] as EH
+    [CORS] as CORS
+}
+
+package "Service Layer" {
+    component [BenchmarkService] as BS {
+        + create()
+        + findAll()
+        + findById()
+        + update()
+        + delete()
+    }
+
+    component [ServerService] as SS {
+        + create()
+        + findAll()
+        + findById()
+        + update()
+        + delete()
+    }
+
+    component [TestRunService] as TRS {
+        + createAndRun()
+        + cancel()
+        + getById()
+        + getCurrentMetrics()
+        + findAll()
+        + compareRuns()
+        --
+        - activeTests: Map
+        - testQueue: Queue
+    }
+
+    component [DockerService] as DS {
+        + pullImage()
+        + createContainer()
+        + startContainer()
+        + stopContainer()
+        + removeContainer()
+        + getContainerStatus()
+        + waitForReady()
+    }
+
+    component [TestExecutorService] as TES {
+        + executeSimpleTest()
+        + executeCustomTest()
+        --
+        - generateLoad()
+        - collectMetrics()
+    }
+
+    component [MetricsService] as MS {
+        + calculateMetrics()
+        + calculatePercentile()
+        + generateHistogram()
+        + aggregateStatusCodes()
+    }
+}
+
+package "Data Access Layer" {
+    [Prisma Client] as PC
+}
+
+database "MongoDB" as DB
+
+' Relacionamentos
+BR -down-> ZV
+SR -down-> ZV
+TRR -down-> ZV
+
+ZV -down-> BR
+ZV -down-> SR
+ZV -down-> TRR
+
+BR -down-> BS
+SR -down-> SS
+TRR -down-> TRS
+
+TRS -down-> DS : gerencia contêineres
+TRS -down-> TES : executa testes
+TRS -down-> MS : calcula métricas
+
+TES -down-> DS : obtém container URL
+
+BS -down-> PC
+SS -down-> PC
+TRS -down-> PC
+
+PC -down-> DB : Prisma ORM
+
+note right of ZV
+    Validação de entrada
+    com schemas Zod
+    para cada endpoint
+end note
+
+note right of TRS
+    **Orquestrador Principal**
+    Gerencia ciclo de vida
+    completo de test runs:
+    1. Validar configs
+    2. Criar contêiner
+    3. Executar teste
+    4. Coletar métricas
+    5. Cleanup
+end note
+
+note right of DS
+    **Abstração Dockerode**
+    Wrapper para Docker
+    Engine API com
+    tratamento de erros
+end note
+
+note right of TES
+    **Executor de Testes**
+    - Simple: Bun fetch
+    - Custom: Playwright
+end note
+
+note right of MS
+    **Cálculos Estatísticos**
+    - Percentis (p50/p95/p99)
+    - Histogramas logarítmicos
+    - Agregações
+end note
+
+@enduml

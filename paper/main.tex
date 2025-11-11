@@ -1,0 +1,77 @@
+\documentclass[
+	% -- opções da classe memoir --
+	12pt,				% tamanho da fonte
+	openright,			% capítulos começam em pág ímpar (insere página vazia caso preciso)
+	oneside,			% para impressão em um lado. Oposto a twoside, verso e anverso
+	a4paper,			% tamanho do papel. 
+	% -- opções da classe abntex2 --
+	chapter=TITLE,		% títulos de capítulos convertidos em letras maiúsculas
+	section=TITLE,		% títulos de seções convertidos em letras maiúsculas
+	%subsection=TITLE,	% títulos de subseções convertidos em letras maiúsculas
+	%subsubsection=TITLE,% títulos de subsubseções convertidos em letras maiúsculas
+	% -- opções do pacote babel --
+	english,			% idioma adicional para hifenização
+	%french,				% idioma adicional para hifenização
+	spanish,			% idioma adicional para hifenização
+	brazil,				% o último idioma é o principal do documento
+	]{styles/abntex2}
+
+\usepackage{titlesec}
+\usepackage[alf,abnt-etal-list=0,abnt-etal-cite=3,abnt-repeated-author-omit=no,abnt-doi=expand,abnt-emphasize=bf]{styles/abntex2cite}	% Citações padrão ABNT
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\makeatletter
+\usepackage[singlelinecheck=false,justification=raggedright]{caption}
+\usepackage{lastpage}
+\usepackage{tabularx}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{styles/ttc_univali}
+\usepackage{lipsum}
+\usepackage{url}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{float}
+\usepackage{accents}
+\usepackage{array}
+\usepackage{hyphenat}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{tabto}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\usepackage[justification=centering]{subfig}
+% NOVO -> Pode dar problemas?
+\captionsetup[table]{name=Quadro} 
+% NOVO -> Pode dar problemas?
+
+%\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}
+% \usepackage[
+%     % showframe=true
+%     ]
+% {geometry}
+
+\title{TTC Luiz Gustavo de Vergennes Marcondes}
+\author{Modelo from Stephen Michael Apolinário}
+\date{August 2022}
+
+\hyphenation{op-tical net-works customiza-cao implementa-cao quan-do microcon-troladores} 
+
+\begin{document}
+\titleformat*{\subsubsection}{\normalfont}
+\renewcommand{\arraystretch}{1.10}
+\pretextual
+\input{0_info} \clearpage
+\input{0_pre_textual} \clearpage
+
+\textual % Indica inicio dos elementos textuais
+\pagestyle{simple} % remove o cabeçalho
+\input{1_modelo_de_negocio} \clearpage
+\input{2_especificacao_do_produto} \clearpage
+\input{3_desenvolvimento_parcial} \clearpage
+\input{4_testes} \clearpage
+\input{5_analise_critica} \clearpage
+\postextual
+
+\bibliography{refs}
+\input{6_apendice} \clearpage
+
+\end{document}

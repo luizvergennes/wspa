@@ -1,0 +1,198 @@
+% \chapter{ANÁLISE CRÍTICA E TRABALHOS FUTUROS}
+\chapter{ANÁLISE CRÍTICA}
+\label{cap:anaCri}
+
+% \section{Análise Crítica}
+
+% Neste trabalho foi apresentado o Museo, um aplicativo de dispositivos móveis \textit{white-label} para museus, com foco na acessibilidade para PCDs visuais, e interatividade com o público geral. O Museo propõe uma plataforma que permite que visitantes tenham visitas mais intuitivas, amigáveis e com uma maior acessibilidade em museus, no qual é possível escolher diferentes \textit{tours}, fornecendo experiências diferenciadas. Isto é, esse projeto tem como foco o desenvolvimento de um guia digital para incluir PCDs visuais, e melhorar a experiência do público geral a museus.
+
+Neste trabalho foi apresentado o Museo, um sistema composto por dois aplicativos de dispositivos móveis \textit{white-label} para museus, com foco na acessibilidade, e interatividade com o público geral. O Museo propõe uma plataforma que permite que visitantes tenham visitas mais intuitivas, amigáveis e com uma maior acessibilidade em museus, no qual é possível escolher diferentes \textit{tours}, fornecendo experiências diferenciadas. Isto é, esse projeto tem como foco o desenvolvimento de um guia digital para incluir PCDs visuais, e melhorar a experiência do público geral a museus.
+
+Para o MVP final, foi desenvolvido as principais funcionalidades do guia, como a ativação das falas ao se aproximar de um dispositivo Beacon cadastrado, possibilidade de favoritar obras, responder quizzes e permitir o usuário se autenticar e alterar seu perfil, como a visualização de emblemas e desempenho e quizzes respondidos. Já para o aplicativo administrativo, foi implementado as principais opções de personalização que são consumidos pelo aplicativo de usuário, por meio da API atuando como \textit{backend} entre os dois aplicativos, possibilitando ao administrador criar, editar excluir informações de maneira fácil.
+
+Este projeto proposto conta com um cliente de teste específico, que é o MOVI (Museu Oceanográfico Univali), porém o objetivo do trabalho é criar uma aplicação viável para ser lançada no mercado para qualquer museu, pois utiliza-se da técnica de \textit{white-label}, uma vez que existe um mercado crescente para aplicativos móveis, bem como um interesse da população em tornar os museus mais tecnológicos.
+
+
+% OBJETIVO GERAL: Um sistema de guia digital para um museu integrado com um sistema de comunicação sem fio.
+
+% OBJETIVO ESPECÍFICO1: Comparar as principais técnicas de comunicação sem fio;
+
+%OBJETIVO ESPECÍFICO2: Implementar dispositivos de sensoriamento para ativação nas obras do guia;
+
+%OBJETIVO ESPECÍFICO3: Desenvolver o aplicativo com interação ao sistema de comunicação implantado;
+
+% OBJETIVO ESPECÍFICO4: Realizar testes de usabilidade no aplicativo.
+    
+% \end{enumerate}
+
+O objetivo geral do projeto, que consistia em criar um sistema de guia digital integrado a um sistema de comunicação sem fio, foi plenamente alcançado. A conclusão bem-sucedida do aplicativo guia e a implementação eficaz do sistema de comunicação sem fio resultaram em um produto final que atendeu ao propósito central do trabalho.
+
+No tocante à comparação das principais técnicas de comunicação sem fio, essa meta também foi alcançada. A análise das diferentes técnicas disponíveis ofereceu uma informações para a escolha da abordagem mais adequada ao contexto do museu, garantindo uma integração eficiente com o sistema de guia digital.
+
+A implementação bem sucedida de dispositivos de sensoriamento para ativação nas obras do guia representou um marco importante no cumprimento do segundo objetivo específico. Esse aspecto contribuiu significativamente para a interatividade do sistema, proporcionando uma experiência mais envolvente para os usuários durante a visita ao museu.
+
+Quanto ao desenvolvimento do aplicativo com interação ao sistema de comunicação implantado, o terceiro objetivo específico foi alcançado de maneira satisfatória. A sincronização eficiente entre o aplicativo guia e o sistema de comunicação sem fio permitiu uma experiência de usuário fluida, contribuindo para o sucesso global do projeto.
+
+Em relação à realização dos testes de usabilidade no aplicativo, o quarto objetivo específico, a conclusão do trabalho evidenciou a eficácia do produto final, destacando a  não necessidade de acionar os planos de contingência, indicando a ausência de riscos potenciais durante a entrega do projeto.
+
+\section{Trabalhos Futuros}
+
+% Durante os testes nos aplicativos, identificaram-se áreas de aprimoramento para aumentar a facilidade de utilização por PCDs no aplicativo guia, como a implementação de descrições de imagens compatíveis com leitores de tela. Além disso, percebeu-se a necessidade de aprimorar o processo de cadastro de imagens, tanto no aplicativo guia quanto no administrador, sugerindo a transição para o método de \textit{upload} de imagens em vez da digitação da URL. No aplicativo administrativo, foram identificados aspectos a serem melhorados, incluindo uma reorganização mais eficiente entre as seções e a otimização de \textit{inputs}, como a implementação de opções de carregamento de imagens e escolha de cores sem a necessidade de digitar o código correspondente.
+Durante os testes nos aplicativos, identificaram-se áreas de aprimoramento para aumentar a facilidade de utilização por PCDs no aplicativo guia. Além disso, percebeu-se a necessidade de aprimorar o processo de cadastro de imagens, tanto no aplicativo guia quanto no administrador. No aplicativo administrativo, foram identificados aspectos a serem melhorados, incluindo uma reorganização mais eficiente entre as seções e a otimização de \textit{inputs}.
+
+Por meio dos pontos observados durante os testes, é possível elencar como pontos de melhoria para trabalhos futuros:
+
+\begin{enumerate}
+    \item Serviço de \textit{upload} de imagem, substituindo-se o modelo atual de inserção de URL;
+    \item Descrição de imagens no aplicativo guia, fornecendo textos alternativos para funcionalidades de leitores de tela, sendo cadastrados pelo uso do aplicativo administrador;
+    \item Reorganização do aplicativo administrador, centralizando os dados como \textit{quizzes} e \textit{beacons} dentro dos \textit{tours};
+    % \item \textit{Input} de seletor de cores ao invés da 
+    % necessidade da digitação do código Hexadecimal para cores;
+    \item Possibilitar o uso de comandos de voz para controle do aplicativo, possibilitando uma maior independência de PCDs visuais, em ter uma maior interação com o aplicativo;
+    \item Possibilidade encontrar os beacons dentro do próprio aplicativo administrador, sem necessidade de se utilizar de aplicativo de terceiros;
+    \item Possuir paleta de cores para cadastro e alteração de dados no aplicativo administrador, a fim de evitar problemas de contraste e dificuldade na leitura. Porém, possibilitar o livre cadastro de cores personalizadas como opção secundária.
+\end{enumerate}
+
+Além dos pontos de melhoria, também é possível identificar trabalhos futuros por meio da tabela de versionamento, proporcionando os seguintes items:
+
+\begin{enumerate}
+    \item Avaliação do museu no aplicativo guia;
+    \item Suporte tanto para o aplicativo guia quanto ao aplicativo administrador;
+    \item Visualização de métricas dos pontos de sensoriamento no aplicativo administrador, informando os pontos mais aces;sados do museu, como também as obras mais favoritadas;
+    \item Visualização de avaliações de usuários no aplicativo administrador;
+    \item Simulação de \textit{tour} no aplicativo administrador.
+\end{enumerate}
+
+% TABELAS DE VERSIONAMENTOS
+
+% USUÀRIO
+% Ativação da fala em pontos de sensoriamento & MVP parcial \\
+% Diferentes \textit{tours} & MVP final \\
+% Cadastro de usuário & MVP final \\
+% Avaliação de conhecimentos (Quiz) & MVP final \\
+% Obras favoritas & MVP final \\
+% Suporte dentro do aplicativo & 1.1.0 \\
+% Avaliação do museu & 1.2.0 \\
+% Emblemas de usuário & 1.3.0 \\
+% Loja no aplicativo & 1.4.0 \\
+% Cupom de desconto na loja & 1.4.1 \\
+% Opção de escolha de idioma & 1.5.0 \\
+        
+
+% ADMIN
+% Cadastro de novos administradores & MVP parcial \\
+% Cadastro de novos pontos & MVP final \\
+% Cadastro de novas falas & MVP final \\
+% Cadastro de quizzes & MVP final \\
+% Resolução do suporte & 1.1.0 \\
+% Visualização de métricas dos pontos de sensoriamento & 1.2.0
+% Visualização de avaliações & 1.2.1 \\
+% Simulação de \textit{tours} & 1.3 \\
+
+% \section{Planejamento para o TTC III}
+
+% Apesar da documentação apresentada no Capítulo 2 decorrer sobre a versão final do MVP do projeto, para o TTC II foi implementada apenas uma versão parcial. Essa versão parcial conta com a funcionalidade principal do aplicativo, que é a comunicação do aplicativo para os visitantes ao se aproximarem de um ponto de interesse.
+
+% Abaixo será apresentado o planejamento para o TTC III, na qual será dado continuidade no MVP, e desenvolvimento dos roteiros para testes.
+
+% \begin{enumerate}
+%     \item Desenvolvimento do MVP: Finalizar o MVP final.
+%     \begin{enumerate}[label=(\alph*)]
+%         \item Atualização das especificações de software;
+%         \item Atualizações necessárias nos protótipos de interface;
+%         \item Desenvolvimento dos \textit{front-end} restantes;
+%         \item Desenvolvimento do \textit{back-end} restante.
+%     \end{enumerate}
+%     \item Integração do aplicativo com o MOVI: Permitirá que o aplicativo funcione dentro do Museu Oceanográfico da Univali (MOVI).
+%     \begin{enumerate}[label=(\alph*)]
+%         \item Implementar os dispositivos Beacons nas obras da ala 1 do MOVI.
+%     \end{enumerate}
+%     \item Realizar simulações: Permitirá o teste do aplicativo, para verificação do funcionamento correto.
+%     \begin{enumerate}[label=(\alph*)]
+%         \item Simulação das funcionalidades existentes no MVP final.
+%     \end{enumerate}
+%     \item Relatório e Apresentação: permitirá o desenvolvimento do relatório e da apresentação do TCC III.
+%     \begin{enumerate}[label=(\alph*)]
+%         \item Desenvolvimento do relatório;
+%         \item Desenvolvimento da apresentação.
+%     \end{enumerate}
+% \end{enumerate}
+
+% \subsection{Cronograma}
+
+% A Tabela \ref{tab:cronograma3} apresenta o cronograma que será seguido para o TCC III.
+% \newpage
+
+% \begin{longtable}{|m{0.29\textwidth}|m{0.09 \textwidth}|m{0.09 \textwidth}|m{0.09 \textwidth}|m{0.09 \textwidth}|m{0.09 \textwidth}|m{0.09 \textwidth}|}
+% \caption{Cronograma de execução para o TTC III}
+% \label{tab:cronograma3}
+% \hline
+% \rowcolor[HTML]{C0C0C0}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{Atividade} & \textbf{01/2023} & \textbf{02/2023} & \textbf{03/2023}  & \textbf{04/2023} & \textbf{05/2023} & \textbf{06/2023} \\
+%         \hline
+%         1.a) Atualização das especificações de software & {XX} & {} & {} & {} & {} & {} \\
+%         \hline
+%         1.b) Atualizações necessárias nos protótipos de interface & {XX} & {} & {} & {} & {} & {} \\
+%         \hline
+%         1.c) Desenvolvimento dos front-end restantes & {} & {XXXX} & {XX} & {} & {} & {} \\
+%         \hline
+%         1.d) Desenvolvimento do back-end restante & {} & {} & {XXXX} & {XXXX} & {XX} & {} \\
+%         \hline
+%         2.a) Implementar os dispositivos Beacons nas obras da ala 1 do MOVI & {} & {} & {} & {XXX} & {XX} & {} \\
+%         \hline
+%         3.a) Simulação das funcionalidades existentes no MVP final & {} & {} & {} & {XXX} & {XXX} & {} \\
+%         \hline
+%         4.a) Desenvolvimento do relatório & {} & {XXXX} & {XXXX} & {XXXX} & {XXXX} & {XXXX} \\
+%         \hline
+%         4.b) Desenvolvimento da apresentação & {} & {} & {} & {} & {XXXX} & {XXXX} \\
+%         \hline
+% \end{longtable}
+
+% % \begin{cronograma}
+% %     {Cronograma de execução para o TTC III}
+% %     \label{tab:cronograma3}
+% %     \uHeaderCronograma{01/2023}{02/2023}{03/2023}{04/2023}{05/2023}{06/2023}
+% %     \uAtividade{1.a) Atualização das especificações de software}{XXX\nX}{}{}{}{}{}
+% %     \uAtividade{1.b) Atualizações necessárias nos protótipos de interface}{XXXX}{}{}{}{}{}
+% %     \uAtividade{1.c) Desenvolvimento dos front-end restantes}{}{XXXX}{XXXX}{XX}{}{}
+% %     \uAtividade{1.d) Desenvolvimento do back-end restante}{}{}{XXXX}{XXXX}{XX}{}
+% %     \uAtividade{2.a) Implementar os dispositivos beacons nas obras do MOVI}{}{}{}{XXX}{XX\nX\nX}{}
+% %     \uAtividade{3.a) Simulação das funcionalidades existentes no MVP final}{}{}{}{XXX}{XX\nX\nX}{}
+% %     \uAtividade{4.a) Desenvolvimento do relatório}{XXXX}{XXXX}{XXXX}{XXXX}{XXXX}{XXXX}
+% %     \uAtividade{4.b) Desenvolvimento da apresentação do TCC III}{}{}{}{}{XXXX}{XXXX}
+% % \end{cronograma}
+
+% \subsection{Metodologia}
+
+% Para o desenvolvimento do TTC III primeiramente será finalizado o desenvolvimento do sistema administrativo e o desenvolvimento do aplicativo guia. Em seguida, serão inseridas, no banco de dados, as informações relacionadas ao \textit{tour} Ala 1 do MOVI. Após isso, serão configurados e instalados os Beacons no museu para testar a experiência do uso do aplicativo guia.
+
+% Majoritariamente todas as tecnologias que serão utilizadas neste projeto já foram selecionadas. O \textit{back-end} será composto pelo \textit{framework} Node.js, em conjunto com o superconjunto TypeScript. Já para o \textit{front-end} do aplicativo de guia digital e sistema web para administradores, foram selecionados o Flutter e o Flutter WEB, respectivamente. A tecnologia do banco de dados foi decidido pelo MongoDB, em conjunto com a hospedagem MongoDB Atlas. 
+
+% Todo o desenvolvimento deste projeto, será dado através da IDE (\textit{Integrated development environment}, em português: Ambiente de Desenvolvimento Integrado) Visual Studio Code. Já a  tecnologia de comunicação escolhida foi o uso de dispositivos Beacons, tendo em vista que os mesmos satisfazem as necessidades deste projeto.
+
+% \subsection{Análise de riscos}
+
+% Por meio da análise de riscos é possível identificar e analisar os riscos, no qual é possível fazer o levantamento das probabilidades e consequências que podem interferir no projeto \cite{hall_2007}. Mediante a análise de riscos, pode-se fazer um levantamento de alternativas para os riscos que podem prejudicar a qualidade dos resultados previstos. A Tabela \ref{tab:AnaliseDeRiscos} apresenta a análise de riscos do trabalho.
+
+
+% \begin{longtable}{|m{0.22\textwidth}|m{0.15\textwidth}|m{0.15\textwidth}|m{0.15\textwidth}|m{0.23\textwidth}|}
+% \caption{Análise de Riscos do Projeto}
+% \label{tab:AnaliseDeRiscos}
+% \hline
+% \rowcolor[HTML]{C0C0C0}
+%         \hline
+%         \rowcolor[HTML]{C0C0C0}
+%         \textbf{\footnotesize Risco} & \textbf{\footnotesize Probabilidade} & \textbf{\footnotesize Impacto} & \textbf{\footnotesize Gatilho} & \textbf{\footnotesize Plano de contingência} \\
+%         \hline
+%         \footnotesize 1. Dificuldade na implementação do sistema de comunicação escolhido & \footnotesize Baixa & \footnotesize Alta & \footnotesize Incompatibilidade do aplicativo com o Beacon & \footnotesize Alterar o sistema de comunicação para o uso de geolocalização\\
+%         \hline
+% \end{longtable}
+
+% % \begin{riscos}
+% % {Análise de Riscos}
+% % \uHeaderRiscos
+% % \label{tab:AnaliseDeRiscos}
+% % \uRisco{1. Dificuldade na implementação do sistema de comunicação escolhido}{Baixa}{Alta}{Incompatibilidade do aplicativo com os Beacon}{Alterar o sistema de comunicação para outra solução}
+% % \end{riscos}

@@ -1,0 +1,350 @@
+\chapter{DESENVOLVIMENTO}
+\label{cap:devParc}
+
+Essa seção será utilizada para descrever o desenvolvimento do produto proposto, sendo iniciado pelo back-end, seguido pelo aplicativo de visitantes e pelo aplicativo administrativo.
+
+O nome escolhido para o aplicativo é Museo. A decisão do nome foi baseado na palavra museologia, na qual remete a ciência que trata dos princípios de conservação e apresentação das obras de artes nos museus, que por sua vez relaciona-se com a ideia central do aplicativo, de fornecer uma solução de auxílio aos visitantes de um museu.
+
+\section{BACK-END}
+
+Para o desenvolvimento do \textit{back-end}, foi utilizado o ambiente de execução Node.js na versão 18.18.2, em conjunto com o superconjunto TypeScript. A plataforma utilizada é o Render.
+
+O banco de dados utilizado é o MongoDB na versão 6.0.11. Este banco de dados é utilizado em todos os sistemas, tendo em vista que fazem consumo de um mesmo \textit{back-end}. O serviço de hospedagem do banco de dados é o próprio fornecido pelo MongoDB, na qual possibilita a criação de \textit{clusters} e utiliza a nuvem da AWS para armazenar os dados.
+
+O motivo da escolha de se utilizar um mesmo \textit{back-end} para os dois sistemas, é porque os dados dos usuários e do painel administrativo possuem grandes relações. A API faz uso da interface API REST, e se utilizará por meio das requisições GET, PUT, DELETE, POST e PATCH do protocolo HTTP. 
+
+% As rotas podem ser testadas utilizando o software Postman ou por meio de qualquer navegador, pela url \textcolor{blue}{\href{https://museo-api.onrender.com}{https://museo-api.onrender.com}}. 
+A Figura \ref{fig:EndPointsImplementados} mostra os \textit{endpoints}.
+
+\begin{figure}[H]
+    \centering
+    \caption{\textit{Endpoints} da API}
+    \fbox{
+         \parbox{0.675\textwidth}{
+            \centering
+            \includegraphics[width=0.675\textwidth]{API/routes.png}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:EndPointsImplementados}
+\end{figure}
+
+O sistema se utiliza do \textit{framework} express, que é um framework web para Node.js que simplifica o desenvolvimento de aplicativos web e APIs, fornecendo um conjunto de recursos para facilitar a criação de rotas, manipulação de requisições e respostas, além de suporte para \textit{middleware}.
+
+Para fins de segurança e validações de dados, foi utilizado a biblioteca Joi, na qual é uma biblioteca de validação de dados para o JavaScript, onde permite definir esquemas para especificar a estrutura esperada dos dados e fornece ferramentas para validar e formatar esses dados de acordo com esses esquemas. Essa validação é útil para garantir que os dados do usuário estejam corretos e atendam aos requisitos esperados antes de serem processados pela aplicação, deixando as rotas mais seguras contra dados sem permissões de alterar, criar ou deletar.
+
+A fim de se obter um isolamento da API entre rotas públicas, de administradores e de usuários, foi se utilizado \textit{middlewares}, que são uma série de funções que são executadas sequencialmente durante o processamento de uma solicitação HTTP. A partir disso o Middleware serve como um Interceptador da requisição, onde ele pode interromper ou alterar dados da requisição, bloqueando por exemplo endpoints na qual o usuário não possui acesso.
+
+Os \textit{middlewares} utilizados fazem a destinação de usuário e administrador utilizando-se de \textit{JSON Web Token}, fazendo que depois que o usuário estiver autenticado, cada requisição subsequente incluirá o JWT, permitindo que o usuário acesse rotas, serviços e recursos permitidos com esse token. JWT é um padrão da indústria, conforme definido pela RFC7519 \cite{JWT}. 
+
+Para garantir a segurança das senhas dos administradores e usuários, é adotado o uso do algoritmo de hash Bcrypt. O termo "hash" refere-se a uma função matemática que converte dados em uma sequência alfanumérica fixa, conhecida como o hash. No contexto específico de proteção de senhas, o Bcrypt é selecionado devido à sua resistência a ataques de força bruta e à implementação de técnicas como "salt" (um valor aleatório único para cada senha) e um processo iterativo. Essas medidas adicionam complexidade e segurança ao armazenamento de senhas, tornando as tentativas de força bruta mais desafiadoras.
+
+Em resumo, a escolha do Bcrypt como algoritmo de hash, aliada ao uso de "salt" e iterações, é fundamental para promover um ambiente seguro, protegendo as senhas armazenadas contra tentativas maliciosas de acesso não autorizado. Essas medidas são essenciais para fortalecer a segurança do sistema, preservando a privacidade e a integridade das informações dos usuários.
+
+\section{FRONT-END}
+
+Nesta subseção será demonstrado o processo de desenvolvimento do front-end do aplicativo guia para visitantes e o aplicativo para administradores.
+
+\subsection{Aplicativo Guia}
+
+Durante o desenvolvimento do aplicativo, foi utilizado o \textit{framework} Flutter na versão 3.14.0-12.0.pre.86 e Dart 3.2.0. A versão do SDK Android utilizada no projeto é a 34.
+
+No MVP foram desenvolvidas as principais funcionalidades do aplicativo, incluindo a detecção de quizes e obras, o login, cadastro e alteração de usuário, além da recuperação de senha. Outras funcionalidades implementadas são as opções de favoritar e desfavoritar obras, bem como a visualização e obtenção de emblemas ao concluir os quizzes, juntamente com a funcionalidade de compartilhá-los. A loja e a tela de ingressos possuem apenas a interface concluída, não estando disponível a opção de efetuar a compra, faltando a implementação da forma de pagamento e envio do ingresso.
+
+Para o usuário, ao se autenticar no aplicativo, é obtido por meio da API, os dados relevantes e armazenados em uma variável utilizando-se do \textit{package} \textit{provider}, que é  uma solução de gerenciamento de estado oferecida pela estrutura do Flutter, facilitando a sincronização dos dados entre as diferentes tela do aplicativo, dispensando a necessidade de recuperar os dados pela API sempre que necessário.  
+
+% Explicação do funcionamento da leitura de beacon
+Ao iniciar um tour, o aplicativo busca todos os beacons cadastrados pelo administrador na opção de tour escolhida por meio da API, e os armazena em uma lista de beacons de quizes e peças. As peças e quizes possuem ID, MAC do beacon, cor e o RSSI (\textit{Received Signal Strength Indicator}, em português: indicador de intensidade do sinal recebido), que irá servir como medição distância, além das informações específicas de quiz e peças.
+
+A cada 5 segundos, o aplicativo procura dispositivos bluetooth nas proximidades e verifica se algum deles está armazenada na lista. Caso o beacon encontrado tiver um RSSI inferior ou igual ao cadastrado, o aplicativo o aciona, mostrando a tela de quiz em caso de um quiz ou iniciando a narração da peça do museu se for uma obra. Se mais de um beacon cadastrado for identificado nas proximidades, o aplicativo considera apenas o mais próximo do dispositivo para evitar interferências.
+
+O tempo de espera de cinco segundos é referente ao tempo necessário para o aplicativo encontrar os dispositivos bluetooth próximos, e verificar se o \textit{tour} selecionado possui algum beacon próximo. É fundamental destacar que, apesar do tempo de espera do aplicativo, a experiência para os visitantes é praticamente imperceptível a esse tempo. Isso ocorre porque, durante o percurso, o ponto de interesse é acionado a uma distância específica, previamente configurada pelo aplicativo administrador. Essa abordagem garante uma transição suave e eficiente, assegurando que os usuários desfrutem de uma interação fluida ao explorar o espaço.
+
+O endereço MAC Bluetooth é um identificador exclusivo de 48 bits atribuído a cada dispositivo Bluetooth pelo fabricante. Os endereços Bluetooth geralmente são exibidos como 6 bytes escritos em hexadecimal e separados por dois pontos\cite{Bluetooth:MAC}, permitindo assim a distinção entre os diferentes dispositivos detectados. Além disso, se o beacon mais próximo identificado for o mesmo que o anterior, nenhuma atualização é feita, aguardando que o usuário se mova para chegar mais próximo de outro ponto de interesse. 
+
+É crucial destacar que devido à estrutura do aplicativo, que utiliza o endereço MAC e o RSSI para reconhecimento de dispositivos cadastrados, pode ocorrer interferência entre dispositivos posicionados próximos uns aos outros. Observou-se durante o desenvolvimento que beacons posicionados a uma proximidade inferior a um metro podem causar interferência, resultando em mal funcionamento do aplicativo. Esse aspecto ressalta a importância de um posicionamento estratégico dos dispositivos para evitar possíveis conflitos e garantir o desempenho adequado do aplicativo.
+
+As figuras a seguir visam oferecer uma visão das principais telas do aplicativo e sua funcionalidade. Essas representações visuais visam demonstrar a capacidade do aplicativo em criar engajamento com visitantes, e também aprofundar o conhecimento sobre o conteúdo.  Na Figura \ref{fig:Aplicativo/MVP/Reproducao}, temos as telas dedicadas a narração de obras de arte específicas e à participação em quizzes interativos.
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo - Reprodução do guia}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Leitura do beacon de peça]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/obra.png} }}
+            % {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/reproducao1.jpeg} }}
+        
+            \qquad
+        
+            \subfloat[\centering Quiz em andamento]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/quiz_errado.png} }}
+            % {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/reproducao2.jpeg} }}
+
+            \qquad
+        
+            \subfloat[\centering Quiz finalizado]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/quiz_resultado.png}}}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:Aplicativo/MVP/Reproducao}
+\end{figure}
+
+Por meio figura (a), o aplicativo mostra as informações sobre a obra em conjunto com a reprodução de áudio. No momento em que o usuário se aproximar de um ponto de sensoriamento, o aplicativo executa um comando enviando o texto armazenado no banco de dados, para a função responsável pela fala, resultando em um áudio sintetizado, executado de forma automática no dispositivo do visitante.
+
+A figura (b) mostra a tela de um quiz, na qual o usuário vai passando pergunta a pergunta respondendo as opções para testar seus conhecimentos. Ao final de cada pergunta o usuário seleciona a opção desejada, e o aplicativo informa ao usuário se a mesma estava correta ou incorreta.
+
+Por meio da figura (c) é possível observar a tela de resultado do quiz, exibida ao usuário ao finalizar o quiz. Nessa tela, o usuário recebe um emblema conforme a configuração estabelecida pelo aplicativo administrativo e é informado sobre a porcentagem de acertos alcançada.
+
+% Na figura \ref{fig:Aplicativo/MVP/favoritos}, é possível observar as funcionalidades de favoritar no aplicativo por meio do ícone de coração, como uma lista de obras que o usuário favoritou e a visualização expandida das obras marcadas como favoritas.
+Na figura \ref{fig:Aplicativo/MVP/favoritos}, é possível observar as funcionalidades de favoritar no aplicativo por meio do ícone de coração e a tela com uma lista de obras que o usuário favoritou. Essa funcionalidade permite aos usuários criar uma coleção personalizada das obras que mais apreciaram durante a visita, proporcionando uma experiência mais envolvente e personalizada.
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo - favoritos}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Favorito adicionado dentro do Tour]
+            {{\includegraphics[height=0.905\textwidth]{images/Aplicativo/MVP/favoritos/favorito_adicionado.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Lista de favoritos]
+            {{\includegraphics[height=0.905\textwidth]{images/Aplicativo/MVP/favoritos/lista_favoritos.png} }}
+
+            \qquad
+        
+            % \subfloat[\centering Favorito expandido]
+            % {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/favoritos/favorito_expandido.png}}}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:Aplicativo/MVP/favoritos}
+\end{figure}
+
+A seguir, na figura \ref{fig:Aplicativo/MVP/perfil}, serão apresentadas as telas que detalham o perfil do usuário no aplicativo fornecendo o desempenho do usuário nos quizzes, calculado a partir da porcentagem de acertos. Além disso, apresentam opções como a visualização dos emblemas conquistados, a exibição dos favoritos marcados e a capacidade de alterar informações pessoais, e senha. 
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo - meu perfil}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Meu Perfil]
+            {{\includegraphics[height=0.905\textwidth]{images/Aplicativo/MVP/perfil/meu_perfil.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Lista de emblemas]
+            {{\includegraphics[height=0.905\textwidth]{images/Aplicativo/MVP/perfil/emblemas.png} }}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:Aplicativo/MVP/perfil}
+\end{figure}
+
+A figura \ref{fig:Aplicativo/MVP/store} destaca as telas de interface da loja de \textit{souvenirs} e de venda de ingressos. É importante ressaltar que, no estágio atual, essas telas representam exclusivamente a interface gráfica desenvolvida, não contemplando as funcionalidades  de efetuar uma compra ou favoritar o produto. No entanto, é importante observar que essas funcionalidades podem vir em implementações futuras, oferecendo aos visitantes a oportunidade de adquirir lembranças exclusivas do museu e garantir acesso conveniente aos eventos e exposições em exibição.
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo - lojas}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Loja de \textit{souvenirs}]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/store/loja.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Produto detalhado]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/store/bolsa_.png} }}
+            \qquad
+        
+            \subfloat[\centering Loja de ingressos]
+            {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/store/ingresso.png} }}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:Aplicativo/MVP/store}
+\end{figure}
+
+O aplicativo Museo pode ser baixado e instalado em dispositivos Android versão 5.0 ou superiores, utilizando o seguinte link 
+\linebreak \textcolor{blue}{\href{https://drive.google.com/drive/folders/1wGNahPcHQ_hq2UmYlMYddHrVvMd8rwi_?usp=sharing}{https://drive.google.com/drive/folders/1wGNahPcHQ_hq2UmYlMYddHrVvMd8rwi_?usp=sharing}}
+
+\subsection{Aplicativo para Administradores}
+
+Durante o desenvolvimento do aplicativo de administrador, foi utilizado o \textit{framework} Flutter na versão 3.14.0-12.0.pre.86 e Dart 3.2.0. A versão do SDK Android utilizada no projeto é a 34.
+
+O projeto foi estruturado em pastas para promover uma organização eficiente do código. Dentre essas pastas, destaca-se a \textit{models}, que abrange as classes essenciais utilizadas pelo aplicativo. As classes desempenham um papel vital no desenvolvimento, representando estruturas ou objetos que encapsulam dados e comportamentos relacionados. Elas contribuem significativamente para a clareza e modularidade do código, facilitando sua manutenção e expansão.
+
+As interfaces gráficas do aplicativo foram segregadas em outra pasta, denominada \textit{screens}. Esta pasta abrange exclusivamente códigos relacionados à apresentação visual do aplicativo.
+
+Outra pasta fundamental é a \textit{services}, que engloba os arquivos responsáveis pelo resgate e envio de informações para a API. Cada arquivo é exclusivo para uma determinada seção, por exemplo, o arquivo "quiz\_service.dart" assume a responsabilidade pelas funções de resgate, atualização e remoção de informações referentes aos quizzes.
+
+Essa estrutura hierárquica e individual de arquivos não apenas simplifica a compreensão do código-fonte, mas também promove boas práticas de desenvolvimento, permitindo uma distribuição lógica de funcionalidades relacionadas. Essa abordagem facilita a colaboração entre desenvolvedores e proporciona uma base sólida para futuras expansões e aprimoramentos do aplicativo.
+
+Para o MVP, foram desenvolvidas as principais funcionalidades do aplicativo administrativo, incluindo a criação e edição de várias funcionalidades, como administradores, pontos de interesse, cupons de desconto, emblemas, peças do museu, quizzes, produtos, ingressos e tours.
+
+A tela principal do aplicativo de administração mostra as seções disponíveis para edição. Por meio de cada uma, é possível visualizar os dados já cadastrados, como também adicionar novos, e editar ou deletar os atuais. A Figura \ref{fig:admin/home} mostra a tela principal, a lista de ingressos, e a opção de adicionar perguntas a um quiz.
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo Admin - funcionalidades}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Tela inicial]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/admin.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Ingressos já cadastrados]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/ingressos.png} }}
+            \qquad
+        
+            \subfloat[\centering Adicionando perguntas ao quiz]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/adicionar_pergunta.png} }}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:admin/home}
+\end{figure}
+
+Em um quiz, é possível cadastrar uma variedade ilimitada de perguntas utilizando o botão com o ícone de "+" localizado no canto inferior da tela. Da mesma forma, é possível remover a última pergunta adicionada ao tocar no botão representado pelo ícone de "-". Cada pergunta requer uma resposta correta, que pode ser selecionada ao marcar a caixa de seleção à direita. Além disso, é possível excluir uma opção de resposta específica ao tocar no ícone de exclusão em vermelho. Para adicionar uma nova opção de resposta, basta pressionar o botão "Adicionar opção".
+
+Para criar um quiz, é necessário preencher informações básicas em uma tela separada, que envolvem o título do quiz, o RSSI necessário para ativação, a seleção do tour e do beacon designado para iniciar o quiz. Uma vez completado, o quiz é criado e listado na interface de quizzes, estando pronto para ser ativado no aplicativo para os usuários do museu.
+
+Com o intuito de exemplificar o funcionamento do aplicativo administrador, a Figura \ref{fig:admin/passoApassoBeacon} apresenta um exemplo passo a passo para a criação de um novo ponto de interesse.
+
+\begin{figure}[H]
+    \centering
+    \caption{Aplicativo Admin - passo a passo no cadastro de um beacon}
+    \fbox{
+        % \parbox{0.975\textwidth}{
+            \subfloat[\centering Tela inicial]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/menu.png} }}
+        
+            \qquad
+        
+            \subfloat[\centering Adicionar novo]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/botao.png} }}
+            \qquad
+        
+            \subfloat[\centering Preenche informações]
+            {{\includegraphics[height=0.605\textwidth]{images/SistemaAdministrativo/MVP/criar.png} }}
+        % }
+    }
+    \vspace{-0.3cm}
+    \label{fig:admin/passoApassoBeacon}
+\end{figure}
+
+Para adicionar um novo ponto de interesse, que neste caso são os dispositivos \textit{beacons}, o administrador deve pressionar na seção de "Beacons", conforme demonstrado na Figura (a) e destacado pelo retângulo em vermelho.
+
+Na tela seguinte, representada pela Figura (b), é exibida uma lista dos dispositivos já cadastrados. Também são apresentadas opções de deletar e atualizar, acessíveis ao pressionar os três pontos à direita de cada item, conforme indicado pelo retângulo em amarelo.
+
+A adição de um novo ponto ocorre ao pressionar o ícone de "+" localizado no canto superior direito da tela, conforme destacado pelo retângulo em vermelho na Figura (b).
+
+Na última etapa do processo, representada pela Figura (c), é necessário que o administrador preencha as informações, incluindo o nome desejado para o beacon, que pode ser, por exemplo, a localização onde ele permanecerá, e o endereço MAC do dispositivo. Após inserir os dados necessários, o usuário deve pressionar o botão "Criar", localizado na parte inferior da tela e destacado pelo retângulo vermelho. Após essa ação, o aplicativo retorna automaticamente ao menu principal.
+
+Vale ressaltar que, atualmente, o administrador deve procurar o endereço MAC do beacon usando aplicativos de terceiros e inseri-lo manualmente na caixa de cadastro. Um exemplo desse tipo de aplicativo é o BLE Scanner, que pode ser baixado e instalado em dispositivos Android com versão 4.4 ou superior utilizando o seguinte link: \linebreak \textcolor{blue}{\href{https://play.google.com/store/apps/details?id=com.macdom.ble.blescanner}{https://play.google.com/store/apps/details?id=com.macdom.ble.blescanner}}. A figura \ref{fig:admin/BLE-Scanner} demonstra a tela principal desse aplicativo BLE Scanner.
+
+\begin{figure}[H]
+    \centering
+    \caption{Tela principal BLE Scanner}
+    \fbox{
+         \parbox{0.450\textwidth}{
+            \centering
+            \includegraphics[width=0.450\textwidth]{images/SistemaAdministrativo/MVP/bluetooth.png}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:admin/BLE-Scanner}
+\end{figure}
+
+Na tela inicial do aplicativo BLE Scanner, é possível visualizar uma lista de dispositivos próximos, juntamente com informações que facilitam o cadastro do ponto de interesse, como o nome do dispositivo, o endereço MAC e uma estimativa da distância em relação ao dispositivo móvel.
+
+As demais funcionalidades do aplicativo administrador seguem uma estrutura similar ao demonstrado no passo a passo de exemplo, apresentando telas de listagem para visualização dos dados existentes, telas de atualização para realizar modificações, e telas de criação para adicionar novas informações. Essa abordagem garante consistência e facilidade de uso em todo o aplicativo de administração.
+
+O aplicativo de administrador pode ser baixado e instalado em dispositivos Android versão 5.0 ou superiores, utilizando o  seguinte link \linebreak \textcolor{blue}{\href{https://drive.google.com/drive/folders/1wGNahPcHQ_hq2UmYlMYddHrVvMd8rwi_?usp=sharing}{https://drive.google.com/drive/folders/1wGNahPcHQ_hq2UmYlMYddHrVvMd8rwi_?usp=sharing}}
+
+
+% \chapter{DESENVOLVIMENTO PARCIAL}
+% \label{cap:devParc}
+
+% Essa seção será utilizada para descrever o desenvolvimento do produto proposto, sendo iniciado pelo back-end, seguido pelo aplicativo de visitantes e pelo sistema administrativo.
+
+% O nome escolhido para o aplicativo é Museo. A decisão do nome foi baseado na palavra museologia, na qual remete a ciência que trata dos princípios de conservação e apresentação das obras de artes nos museus, que por sua vez relaciona-se com a ideia central do aplicativo, de fornecer uma solução de auxílio aos visitantes de um museu.
+
+% \section{BACK-END}
+
+% Para o desenvolvimento do \textit{back-end}, está sendo utilizado o ambiente de execução Node.js na versão 18.12.1, em conjunto com o superconjunto TypeScript. A implementação está sendo utilizada a plataforma Vercel.
+
+% O banco de dados está sendo o MongoDB na versão 6.0.2. Este banco de dados é utilizado em todos os sistemas, tendo em vista que fazem consumo de um mesmo \textit{back-end}. O serviço de hospedagem do banco de dados é o próprio fornecido pelo MongoDB, na qual possibilita a criação de \textit{clusters} e utiliza a nuvem da AWS para armazenar os dados.
+
+% O motivo da escolha de se utilizar um mesmo \textit{back-end} para os dois sistemas, é porque os dados dos usuários e do painel administrativo possuem grandes relações. A API faz uso da interface API REST, e se utilizará por meio das requisições GET, PUT, DELETE e POST do protocolo HTTP.
+
+% O \textit{back-end} já possui os principais \textit{endpoints} implementados. A Figura \ref{fig:EndPointsImplementados} mostra esses \textit{endpoints} já implementados, sendo eles: alas, administradores, usuários, pontos de interesse, e \textit{tours}.
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Principais \textit{endpoints} da API}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{API/Geral.pdf}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:EndPointsImplementados}
+% \end{figure}
+
+% No momento, não existe nenhum \textit{front-end} disponível para validação dos dados. No entanto, existe uma documentação Swagger contendo os \textit{endpoints} já implementados, no qual permite que seja descrito a estrutura de APIs para que as máquinas possam lê-las \cite{Swagger:WhatIs}, possibilitando um entendimento da comunicação entre o aplicativo e o sistema com o \textit{back-end}. Essa documentação dos principais \textit{endpoints}, pode ser acessada pelo seguinte link: \linebreak
+% \textcolor{blue}{\href{https://stephenmiichael.github.io/SwaggerAPI-TCC2/}{https://stephenmiichael.github.io/SwaggerAPI-TCC2/}}.
+
+% \section{FRONT-END}
+
+% Nesta subseção será demonstrado o processo de desenvolvimento do front-end do aplicativo guia para visitantes e o sistema web para administradores.
+
+% \subsection{Aplicativo Guia}
+
+% Durante o desenvolvimento do aplicativo, foi utilizado o \textit{framework} Flutter na versão 3.3.7. A versão do SDK Android utilizada no projeto é a 33, com Android Tiramisu.
+
+% Para o MVP parcial, foi desenvolvido a parte da tela principal do aplicativo, responsável pela detecção dos Beacons, e reprodução dos textos armazenados via áudio, que será a funcionalidade principal do aplicativo. No momento, essa tela conta com um ícone de pesquisar os dispositivos próximos, mas para o MVP final, esse botão será removido, tendo em vista que o aplicativo irá realizar essa funcionalidade periodicamente de forma automática e em segundo plano.
+
+% Após esse desenvolvimento, foi realizado testes com dois dispositivos Beacons, onde foi possível observar o funcionamento correto do aplicativo, mostrando em sua tela o texto e imagem armazenada para cada um dos pontos, além de falar de forma automática o texto, atendendo as expectativas para esse MVP parcial. Na figura \ref{fig:Aplicativo/MVP/Reproducao} pode ser observado essa tela após detectar os Beacons individualmente. 
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Aplicativo - Reprodução do guia}
+%     \fbox{
+%         % \parbox{0.975\textwidth}{
+%             \subfloat[\centering Leitura do primeiro beacon]
+%             {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/reproducao1.jpeg} }}
+        
+%             \qquad
+        
+%             \subfloat[\centering Leitura do segundo beacon]
+%             {{\includegraphics[height=0.605\textwidth]{images/Aplicativo/MVP/reproducao2.jpeg} }}
+%         % }
+%     }
+%     \vspace{-0.3cm}
+%     \label{fig:Aplicativo/MVP/Reproducao}
+% \end{figure}
+
+% Por meio dessa tela, o aplicativo mostra as informações sobre a obra em conjunto com a reprodução de áudio. No momento em que o usuário se aproximar de um ponto de sensoriamento, o aplicativo executa um comando enviando o texto armazenado no banco de dados, para a função responsável pela fala, resultando em um áudio sintetizado, executado de forma automática no dispositivo do visitante.
+
+% Uma outra funcionalidade que será implementada para o MVP final, é que ao usuário chegar próximo de um novo ponto de sensoriamento, o aplicativo deverá perguntar ao visitante se ele deseja interromper a explicação atual para começar a nova, ou se deseja aguardar a finalização da mesma para prosseguir.
+
+% \subsection{Sistema para Administradores}
+
+% Para o desenvolvimento do sistema web dos administradores, foi implementado no momento apenas a parte algumas partes da API, com as principais rotas já desenvolvidas.
+
+% Através desses \textit{endpoints} é possível criar novas alas, administradores, pontos de interesse, e \textit{tours}. Um exemplo de resultado da rota de usuários pode ser visto na Figura \ref{fig:API/Usuarios}
+
+% \begin{figure}[H]
+%     \centering
+%     \caption{Sistema administrativo - Requisição GET dos usuários cadastrados}
+%     \fbox{
+%          \parbox{0.975\textwidth}{
+%             \centering
+%             \includegraphics[width=0.975\textwidth]{API/usuarios.png}
+%     }}
+%     \vspace{-0.3cm}
+%     \label{fig:API/Usuarios}
+% \end{figure}
+

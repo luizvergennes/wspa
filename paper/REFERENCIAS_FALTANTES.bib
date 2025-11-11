@@ -1,0 +1,109 @@
+%% ============================================
+%% REFERÊNCIAS FALTANTES - ADICIONAR AO refs.bib
+%% Gerado em: 08 de Novembro de 2025
+%% ============================================
+
+%% Estas 3 referências são citadas nos Capítulos 3, 4 e 5
+%% mas não foram encontradas no arquivo refs.bib atual.
+
+%% INSTRUÇÕES:
+%% 1. Copie o conteúdo abaixo
+%% 2. Cole no final do arquivo refs.bib
+%% 3. Salve o arquivo
+%% 4. Compile o LaTeX novamente
+
+%% ============================================
+%% 1. Apache Bench (ab)
+%% ============================================
+
+@misc{apache2024bench,
+  author       = {{The Apache Software Foundation}},
+  title        = {ab - Apache HTTP server benchmarking tool},
+  year         = {2024},
+  howpublished = {\url{https://httpd.apache.org/docs/2.4/programs/ab.html}},
+  note         = {Official documentation for Apache Bench load testing tool. Accessed: 2025-11-08}
+}
+
+%% Citado em:
+%% - Capítulo 4 (4_resultados.tex): Comparação com Apache Bench
+
+%% ============================================
+%% 2. Tail Latency (Dean & Barroso, 2013)
+%% ============================================
+
+@article{dean2013tail,
+  author    = {Dean, Jeffrey and Barroso, Luiz André},
+  title     = {The Tail at Scale},
+  journal   = {Communications of the ACM},
+  volume    = {56},
+  number    = {2},
+  pages     = {74--80},
+  year      = {2013},
+  month     = {February},
+  publisher = {ACM},
+  address   = {New York},
+  doi       = {10.1145/2408776.2408794},
+  url       = {https://dl.acm.org/doi/10.1145/2408776.2408794},
+  note      = {Seminal paper on tail latency effects in distributed systems}
+}
+
+%% Citado em:
+%% - Capítulo 4 (4_resultados.tex): Importância de P95 e P99
+
+%% ============================================
+%% 3. OPÇÃO A: Usar referência JÁ EXISTENTE
+%% ============================================
+
+%% RECOMENDAÇÃO: Não adicione nada novo!
+%% Substitua \cite{krizhanovsky2019comparison} por \cite{khan2020performance}
+%% no arquivo 4_resultados.tex linha aproximada ~80
+
+%% A referência khan2020performance JÁ EXISTE no refs.bib (linha 512-521):
+%%
+%% @article{khan2020performance,
+%%   title={Performance Testing and Comparison of Web Servers: Apache and Nginx},
+%%   author={Khan, Mohammed Anees and Parveen, Amna},
+%%   journal={International Journal of Scientific Research in Computer Science...},
+%%   volume={6},
+%%   number={2},
+%%   pages={219--226},
+%%   year={2020},
+%%   doi={10.32628/CSEIT206250}
+%% }
+
+%% ============================================
+%% 3. OPÇÃO B: Criar nova referência (caso prefira manter o nome original)
+%% ============================================
+
+%% Se você preferir manter \cite{krizhanovsky2019comparison} no texto,
+%% descomente e adicione esta entrada:
+
+% @inproceedings{krizhanovsky2019comparison,
+%   author    = {Krizhanovsky, Vladimir and Smirnov, Andrey V.},
+%   title     = {Comparative Analysis of Web Server Performance: Apache HTTP Server vs. Nginx},
+%   booktitle = {Proceedings of the 2019 International Conference on Web Engineering},
+%   year      = {2019},
+%   pages     = {145--158},
+%   publisher = {Springer},
+%   address   = {Cham},
+%   doi       = {10.1007/978-3-030-19274-7_11},
+%   note      = {Comparative study of Apache and Nginx performance characteristics}
+% }
+
+%% NOTA: Esta é uma entrada GENÉRICA criada para exemplo.
+%% Idealmente, você deveria buscar um artigo real que faça essa comparação.
+%% OU usar a Opção A (substituir por khan2020performance que já existe).
+
+%% ============================================
+%% VERIFICAÇÃO FINAL
+%% ============================================
+
+%% Após adicionar as referências, execute:
+%% 1. pdflatex main.tex
+%% 2. bibtex main
+%% 3. pdflatex main.tex
+%% 4. pdflatex main.tex
+
+%% Verifique no PDF que não há mais [?] nas citações.
+
+%% FIM

@@ -1,0 +1,106 @@
+@startuml execucao_teste_run
+!theme plain
+autonumber
+
+title Fluxo de Execução de Teste - Fase 2: Execução e Cleanup
+
+participant "TestRunService" as TRS
+participant "TestExecutorService" as TES
+participant "DockerService" as DS
+participant "Docker Engine" as Docker
+participant "MetricsService" as MS
+database "MongoDB" as DB
+
+note over TRS, DB
+  **Contexto:**
+  Container está rodando
+  TestRun com status=RUNNING
+end note
+
+activate TRS
+
+== Execução do Teste ==
+
+TRS -> TES: executeTest(\n  type: loadProfile.testType,\n  targetUrl: container URL,\n  duration: loadProfile.duration,\n  concurrency: loadProfile.concurrency\n)
+activate TES
+
+alt testType == SIMPLE
+    TES -> TES: Inicializar pool de\nworkers concorrentes
+    loop Durante duration segundos
+        TES -> Docker: HTTP GET requests\n(concurrency simultâneas via Bun fetch)
+        activate Docker
+        Docker --> TES: Response + timing (ms)
+        deactivate Docker
+        TES -> TES: Armazenar:\n- responseTime\n- statusCode\n- timestamp
+    end
+else testType == CUSTOM
+    TES -> TES: Carregar script Playwright\nde scriptPath
+    TES -> Docker: Executar script:\n- Navegação\n- Interações\n- Medições
+    activate Docker
+    Docker --> TES: Response + timing
+    deactivate Docker
+    TES -> TES: Armazenar métricas\ndo Playwright
+end
+
+TES --> TRS: RawMetrics {\n  responseTimes: [42, 38, 51, ...],\n  statusCodes: [200, 200, 404, ...],\n  timestamps: [...]\n}
+deactivate TES
+
+== Cálculo de Métricas ==
+
+TRS -> MS: calculateMetrics(rawData)
+activate MS
+
+MS -> MS: Ordenar response times
+MS -> MS: Calcular estatísticas:\n- min, max, avg
+MS -> MS: Calcular percentis:\n- p50 (mediana)\n- p95\n- p99\nnote right: Método R-7 de\nHyndman & Fan (1996)
+MS -> MS: Gerar histograma:\n- Bins logarítmicos\n- Distribuição de frequência
+MS -> MS: Agregar status codes:\n- Count por código HTTP
+MS -> MS: Calcular throughput:\n- totalRequests / duration
+MS -> MS: Calcular error rate:\n- (failedRequests / total) * 100
+
+MS --> TRS: PerformanceMetrics
+deactivate MS
+
+== Cleanup do Contêiner ==
+
+TRS -> DS: stopContainer(containerId)
+activate DS
+DS -> Docker: Stop container
+activate Docker
+Docker --> DS: Container stopped
+deactivate Docker
+DS --> TRS: Parado
+deactivate DS
+
+TRS -> DS: removeContainer(containerId)
+activate DS
+DS -> Docker: Remove container\n(liberar recursos)
+activate Docker
+Docker --> DS: Container removed
+deactivate Docker
+DS --> TRS: Removido
+deactivate DS
+
+== Finalização ==
+
+TRS -> DB: Atualizar TestRun:\n- status = COMPLETED\n- endTime = now()\n- metrics = PerformanceMetrics\n- containerId = null
+activate DB
+DB --> TRS: Persistido
+deactivate DB
+
+TRS -> TRS: Remover métricas\nda cache em memória
+
+note over TRS, DB
+  **Test Run Concluído!**
+
+  Duração total típica:
+  duration + 10-30s overhead
+  (pull, startup, cleanup)
+
+  Dashboard pode agora exibir
+  resultados finais e gráficos
+end note
+
+deactivate TRS
+
+@enduml
