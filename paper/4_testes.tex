@@ -1,0 +1,13 @@
+# Testes:
+- Para requerimentos funcionais validar eles com testes unitários.
+- Para requerimentos não funcionais validar eles com base no uso de usuários de teste: A ferramenta foi compartilhada com um grupo de interessados 8 pessoas, de diversos níveis tecnicos relacionados a containerizacao e interesse sobre servidores web, sugerir um roteiro que eles devem seguir para após responder o questionário desenolvido para responder algumas metricas relacionadas a facilidade de uso e requerimentos nao funcionais.
+
+# Observacoes:
+- Foi notado que o teste de carga é relativo com o poder de processamento da máquina que esta sendo utilizada para efetuar os testes.
+- 
+
+# Dificuldades encontradas:
+- Problemas em comunicação com containers: Algumas vezes os containeres não iniciavam, ou davam erro ao tentar iniciar ou não eram parados após os testes. Esse problema era causado por problemas com a comunicação com o Docker sock, uma simplificação do sistema resultou na resolução deste problema.
+- Dificuldades na coleta de metricas em tempo real: No inicio do desenvolvimento foi encontrado um problema da forma de comunicação do método ExecSync que estava sendo utilizado para coletar as metricas de uso dos containers, causando os aqruivos de log dos testes excederem 8GB, a refatoração da metodologia de coleta de metricas resolucionou o problema.
+Estes dois problemas foram extremamente tecnicos que ocasionaram a refatoracao total do código para efetuar uma outra implementação que não tivesse esses problemas.
+

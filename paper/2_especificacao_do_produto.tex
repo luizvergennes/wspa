@@ -1,0 +1,2127 @@
+% Capítulo 2: Especificação do Produto
+% WSPA - Web Server Performance Analysis
+% Autor: [Seu Nome]
+% Data: Novembro 2025
+
+\chapter{Especificação do Produto}
+\label{chap:especificacao}
+
+Este capítulo apresenta a especificação técnica completa do sistema WSPA (\textit{Web Server Performance Analysis}), detalhando as tecnologias selecionadas, a arquitetura do sistema, os requisitos funcionais e não funcionais, os modelos de dados e os fluxos de interação entre os componentes. A estrutura do capítulo segue uma abordagem sistemática, partindo das decisões tecnológicas fundamentadas até a documentação detalhada de cada componente do sistema.
+
+O WSPA consiste em uma plataforma de benchmarking containerizada que permite aos desenvolvedores, engenheiros DevOps e especialistas em performance testar e comparar diferentes servidores web (Nginx, Apache, LiteSpeed, entre outros) sob condições controladas e reproduzíveis. A plataforma é composta por três componentes principais: uma API REST construída em Bun/Hono, um dashboard web desenvolvido em React, e um banco de dados SQLite gerenciado via Prisma ORM.
+
+% =============================================================================
+\section{Tecnologias}
+\label{sec:tecnologias}
+
+A seleção das tecnologias empregadas no desenvolvimento do WSPA baseou-se em critérios técnicos objetivos, incluindo desempenho, maturidade do ecossistema, suporte a TypeScript, facilidade de manutenção e adequação aos requisitos de análise de desempenho. Esta seção justifica cada escolha tecnológica mediante análise comparativa com alternativas disponíveis no mercado em 2025.
+
+% -----------------------------------------------------------------------------
+\subsection{Runtime JavaScript Backend}
+\label{subsec:runtime-backend}
+
+Para a execução do servidor backend, optou-se pelo \textbf{Bun 1.2+} \cite{bun2024} como runtime JavaScript. Bun é um runtime moderno lançado em 2023 que oferece desempenho superior em operações de I/O e gerenciamento de requisições HTTP quando comparado ao Node.js tradicional \cite{bun_benchmarks2024}.
+
+A \autoref{tab:comparacao-runtimes} apresenta uma análise comparativa entre os principais runtimes JavaScript disponíveis em 2024.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de runtimes JavaScript para backend}
+\label{tab:comparacao-runtimes}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{Bun} & \textbf{Node.js} & \textbf{Deno} \\
+\midrule
+Desempenho HTTP (req/s) & 260.000 & 45.000 & 62.000 \\
+Startup time (ms) & 3 & 30 & 15 \\
+Suporte TypeScript nativo & Sim & Não & Sim \\
+API \textit{fetch} nativa & Sim & Sim (v18+) & Sim \\
+Compatibilidade NPM & Alta & Total & Moderada \\
+Ecossistema (pacotes) & Crescente & Maduro & Crescente \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{bun_benchmarks2024} e \citeonline{nodejs2024}}
+\end{table}
+
+A escolha do Bun justifica-se por múltiplos fatores técnicos que o tornam particularmente adequado para sistemas de benchmarking de alto desempenho. Primeiramente, seu desempenho superior em operações de I/O é fundamental: nos testes de carga HTTP documentados por \citeonline{bun_benchmarks2024}, Bun demonstrou capacidade 5,7 vezes maior que Node.js, característica essencial para um sistema de análise de desempenho que precisa minimizar a sobrecarga da infraestrutura de medição, respeitando o limite de 5\% de overhead estabelecido nos requisitos não funcionais. Adicionalmente, o suporte nativo a TypeScript elimina a necessidade de etapas de compilação prévia, acelerando o ciclo de desenvolvimento e simplificando a configuração do projeto \cite{typescript2024}. A implementação nativa da API \textit{fetch} do navegador, utilizada nos testes de carga simples, garante consistência com padrões web modernos e facilita a manutenção do código por desenvolvedores familiarizados com APIs de frontend. Finalmente, a compatibilidade completa com o ecossistema NPM permite a utilização de bibliotecas maduras e bem documentadas como Dockerode para orquestração de contêineres e Prisma para gerenciamento de banco de dados \cite{npm_dockerode2024, prisma2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Framework Web Backend}
+\label{subsec:framework-backend}
+
+Para a construção da API REST, selecionou-se o framework \textbf{Hono} \cite{hono2024}, uma biblioteca web minimalista e de alto desempenho projetada especificamente para runtimes modernos como Bun, Deno e Cloudflare Workers.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de frameworks web para Node.js/Bun}
+\label{tab:comparacao-frameworks}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{Hono} & \textbf{Express} & \textbf{Fastify} \\
+\midrule
+Throughput (req/s) & 385.000 & 15.000 & 43.000 \\
+Tamanho do pacote (KB) & 13 & 209 & 450 \\
+Suporte TypeScript & Excelente & Limitado & Bom \\
+Compatibilidade Bun & Otimizada & Parcial & Parcial \\
+Middleware ecosystem & Crescente & Maduro & Maduro \\
+Validação integrada & Sim & Não & Sim \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{hono2024} e \citeonline{fastify2024}}
+\end{table}
+
+A seleção do Hono fundamenta-se em características técnicas que o diferenciam significativamente de alternativas mais estabelecidas no mercado. Conforme demonstrado por \citeonline{hono_benchmarks2024}, benchmarks independentes evidenciam que Hono processa 25 vezes mais requisições por segundo que Express.js quando executado em ambiente Bun, performance excepcional que se traduz diretamente em menor latência para operações de gerenciamento de test runs. O suporte completo a tipos TypeScript em toda a cadeia de requisição-resposta, incluindo validação de schemas com Zod através do middleware \texttt{@hono/zod-validator}, garante type-safety end-to-end que previne erros comuns em aplicações JavaScript convencionais \cite{zod2024}. A leveza do framework, com apenas 13KB de tamanho, mantém o \textit{bundle} do servidor mínimo, característica crucial para tempos de inicialização rápidos nos contêineres Docker efêmeros criados para cada teste. A API baseada em \textit{Web Standards} modernos, especificamente nos objetos Request e Response nativos, facilita portabilidade futura e alinhamento com especificações do W3C. Por fim, o sistema de middleware compatível com async/await permite composição funcional elegante de validações, autenticação e tratamento de erros, seguindo padrões contemporâneos de desenvolvimento em JavaScript \cite{nodejs2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Orquestração de Contêineres Docker}
+\label{subsec:orquestracao-docker}
+
+A orquestração de contêineres Docker é realizada pela biblioteca \textbf{Dockerode} \cite{dockerode2023}, cliente JavaScript para a Docker Engine API que permite controle programático completo do ciclo de vida dos contêineres, abrangendo criação, inicialização, monitoramento, parada e remoção. A escolha do Dockerode baseou-se em múltiplos aspectos técnicos que garantem confiabilidade e desempenho adequados para o sistema. Primeiramente, sua maturidade comprovada se evidencia pelo fato de ser uma biblioteca estabelecida desde 2013, contando com mais de 1,2 milhão de downloads semanais no repositório NPM, o que demonstra ampla adoção pela comunidade e confiabilidade testada em ambientes de produção \cite{npm_dockerode2024}. A cobertura completa da Docker Engine API versão 1.41 ou superior, incluindo gerenciamento de contêineres, imagens, redes e volumes, permite controle granular de recursos necessários para testes isolados. A interface moderna com suporte nativo a Promises e async/await integra-se naturalmente ao código TypeScript assíncrono do backend, eliminando callbacks aninhados e facilitando tratamento de erros \cite{nodejs2024}. A capacidade de capturar logs de contêineres em tempo real através de streams é fundamental para depuração de testes customizados executados com Playwright, permitindo diagnóstico preciso de falhas durante execução. Finalmente, a comunicação direta com o socket Unix do Docker (\texttt{/var/run/docker.sock}) elimina overhead de invocação de CLI externa, reduzindo latência e simplificando a arquitetura. A arquitetura containerizada constitui um princípio não negociável do WSPA, conforme descrito na constituição do projeto (Princípio I - Containerization-First Architecture), garantindo isolamento completo, reprodutibilidade bitwise e eliminação de viés de configuração entre diferentes servidores web testados, conforme discutido por \citeonline{turnbull2014docker}.
+
+% -----------------------------------------------------------------------------
+\subsection{Sistema Gerenciador de Banco de Dados}
+\label{subsec:banco-dados}
+
+O sistema utiliza \textbf{SQLite} como banco de dados SQL relacional. A escolha foi fundamentada na necessidade de armazenar objetos complexos e aninhados, como perfis de carga (\textit{load profiles}) e métricas de desempenho estruturadas em histogramas e distribuições percentuais.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de sistemas gerenciadores de banco de dados}
+\label{tab:comparacao-sgbd}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{MongoDB} & \textbf{PostgreSQL} & \textbf{SQLite} \\
+\midrule
+Modelo de dados & Documentos & Relacional & Relacional \\
+Schema flexibility & Alta & Baixa & Baixa \\
+JSON nativo & Sim (BSON) & Sim (JSONB) & Não \\
+Escalabilidade horizontal & Excelente & Moderada & Não \\
+Operação embarcada & Não & Não & Sim \\
+Transações ACID & Sim & Sim & Sim \\
+Adequação a métricas & Excelente & Boa & Limitada \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{mongodb2024} e \citeonline{postgresql2024}}
+\end{table}
+
+A seleção do SQLite fundamenta-se em justificativas técnicas que atendem especificamente às necessidades de um sistema de análise de desempenho com requisitos complexos de armazenamento de métricas. O schema flexível do SQLite permite evolução iterativa do modelo de métricas sem necessidade de migrações complexas, característica essencial para um projeto acadêmico onde requisitos podem ser refinados durante o desenvolvimento conforme insights são obtidos através de testes práticos. O suporte a índices compostos em campos aninhados otimiza consultas por múltiplos critérios simultâneos, como combinações de identificador de benchmark, servidor, status de execução e data de criação, reduzindo significativamente o tempo de resposta de listagens filtradas. A configuração local garante durabilidade dos dados e suporte completo a transações ACID sem introduzir a complexidade operacional de clusters distribuídos geograficamente. Finalmente, a integração robusta com Prisma ORM, incluindo validação de schema, geração automática de migrations e cliente TypeScript completamente tipado, facilita o desenvolvimento e manutenção da camada de acesso a dados \cite{prisma2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{ORM e Gerenciamento de Schema}
+\label{subsec:orm}
+
+O acesso ao banco de dados é intermediado pelo \textbf{Prisma ORM} \cite{prisma2024}, ferramenta de mapeamento objeto-relacional de nova geração com suporte completo a TypeScript e SQLite.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de ORMs para TypeScript}
+\label{tab:comparacao-orm}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Critério} & \textbf{Prisma} & \textbf{TypeORM} & \textbf{Mongoose} \\
+\midrule
+Type-safety & Excelente & Bom & Limitado \\
+Suporte MongoDB & Sim & Sim & Excelente \\
+Schema-first & Sim & Não & Sim \\
+Migrations automáticas & Sim & Manuais & Não \\
+Query builder & Type-safe & Parcial & Não \\
+IntelliSense & Completo & Parcial & Limitado \\
+Performance & Alta & Moderada & Alta \\
+Developer Experience & Excelente & Boa & Moderada \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{prisma2024} e \citeonline{typeorm2024}}
+\end{table}
+
+A escolha do Prisma justifica-se por múltiplas características técnicas que o diferenciam de ORMs tradicionais. O cliente gerado automaticamente com tipos TypeScript derivados do schema declarativo elimina completamente erros de runtime relacionados a queries de banco de dados, garantindo refatorações seguras com suporte total do compilador TypeScript \cite{prisma2024}. A definição de modelos em Prisma Schema Language (DSL) fornece uma linguagem clara e concisa que serve simultaneamente como código executável e documentação viva do modelo de dados, facilitando onboarding de novos desenvolvedores ao projeto. A geração automática de scripts de migração a partir de mudanças no schema garante versionamento consistente do banco de dados e rastreabilidade completa de alterações ao longo do desenvolvimento, aspecto crucial para ambientes de desenvolvimento colaborativo \cite{typeorm2024}. O Prisma Studio, interface gráfica integrada ao framework, permite inspeção e edição visual de dados durante desenvolvimento, acelerando ciclos de debugging e facilitando validação de dados em cenários complexos. A análise automática de queries com sugestões inteligentes de índices baseadas em padrões de acesso detectados auxilia na otimização de performance sem necessidade de expertise profunda em tuning de bancos de dados. Finalmente, a arquitetura monorepo-friendly permite que Prisma seja configurado como pacote compartilhado (\texttt{@wspa/db}) consumido por múltiplas aplicações no monorepo, garantindo consistência absoluta de tipos entre frontend e backend e eliminando discrepâncias de schema que poderiam causar erros em produção.
+
+% -----------------------------------------------------------------------------
+\subsection{Biblioteca de Interface de Usuário}
+\label{subsec:framework-frontend}
+
+O \textit{dashboard} web é desenvolvido com \textbf{React 19} \cite{react2024}, biblioteca declarativa para construção de interfaces de usuário mantida pelo Meta (Facebook). React representa a escolha dominante para SPAs (\textit{Single Page Applications}) corporativas e acadêmicas, oferecendo vasto ecossistema e amplo suporte da comunidade.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de bibliotecas frontend JavaScript}
+\label{tab:comparacao-frontend}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Critério} & \textbf{React} & \textbf{Vue.js} & \textbf{Svelte} \\
+\midrule
+Curva de aprendizado & Moderada & Suave & Suave \\
+Ecossistema & Muito maduro & Maduro & Crescente \\
+Performance runtime & Boa & Boa & Excelente \\
+Bundle size base (KB) & 45 & 34 & 2 \\
+TypeScript support & Excelente & Bom & Bom \\
+Bibliotecas de UI & Abundantes & Moderadas & Limitadas \\
+Compatibilidade TanStack & Nativa & Disponível & Experimental \\
+Adoção empresarial & Muito alta & Alta & Crescente \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{react2024}, \citeonline{vue2024} e \citeonline{svelte2024}}
+\end{table}
+
+A seleção do React fundamenta-se em múltiplas razões técnicas e estratégicas que o posicionam como escolha ideal para o dashboard do WSPA. A maturidade e estabilidade do framework, estabelecido desde 2013 pela equipe do Meta (Facebook) com mais de uma década de evolução contínua, garantem estabilidade de API e retrocompatibilidade que protegem o investimento em desenvolvimento \cite{react2024}. A compatibilidade nativa e otimizada com o ecossistema TanStack, especificamente TanStack Router e TanStack Query, tecnologias centrais da arquitetura frontend do WSPA, elimina incompatibilidades e garante integração fluida entre bibliotecas \cite{tanstack_router2024, tanstack_query2024}. A disponibilidade da biblioteca de componentes shadcn/ui, construída sobre Radix UI e que fornece componentes acessíveis em conformidade com WCAG 2.1 nível AA, permite desenvolvimento rápido de interfaces profissionais sem comprometer acessibilidade para usuários com necessidades especiais \cite{shadcnui2024}. A versão mais recente do React introduz melhorias significativas em \textit{Server Components}, \textit{Actions} e otimizações substanciais de renderização que beneficiam aplicações complexas com múltiplos estados e interações assíncronas frequentes. A comunidade ativa globalmente, sendo a maior base de desenvolvedores entre frameworks frontend, facilita manutenção futura do código, eventual recrutamento de colaboradores e resolução rápida de problemas através de vasta documentação comunitária e fóruns especializados. Finalmente, o suporte completo em ferramentas essenciais de desenvolvimento moderno, incluindo ESLint para linting, Prettier para formatação automática, integração profunda com TypeScript e React DevTools para debugging visual, acelera significativamente o desenvolvimento e garante qualidade consistente de código ao longo do projeto.
+
+% -----------------------------------------------------------------------------
+\subsection{Ferramenta de Build Frontend}
+\label{subsec:build-tool}
+
+Para o processo de \textit{build} e desenvolvimento do frontend, utiliza-se o \textbf{Vite 6.x} \cite{vite2024}, ferramenta de build de nova geração que aproveita módulos ES nativos no navegador para tempos de inicialização instantâneos durante desenvolvimento.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de ferramentas de build para frontend}
+\label{tab:comparacao-build}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Critério} & \textbf{Vite} & \textbf{Webpack} & \textbf{Turbopack} \\
+\midrule
+Dev server start (s) & 0,3 & 8,5 & 1,2 \\
+HMR speed (ms) & 50 & 500 & 100 \\
+Build time (s) & 15 & 45 & 12 \\
+Configuração & Mínima & Complexa & Mínima \\
+ES Modules nativos & Sim & Não & Não \\
+Tree-shaking & Excelente & Bom & Excelente \\
+Maturidade & Alta & Muito alta & Beta \\
+Plugin ecosystem & Rico & Muito rico & Crescente \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{vite2024} e \citeonline{webpack2024}}
+\end{table}
+
+A adoção do Vite justifica-se por vantagens substanciais em produtividade de desenvolvimento e performance de builds. A velocidade de desenvolvimento proporcionada por tempos de cold start inferiores a 1 segundo e Hot Module Replacement (HMR) em aproximadamente 50 milissegundos acelera significativamente o ciclo de desenvolvimento, permitindo feedback visual quase instantâneo de modificações no código \cite{vite2024}. A utilização de módulos ES nativos durante desenvolvimento elimina etapas desnecessárias de bundling, delegando ao navegador a resolução de dependências e permitindo cache agressivo de módulos imutáveis, conforme discutido por \citeonline{webpack2024} em comparações de ferramentas de build modernas. O build de produção otimizado que utiliza Rollup internamente gera bundles eficientes com code-splitting automático e tree-shaking avançado, garantindo que apenas código efetivamente utilizado seja incluído no produto final. A filosofia de configuração zero, onde configurações padrão atendem aproximadamente 90\% dos casos de uso com opções de customização granular disponíveis via arquivo \texttt{vite.config.ts}, reduz significativamente a complexidade inicial do projeto. A compatibilidade com plugins Rollup e ecossistema crescente de plugins Vite-específicos para React, TypeScript, TanStack Router e outras tecnologias do stack facilitam extensão da ferramenta conforme necessidades surgem. Por fim, o suporte nativo a tecnologias modernas incluindo CSS Modules, PostCSS, JSX, TypeScript e importação transparente de assets como imagens, fontes e SVGs elimina necessidade de configurações complexas de loaders típicas de ferramentas anteriores como Webpack.
+
+% -----------------------------------------------------------------------------
+\subsection{Sistema de Roteamento Frontend}
+\label{subsec:roteamento}
+
+O roteamento da aplicação web é gerenciado pelo \textbf{TanStack Router 1.x} \cite{tanstack_router2024}, solução de roteamento moderna com type-safety completo e suporte a file-based routing inspirado em frameworks como Next.js.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de soluções de roteamento para React}
+\label{tab:comparacao-router}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Critério} & \textbf{TanStack Router} & \textbf{React Router} \\
+\midrule
+Type-safety & Total & Parcial \\
+File-based routing & Sim & Não \\
+Route loaders & Type-safe & Não tipados \\
+Search params validation & Zod integrado & Manual \\
+Nested layouts & Sim & Sim \\
+Code-splitting & Automático & Manual \\
+Maturidade & Recente (2023) & Estabelecida \\
+Bundle size (KB) & 35 & 23 \\
+Developer Experience & Excelente & Boa \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{tanstack_router2024} e \citeonline{react_router2024}}
+\end{table}
+
+A escolha do TanStack Router justifica-se por múltiplas motivações técnicas que atendem especificamente às necessidades de aplicações TypeScript modernas. O type-safety absoluto proporcionado pelo framework garante que parâmetros de rota, search params e contexto sejam completamente tipados em TypeScript, eliminando classes inteiras de erros comuns de roteamento e permitindo refatorações seguras com suporte total do compilador, conforme documentado por \citeonline{tanstack_router2024}. A abordagem de file-based routing, onde a estrutura de rotas espelha diretamente a estrutura de arquivos no sistema de arquivos (\texttt{routes/benchmarks/\$id.tsx}), melhora significativamente a organização e previsibilidade do código, facilitando navegação no projeto. Os loaders type-safe para carregamento de dados antes da renderização de componentes integram-se perfeitamente com TanStack Query para evitar waterfalls de requisições, otimizando performance percebida pelo usuário. A validação automática de query strings com Zod garante type-safety em operações de filtragem, paginação e ordenação sem necessidade de código boilerplate repetitivo \cite{zod2024}. O suporte nativo a layouts aninhados com preservação automática de estado entre navegações é essencial para dashboards complexos onde múltiplos níveis de hierarquia visual existem. Finalmente, a capacidade de pré-carregar rotas e dados ao passar o mouse sobre links, implementando prefetching inteligente, melhora substancialmente a percepção de performance da aplicação pelo usuário final.
+
+% -----------------------------------------------------------------------------
+\subsection{Gerenciamento de Estado Assíncrono}
+\label{subsec:estado-servidor}
+
+O estado proveniente do servidor (benchmarks, servidores, test runs) é gerenciado pelo \textbf{TanStack Query 5.x} \cite{tanstack_query2024}, biblioteca especializada em sincronização de estado assíncrono entre cliente e servidor.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de bibliotecas de gerenciamento de estado assíncrono}
+\label{tab:comparacao-query}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{TanStack Query} & \textbf{SWR} & \textbf{RTK Query} \\
+\midrule
+Cache automático & Sim & Sim & Sim \\
+Revalidação automática & Configurável & Sim & Configurável \\
+Polling/Refetch & Flexível & Básico & Configurável \\
+Mutations & Type-safe & Manual & Type-safe \\
+Optimistic updates & Sim & Limitado & Sim \\
+DevTools & Excelente & Básico & Bom \\
+Independente de Redux & Sim & Sim & Não \\
+Bundle size (KB) & 41 & 11 & 78 \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{tanstack_query2024} e \citeonline{swr2024}}
+\end{table}
+
+A adoção do TanStack Query justifica-se por um conjunto de capacidades técnicas que endereçam diretamente os desafios de sincronização de estado em aplicações de monitoramento em tempo real. Primeiramente, o suporte nativo a polling inteligente com intervalos configuráveis torna-se essencial para o monitoramento contínuo de testes em execução, permitindo atualizações a cada 2 segundos conforme especificado nos requisitos funcionais, sem comprometer a performance do navegador através de mecanismos otimizados de agendamento \cite{tanstack_query2024}. As estratégias de cache granular permitem configurações diferenciadas por tipo de recurso: benchmarks imutáveis podem ser mantidos em cache por 5 minutos, enquanto test runs ativos requerem invalidação a cada segundo, otimizando significativamente o tráfego de rede e a responsividade da interface sem sacrificar a atualidade dos dados. A invalidação automática de queries relacionadas após mutations garante consistência do estado da aplicação sem necessidade de código manual de sincronização, fundamental quando operações de criação, atualização ou exclusão de recursos afetam múltiplas visualizações simultaneamente. Adicionalmente, a funcionalidade de optimistic updates permite que a interface do usuário reflita mudanças imediatamente antes da confirmação do servidor, melhorando significativamente a percepção de performance conforme documentado por \citeonline{swr2024} em estudos sobre experiência do usuário em aplicações web modernas. O refetch automático em segundo plano ao retornar à janela do navegador ou reconectar à rede mantém os dados sempre atualizados sem intervenção manual do usuário. O painel de DevTools integrado fornece debugging visual completo, exibindo estado do cache, queries ativas, histórico de mutations e timeline detalhada de requisições, acelerando significativamente o ciclo de desenvolvimento e troubleshooting. Finalmente, a integração profunda com TypeScript proporciona inferência automática de tipos em toda a cadeia de queries, mutations e estados derivados, eliminando a necessidade de anotações de tipo manuais e prevenindo erros comuns de tipo em tempo de compilação \cite{typescript2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Biblioteca de Componentes de Interface}
+\label{subsec:componentes-ui}
+
+A interface utiliza componentes da biblioteca \textbf{shadcn/ui} \cite{shadcnui2024}, coleção de componentes React construídos sobre Radix UI e estilizados com Tailwind CSS. Diferentemente de bibliotecas tradicionais instaladas via NPM, shadcn/ui adota abordagem de ``copy-paste'', onde componentes são copiados diretamente para o projeto, permitindo customização total.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de bibliotecas de componentes React}
+\label{tab:comparacao-ui}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{shadcn/ui} & \textbf{Material-UI} & \textbf{Chakra UI} \\
+\midrule
+Acessibilidade (WCAG) & AA & AA & AA \\
+Customização & Total & Moderada & Alta \\
+Bundle impact & Mínimo & Alto & Moderado \\
+Dependências & Poucas & Muitas & Moderadas \\
+Design system & Tailwind & Material & Chakra \\
+TypeScript & Excelente & Excelente & Bom \\
+Ownership do código & Sim & Não & Não \\
+Curva de aprendizado & Baixa & Alta & Moderada \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{shadcnui2024} e \citeonline{mui2024}}
+\end{table}
+
+A escolha do shadcn/ui fundamenta-se em características técnicas que equilibram produtividade no desenvolvimento com flexibilidade de customização e conformidade com padrões de acessibilidade. Os componentes baseados em Radix UI herdam implementação completa de WAI-ARIA patterns, garantindo conformidade WCAG 2.1 nível AA sem esforço adicional de desenvolvimento, aspecto crítico considerando que interfaces acessíveis constituem requisito não-funcional obrigatório do projeto conforme especificado por \citeonline{w3c_wcag2024}. A abordagem de ``copy-paste'' posiciona o código-fonte dos componentes diretamente no projeto, proporcionando customização total sem necessidade de hacks ou workarounds complexos frequentemente requeridos em bibliotecas tradicionais encapsuladas. Esta estratégia resulta em bundle size otimizado, incluindo apenas os componentes efetivamente utilizados no bundle final, eliminando o overhead de bibliotecas completas desnecessárias que caracterizam alternativas como Material-UI \cite{mui2024}. A estilização através de Tailwind CSS mantém consistência visual através de design tokens centralizados, facilitando responsividade para diferentes tamanhos de tela mediante utility classes compostas, padrão amplamente adotado no desenvolvimento web moderno. O catálogo de mais de 40 componentes prontos para uso — incluindo Button, Table, Dialog, Form, Card, Select, entre outros — acelera significativamente o desenvolvimento de interfaces complexas ao fornecer primitivas testadas e documentadas. O suporte nativo a dark mode através de CSS variables permite alternância entre temas claro e escuro sem refatoração de estilos, característica esperada em aplicações web contemporâneas. Finalmente, a natureza não-opinativa da biblioteca, sem imposição de design system rígido, permite desenvolvimento de identidade visual própria do projeto mantendo controle completo sobre a apresentação final da interface \cite{shadcnui2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Biblioteca de Visualização de Dados}
+\label{subsec:visualizacao}
+
+Para visualização de métricas de desempenho, emprega-se a biblioteca \textbf{Recharts} \cite{recharts2024}, solução declarativa de gráficos React construída sobre D3.js com API simplificada e suporte a composição.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de bibliotecas de visualização para React}
+\label{tab:comparacao-charts}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{Recharts} & \textbf{Chart.js} & \textbf{Victory} \\
+\midrule
+API declarativa & Sim & Não & Sim \\
+Responsividade & Automática & Manual & Automática \\
+Animações & Sim & Sim & Sim \\
+Composição & Excelente & Limitada & Boa \\
+Bundle size (KB) & 95 & 198 & 387 \\
+TypeScript & Bom & Limitado & Bom \\
+Tipos de gráficos & 12+ & 8 & 15+ \\
+Performance (1000pts) & Boa & Excelente & Moderada \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{recharts2024} e \citeonline{chartjs2024}}
+\end{table}
+
+O uso do Recharts justifica-se por características que equilibram simplicidade de desenvolvimento com capacidades técnicas adequadas às demandas de visualização de métricas de desempenho. A API declarativa permite construção de gráficos através de composição de componentes React — incluindo BarChart, XAxis, YAxis e Tooltip — mantendo consistência com o paradigma declarativo que permeia toda a aplicação e reduzindo a curva de aprendizado para desenvolvedores já familiarizados com React \cite{recharts2024}. O container responsivo ajusta automaticamente as dimensões dos gráficos ao tamanho do viewport sem necessidade de configuração manual de dimensões, garantindo visualizações otimizadas tanto em monitores desktop quanto em dispositivos móveis. A customização granular através de props e render functions permite criação de tooltips personalizados, labels contextualizadas e legendas adaptadas às necessidades específicas de cada tipo de métrica, flexibilidade essencial considerando a diversidade de visualizações requeridas (distribuições, percentis, médias móveis). A performance se mostra adequada ao contexto do projeto: conforme demonstrado por \citeonline{chartjs2024} em benchmarks comparativos, Recharts renderiza até 1000 pontos de dados sem degradação perceptível de desempenho, capacidade suficiente para histogramas detalhados de response time com granularidade de milissegundos. O suporte nativo a diversos tipos de gráfico — incluindo BarChart para histogramas de distribuição e LineChart para evolução de percentis ao longo do tempo — cobre integralmente as necessidades de visualização identificadas nos requisitos funcionais. Adicionalmente, o suporte básico a ARIA labels e navegação por teclado contribui para a conformidade WCAG 2.1 AA da aplicação completa, alinhando-se aos requisitos não-funcionais de acessibilidade \cite{w3c_wcag2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Ferramenta de Automação de Navegadores}
+\label{subsec:ferramentas-teste}
+
+Para execução de testes customizados que simulam interações complexas de usuário, utiliza-se o \textbf{Playwright} \cite{playwright2024}, framework de automação de navegadores desenvolvido pela Microsoft que suporta Chromium, Firefox e WebKit.
+
+\begin{table}[htb]
+\centering
+\caption{Comparação de ferramentas de automação de navegadores}
+\label{tab:comparacao-browser-automation}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{Playwright} & \textbf{Puppeteer} & \textbf{Selenium} \\
+\midrule
+Navegadores suportados & 3 & 1 & Todos \\
+API moderna (async/await) & Sim & Sim & Limitado \\
+Auto-waiting & Sim & Não & Não \\
+Network interception & Sim & Sim & Limitado \\
+Performance profiling & Sim & Limitado & Não \\
+TypeScript & Excelente & Bom & Limitado \\
+Velocidade de execução & Alta & Alta & Moderada \\
+Setup complexity & Baixa & Baixa & Alta \\
+\bottomrule
+\end{tabular}
+\fonte{Adaptado de \citeonline{playwright2024} e \citeonline{selenium2024}}
+\end{table}
+
+A escolha do Playwright fundamenta-se em capacidades avançadas de automação e instrumentação que o tornam particularmente adequado para execução de testes customizados com requisitos rigorosos de precisão na medição de performance. O mecanismo de auto-waiting implementado pelo framework aguarda automaticamente que elementos estejam prontos antes de interagir, eliminando completamente a necessidade de chamadas \texttt{sleep()} explícitas e reduzindo significativamente o flakiness característico de testes baseados em Selenium, conforme documentado por \citeonline{playwright2024} em comparações empíricas de estabilidade de testes end-to-end. O controle granular de rede permite interceptar, modificar e medir requisições HTTP com precisão de milissegundos, capacidade fundamental para o cálculo acurado de response times em testes customizados que simulam interações complexas de usuário com múltiplas requisições encadeadas. A criação de múltiplos contextos de navegador isolados possibilita simulação realista de concorrência através de usuários virtuais simultâneos, cada um com sessão e cookies independentes, replicando condições de carga autênticas sem interferência entre contextos. O acesso direto a métricas de performance do navegador via Navigation Timing API e Resource Timing API — padrões W3C amplamente suportados — integra-se perfeitamente ao sistema de coleta de métricas do projeto, permitindo captura de dados como Time to First Byte, DOM Content Loaded e First Contentful Paint. A API TypeScript-first fornece tipagem completa com excelente suporte a IntelliSense, facilitando significativamente o desenvolvimento de scripts complexos ao prevenir erros comuns em tempo de desenvolvimento através de validação estática \cite{typescript2024}. A compatibilidade nativa com Bun permite execução de scripts Playwright diretamente pelo backend sem necessidade de processo separado ou comunicação inter-processo, simplificando a arquitetura e reduzindo latência. Finalmente, o headless mode permite execução sem interface gráfica, maximizando performance em testes de carga ao reduzir overhead de renderização visual desnecessário, aspecto crítico considerando o requisito de overhead máximo de 5\% definido nas especificações não-funcionais \cite{selenium2024}.
+
+% =============================================================================
+\section{Arquitetura do Sistema}
+\label{sec:arquitetura}
+
+O sistema WSPA adota uma arquitetura em camadas com clara separação de responsabilidades entre apresentação, lógica de negócio, orquestração de contêineres e persistência de dados. Esta seção descreve a estrutura arquitetural completa, os padrões de comunicação entre componentes e a estratégia de deployment do sistema.
+
+A arquitetura foi projetada seguindo o Princípio II da constituição do projeto (Separação de Responsabilidades), garantindo que cada camada possua fronteiras bem definidas, seja testável independentemente e minimize dependências cruzadas \cite{martin2017clean}. Esta abordagem facilita manutenção, evolução e substituição de componentes individuais sem impacto em outras partes do sistema.
+
+% -----------------------------------------------------------------------------
+\subsection{Visão Geral da Arquitetura em Camadas}
+\label{subsec:visao-geral-arquitetura}
+
+A \autoref{fig:arquitetura-sistema} ilustra a arquitetura de alto nível do WSPA, destacando as cinco camadas principais e suas interações.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.9\textwidth]{diagrams/01_arquitetura_sistema.svg}
+\caption{Arquitetura em camadas do sistema WSPA}
+\label{fig:arquitetura-sistema}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O sistema é composto por cinco camadas distintas que colaboram para realizar o processo completo de benchmarking:
+
+\subsubsection{Camada de Apresentação}
+
+A camada de apresentação consiste no \textit{dashboard} web construído em React que fornece interface gráfica para todas as funcionalidades do sistema. Esta camada assume responsabilidades bem definidas que abrangem desde a renderização visual até a comunicação com o backend. A renderização de interface apresenta visualmente formulários, listas, tabelas e gráficos utilizando componentes da biblioteca shadcn/ui para elementos interativos e Recharts para visualizações de dados, garantindo consistência visual e acessibilidade conforme padrões WCAG 2.1 AA. O gerenciamento de estado local controla o estado efêmero da interface do usuário — como modais abertos, formulários em edição e seleções temporárias — através de hooks React nativos como \texttt{useState} e \texttt{useReducer}, mantendo a lógica de estado isolada e testável conforme princípios de componentização do React \cite{react2024}. A validação client-side de formulários é realizada com TanStack Form integrado a schemas Zod antes da submissão ao servidor, proporcionando feedback imediato ao usuário sobre erros de entrada e reduzindo requisições inválidas à API. O roteamento entre páginas é gerenciado via TanStack Router com preservação de estado durante navegação e carregamento lazy de componentes, otimizando o tempo de carregamento inicial através de code-splitting automático. A comunicação HTTP com a camada de API utiliza Axios configurado com interceptors para tratamento centralizado de erros e retry automático com backoff exponencial em caso de falhas transitórias de rede, implementando resiliência conforme especificado por \citeonline{tanstack_query2024}.
+
+A camada de apresentação comunica-se exclusivamente com a camada de API através de requisições HTTP, sem acesso direto a camadas inferiores, garantindo baixo acoplamento e possibilitando futuras implementações de clientes alternativos (mobile, CLI).
+
+\subsubsection{Camada de API}
+
+A camada de API consiste no servidor REST implementado com Hono/Bun que expõe endpoints para gerenciamento de recursos, assumindo responsabilidades críticas de interface entre o frontend e a lógica de negócio. O roteamento HTTP mapeia requisições HTTP recebidas para handlers apropriados através de rotas RESTful semânticas — incluindo \texttt{/benchmarks}, \texttt{/servers} e \texttt{/test-runs} — seguindo convenções REST que facilitam intuição sobre operações disponíveis conforme especificado por \citeonline{fielding2000rest}. A validação server-side de payloads JSON utiliza Zod schemas rigorosos através do middleware \texttt{@hono/zod-validator}, garantindo que apenas dados bem-formados e semanticamente válidos sejam processados pelas camadas inferiores, prevenindo estados inconsistentes no banco de dados. A autenticação e autorização, embora não implementadas na versão atual devido ao ambiente local confiável sem exposição à rede pública, possuem arquitetura preparada para adição futura de camada de middleware para autenticação JWT em deployments que exijam controle de acesso. A orquestração de processos coordena interações entre camadas de serviços e persistência para executar operações complexas multi-step, como a criação de um test run que envolve validação de benchmark e servidor, verificação de limites de concorrência, criação de registro no banco de dados e disparo de processo assíncrono de execução. A formatação de respostas serializa objetos de domínio TypeScript para JSON com códigos de status HTTP apropriados — incluindo 200 (OK), 201 (Created), 400 (Bad Request), 404 (Not Found), 429 (Too Many Requests) e 500 (Internal Server Error) — garantindo conformidade com padrões HTTP. O tratamento centralizado de erros captura exceções lançadas em camadas inferiores, realiza logging estruturado com contexto para debugging, e retorna respostas padronizadas que ocultam detalhes de implementação interna enquanto fornecem informações úteis para resolução de problemas pelo cliente \cite{hono_benchmarks2024}.
+
+\subsubsection{Camada de Serviços}
+
+A camada de serviços encapsula toda a lógica de negócio do sistema em serviços especializados com responsabilidade única, seguindo rigorosamente o Single Responsibility Principle de \citeonline{martin2017clean}. O BenchmarkService gerencia operações CRUD de configurações de benchmark, validando regras de negócio críticas como unicidade de nomes entre configurações e consistência de perfis de carga, garantindo que duração, concorrência e tipo de teste formem combinações válidas conforme especificado nos requisitos funcionais. O ServerService gerencia configurações de servidor, validando formatos de imagens Docker segundo convenções de registro/imagem:tag e paths de rotas HTTP para assegurar que começam com barra e representam caminhos válidos. O TestRunService atua como serviço orquestrador central que coordena o ciclo de vida completo de um test run, desde a validação inicial de existência de benchmark e servidor até o cleanup final de recursos Docker, gerenciando transições de estado e tratamento de falhas ao longo de todo o processo. O DockerService fornece abstração de alto nível sobre Dockerode, encapsulando operações complexas com Docker Engine em interface simplificada que inclui pull de imagens, criação e gerenciamento de contêineres, execução de health checks com timeout e cleanup automático de recursos, isolando a complexidade da Docker API do restante do sistema. O TestExecutorService executa testes de carga propriamente ditos, suportando tanto testes simples através de requisições HTTP concorrentes com Bun fetch quanto testes customizados com Playwright que simulam fluxos complexos de usuário, coletando response times com precisão de milissegundos e status codes HTTP de todas as requisições. O MetricsService calcula estatísticas descritivas — incluindo mínimo, máximo e média — sobre os response times coletados, computa percentis p50 (mediana), p95 e p99 utilizando o método de interpolação R-7 de Hyndman e Fan amplamente adotado em ferramentas estatísticas, e gera histogramas de distribuição com bins logarítmicos que facilitam visualização de distribuições assimétricas características de response times web \cite{hyndman1996percentiles}.
+
+A camada de serviços não possui conhecimento sobre HTTP ou apresentação, operando puramente com objetos de domínio TypeScript, o que facilita testes unitários e reutilização de lógica.
+
+\subsubsection{Camada de Execução}
+
+A camada de execução consiste em contêineres Docker efêmeros que executam os servidores web sob teste, incorporando características arquiteturais que garantem isolamento, reprodutibilidade e eficiência de recursos. O isolamento completo é alcançado executando cada teste em contêiner dedicado com recursos isolados — incluindo CPU, memória e rede — através de namespaces e cgroups do kernel Linux, eliminando completamente interferência entre testes concorrentes e assegurando que resultados de medição não sejam contaminados por processos paralelos conforme documentado por \citeonline{docker2024}. O ciclo de vida efêmero dos contêineres garante que eles existam exclusivamente durante a execução do teste, sendo criados sob demanda no início e removidos automaticamente após conclusão, liberando recursos do sistema imediatamente e prevenindo acúmulo de contêineres órfãos que consumiriam memória e espaço em disco. A configuração parametrizada permite que contêineres sejam configurados dinamicamente com limites precisos de recursos — especificando número de CPU cores e quantidade de memória RAM — além de variáveis de ambiente customizadas conforme especificado em \texttt{ServerConfig.containerOptions}, possibilitando testes sob diferentes condições de restrição de recursos. O isolamento de rede é implementado através de rede bridge Docker isolada com mapeamento dinâmico de portas no range 32768-65535, evitando conflitos de porta e permitindo execução simultânea de múltiplos testes sem colisões de endereçamento. A reprodutibilidade é garantida pelo uso de tags específicas e imutáveis de imagens Docker — como \texttt{nginx:1.25.3-alpine} ao invés de \texttt{nginx:latest} — assegurando reprodutibilidade bitwise entre execuções ao fixar exatamente a versão do software testado, eliminando variabilidade introduzida por atualizações silenciosas de imagens \cite{docker_tags2024}.
+
+\subsubsection{Camada de Persistência}
+
+A camada de persistência utiliza SQLite acessado via Prisma ORM para armazenamento durável de configurações e resultados, implementando estratégias que garantem performance, consistência e capacidades analíticas. O armazenamento de configurações persiste objetos \texttt{BenchmarkConfig} e \texttt{ServerConfig} com validações de schema automaticamente garantidas pelo Prisma através de seu sistema de tipagem e geração de código, assegurando que apenas dados conformes ao modelo definido sejam gravados no banco de dados. O registro de test runs armazena objetos \texttt{TestRun} completos incluindo status, timestamps de ciclo de vida e métricas finais. A indexação otimizada cria índices compostos em campos frequentemente consultados — especificamente \texttt{(benchmarkId, serverId, createdAt)} — acelerando significativamente queries de histórico que buscam test runs de um benchmark específico executado contra um servidor particular, ordenados cronologicamente para análise de tendências temporais.
+
+% -----------------------------------------------------------------------------
+\subsection{Padrões de Comunicação}
+\label{subsec:padroes-comunicacao}
+
+A comunicação entre camadas segue padrões bem definidos que garantem baixo acoplamento e alta coesão:
+
+\subsubsection{Dashboard \texorpdfstring{$\leftrightarrow$}{<->} API (HTTP/REST)}
+
+A comunicação síncrona via HTTP entre dashboard e API segue rigorosamente padrões RESTful estabelecidos, garantindo interoperabilidade e previsibilidade. O Content-Type \texttt{application/json} é utilizado uniformemente para requests e responses, aproveitando a ubiquidade do formato JSON em aplicações web modernas e sua integração nativa com JavaScript no frontend. Os métodos HTTP seguem semântica padrão definida pela especificação HTTP: GET para leitura de recursos sem efeitos colaterais, POST para criação de novos recursos, PUT para atualização completa de recursos existentes, e DELETE para remoção, garantindo que a API seja self-descriptive conforme princípios REST de \citeonline{fielding2000rest}. Os códigos de status HTTP comunicam claramente o resultado de cada operação: 200 (OK) para requisições bem-sucedidas, 201 (Created) para recursos recém-criados com header Location indicando URI, 400 (Bad Request) para erros de validação com detalhamento de campos inválidos, 404 (Not Found) para recursos inexistentes, 429 (Too Many Requests) quando limite de test runs simultâneos é atingido, e 500 (Internal Server Error) para falhas inesperadas do servidor. O polling é implementado com o dashboard consultando a cada 2 segundos o endpoint \texttt{GET /test-runs/:id/metrics} para test runs ativos, com TanStack Query gerenciando automaticamente cache e revalidação para minimizar tráfego de rede desnecessário enquanto mantém dados atualizados conforme especificado nos requisitos de monitoramento em tempo real. A estratégia de retry implementa backoff exponencial com intervalos de 1s, 2s, 4s, 8s até máximo de 16s para falhas transitórias de rede, evitando sobrecarga do servidor durante instabilidades temporárias enquanto mantém resiliência da aplicação \cite{tanstack_query2024}.
+
+\subsubsection{API \texorpdfstring{$\leftrightarrow$}{<->} Serviços (Chamadas Síncronas)}
+
+A comunicação entre API e serviços ocorre através de chamadas de função TypeScript síncronas e assíncronas com strong typing garantido pelo compilador. A injeção de dependência implementa o padrão de inversão de controle onde serviços recebem suas dependências via construtor — como PrismaClient, DockerService ou MetricsService — facilitando significativamente testes unitários através de mocks e permitindo substituição de implementações sem modificar código consumidor, seguindo o Dependency Inversion Principle de \citeonline{martin2017clean}. Todas as operações assíncronas retornam Promises com tipagem completa inferida automaticamente pelo TypeScript, permitindo uso natural da sintaxe async-await que torna código assíncrono legível como código síncrono sequencial, eliminando callback hell característico de JavaScript tradicional. O tratamento de erros utiliza exceções tipadas customizadas — incluindo \texttt{ValidationError} para erros de validação de entrada, \texttt{NotFoundError} para recursos inexistentes e \texttt{TooManyRequestsError} para violação de limites de concorrência — que são capturadas na camada de API e convertidas em respostas HTTP apropriadas com códigos de status e payloads padronizados, centralizando lógica de tradução de exceções de domínio para protocolo HTTP \cite{typescript2024}.
+
+\subsubsection{Serviços \texorpdfstring{$\leftrightarrow$}{<->} Docker (Dockerode API)}
+
+A comunicação através de Dockerode abstrai a complexidade da Docker Engine API fornecendo interface JavaScript idiomática. A conexão é estabelecida via Unix socket no caminho \texttt{/var/run/docker.sock} em sistemas macOS e Linux, proporcionando comunicação de baixíssima latência (sub-milissegundo) entre o backend e o Docker daemon através de IPC (Inter-Process Communication) local sem overhead de rede TCP. Os logs de contêineres são recebidos como streams de eventos processados assincronamente, permitindo consumo incremental de logs em tempo real sem bloquear a thread principal ou consumir memória excessiva ao carregar saídas completas. Os health checks são implementados via polling periódico do status do contêiner com intervalo de 500ms, verificando repetidamente até que o contêiner atinja estado ``healthy'' ou timeout de 30 segundos seja excedido, garantindo que testes só iniciem quando o servidor web está efetivamente pronto para receber requisições \cite{npm_dockerode2024}.
+
+\subsubsection{Serviços \texorpdfstring{$\leftrightarrow$}{<->} Persistência (Prisma Client)}
+
+O acesso ao banco de dados SQLite ocorre via Prisma Client gerado automaticamente a partir do schema Prisma, proporcionando abstração type-safe sobre operações de persistência. O query builder type-safe permite construção de queries através de API fluente totalmente tipada onde o TypeScript infere tipos de retorno baseando-se na estrutura do schema e nas operações selecionadas, prevenindo erros comuns como typos em nomes de campos ou tentativas de acessar propriedades inexistentes em tempo de compilação \cite{prisma2024}. O lazy loading de relações garante que objetos relacionados só sejam carregados quando explicitamente solicitados via cláusula \texttt{include}, evitando queries N+1 e permitindo controle fino sobre quais dados são trazidos do banco de dados em cada operação, otimizando tráfego de rede e uso de memória conforme padrões de acesso específicos de cada endpoint \cite{prisma_relations2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Arquitetura de Deployment}
+\label{subsec:arquitetura-deployment}
+
+A \autoref{fig:deployment} apresenta o diagrama de deployment do sistema, ilustrando a distribuição física dos componentes em ambiente de execução.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{diagrams/02_deployment.svg}
+\caption{Diagrama de deployment do WSPA}
+\label{fig:deployment}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O WSPA foi projetado para execução local em uma única máquina (laptop ou desktop), alinhado ao Princípio VI da constituição do projeto (Performance e Eficiência) que estabelece execução local exclusiva sem dependências de serviços em nuvem. Esta decisão arquitetural oferece benefícios significativos que impactam múltiplos aspectos do sistema. A privacidade de dados é maximizada mantendo todas as configurações, código de testes customizados e resultados de medição exclusivamente na máquina local do usuário, eliminando transmissão de informações potencialmente sensíveis para serviços externos que poderiam comprometer confidencialidade de projetos proprietários ou dados corporativos. O controle de custos é simplificado pela eliminação completa de despesas com serviços cloud, APIs pagas ou infraestrutura remota, permitindo uso irrestrito da ferramenta sem preocupações com billing, rate limits de serviços terceiros ou necessidade de gerenciar créditos e assinaturas. A latência mínima entre componentes é garantida pela comunicação através de localhost com latência sub-milissegundo (tipicamente <1ms), eliminando variabilidade e overhead de rede pública que introduziriam ruído nas medições de performance e comprometeriam a precisão dos benchmarks. A reprodutibilidade é maximizada operando em ambiente completamente controlado sem variações de latência de rede pública, disponibilidade intermitente de serviços terceiros ou mudanças em APIs externas, garantindo que execuções repetidas do mesmo teste produzam resultados consistentes e comparáveis ao longo do tempo \cite{docker2024}.
+
+\subsubsection{Nós de Deployment}
+
+\paragraph{Máquina do Usuário}
+
+Navegador web moderno (Chrome 90+, Firefox 88+, Safari 14+ ou Edge 90+) que executa a SPA React, com estratégias diferentes de serving conforme ambiente. Em desenvolvimento, o frontend é servido pelo Vite dev server executando na porta 3001 com Hot Module Replacement (HMR) ativo, permitindo atualizações instantâneas da interface sem recarga completa da página quando código-fonte é modificado, acelerando significativamente o ciclo de desenvolvimento conforme documentado por \citeonline{vite2024}. Em produção, arquivos estáticos pré-compilados — incluindo HTML, JavaScript minificado e CSS otimizado — são servidos por servidor HTTP simples como \texttt{http-server} ou nginx, eliminando overhead de dev server e proporcionando serving otimizado de assets estáticos com compressão gzip e caching agressivo.
+
+\paragraph{Servidor Local (Host Machine)}
+
+A máquina host executa simultaneamente múltiplos processos que constituem a infraestrutura de execução do WSPA. A API REST opera como processo Bun executando o servidor Hono na porta 3000, consumindo aproximadamente 50-100MB de RAM em estado idle e escalando para 200-300MB durante execução intensiva de testes, footprint consideravelmente menor que alternativas Node.js equivalentes devido às otimizações do runtime Bun \cite{bun_benchmarks2024}. O SQLite, utilizando volume montado em \texttt{\textasciitilde/.wspa/data} para persistência durável de dados que sobrevive a reinicializações do contêiner, garantindo que configurações e histórico de testes não sejam perdidos. O frontend dev server executa como processo Vite na porta 3001 exclusivamente em ambiente de desenvolvimento, sendo substituído por serving estático de arquivos pré-compilados em produção para reduzir consumo de recursos.
+
+\paragraph{Docker Engine}
+
+O daemon Docker instalado localmente (versão 20.10+ com suporte a BuildKit) gerencia diversos recursos containerizados essenciais à operação do WSPA. Os contêineres de teste, limitados a no máximo 3 instâncias simultâneas conforme especificado nos requisitos de concorrência, executam efêmera e isoladamente os servidores web sob análise — incluindo Nginx, Apache, LiteSpeed e outros — sendo criados dinamicamente no início de cada teste e removidos imediatamente após conclusão para liberar recursos. A rede bridge isolada \texttt{wspa\_network} fornece segmento de rede privado para comunicação entre contêineres sem exposição à rede do host, implementando isolamento de rede que previne interferência com outros serviços e aplicações executando na máquina. O volume nomeado \texttt{wspa\_data} proporciona persistência durável para dados do SQLite, garantindo que informações sobrevivam a remoções e recriações do contêiner de banco de dados, essencial para manutenção de histórico de testes ao longo do tempo \cite{docker_volumes2024}.
+
+\subsubsection{Canais de Comunicação}
+
+\begin{enumerate}
+    \item \textbf{Browser \texorpdfstring{$\leftrightarrow$}{<->} API}: HTTP na porta 3000 (\texttt{http://localhost:3000}) com latência típica de 2-5ms;
+    \item \textbf{API \texorpdfstring{$\leftrightarrow$}{<->} SQLite}: Read file via driver Prisma com latência <1ms;
+    \item \textbf{API \texorpdfstring{$\leftrightarrow$}{<->} Docker Engine}: Unix socket (\texttt{/var/run/docker.sock}) via Dockerode com latência <1ms;
+    \item \textbf{TestExecutor \texorpdfstring{$\leftrightarrow$}{<->} Contêineres}: HTTP em portas dinâmicas (range 32768-65535) mapeadas automaticamente pelo Docker.
+\end{enumerate}
+
+\subsubsection{Requisitos de Sistema}
+
+Para execução adequada do WSPA, a máquina host deve atender aos seguintes requisitos mínimos:
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos de sistema para execução do WSPA}
+\label{tab:requisitos-sistema}
+\begin{tabular}{ll}
+\toprule
+\textbf{Componente} & \textbf{Requisito} \\
+\midrule
+Sistema Operacional & macOS 11+ ou Linux (kernel 4.x+) \\
+Docker & 20.10+ com suporte a BuildKit \\
+Bun & 1.2+ \\
+Memória RAM & 8GB (mínimo), 16GB (recomendado) \\
+CPU & 4 cores (mínimo), 8 cores (recomendado) \\
+Armazenamento & 10GB livre \\
+Navegador & Chrome 90+, Firefox 88+, Safari 14+, Edge 90+ \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+Esta arquitetura simplificada de deployment local elimina complexidades de deployment distribuído, reduz latência entre componentes a valores negligenciáveis e facilita reprodutibilidade de testes em diferentes ambientes de desenvolvimento, cumprindo rigorosamente os princípios constitucionais do projeto.
+
+% =============================================================================
+\section{Documentação do Backend (API REST)}
+\label{sec:backend}
+
+O backend do sistema WSPA é uma API REST construída com Bun e Hono que orquestra todas as operações de benchmarking, desde o gerenciamento de configurações até a execução automatizada de testes e coleta de métricas de desempenho. Esta seção documenta de forma exaustiva os requisitos funcionais e não funcionais, as regras de negócio, o modelo de dados, a estrutura da API e a arquitetura interna de serviços que compõem o backend.
+
+% -----------------------------------------------------------------------------
+\subsection{Visão Geral do Backend}
+\label{subsec:visao-geral-backend}
+
+O backend implementa uma arquitetura orientada a serviços onde cada serviço possui responsabilidade única e bem definida. A comunicação entre serviços ocorre através de interfaces TypeScript fortemente tipadas, garantindo type-safety em toda a cadeia de execução. O servidor expõe três recursos principais via API REST que encapsulam os conceitos fundamentais do domínio de benchmarking. O recurso Benchmarks representa configurações de teste que definem perfis de carga completos, especificando duração do teste em segundos, nível de concorrência em requisições simultâneas e tipo de teste (simples com HTTP fetch ou customizado com Playwright), servindo como template reutilizável para múltiplas execuções. O recurso Servers encapsula configurações de servidores web a serem testados, incluindo imagem Docker a ser utilizada, path HTTP target para requisições, limites de recursos computacionais (CPU cores e memória RAM) e variáveis de ambiente, permitindo caracterização precisa do ambiente de execução do servidor sob análise. O recurso Test Runs representa execuções concretas de testes, vinculando um benchmark específico a um servidor particular, mantendo status atual da execução (PENDING, RUNNING, COMPLETED, FAILED, CANCELLED), métricas parciais atualizadas em tempo real durante execução e resultados finais consolidados após conclusão, fornecendo rastreabilidade completa do histórico de benchmarking \cite{fielding2000rest}.
+
+A API segue convenções RESTful com responses em JSON, validação via Zod, tratamento centralizado de erros e rate limiting para proteção contra sobrecarga. O backend foi projetado para suportar até 3 testes simultâneos conforme Princípio VI da constituição do projeto (Performance e Eficiência), garantindo overhead de medição inferior a 5\%.
+
+% -----------------------------------------------------------------------------
+\subsection{Requisitos Funcionais do Backend}
+\label{subsec:requisitos-funcionais-backend}
+
+Os requisitos funcionais do backend estão organizados em cinco categorias principais: gerenciamento de benchmarks, gerenciamento de servidores, execução de testes, monitoramento em tempo real e análise de resultados. Cada requisito é identificado por um código único (RF-XXX) e possui prioridade definida (Alta, Média, Baixa).
+
+\subsubsection{Gerenciamento de Benchmarks}
+
+A \autoref{tab:rf-benchmarks} apresenta os requisitos funcionais relacionados ao gerenciamento de configurações de benchmark.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais - Gerenciamento de Benchmarks}
+\label{tab:rf-benchmarks}
+\begin{tabular}{p{1.5cm}p{9cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Prioridade} \\
+\midrule
+RF-001 & O sistema deve permitir criar uma nova configuração de benchmark informando nome, descrição e perfil de carga (tipo de teste, duração, concorrência, script path para testes customizados). & Alta \\
+\midrule
+RF-002 & O sistema deve validar unicidade de nomes de benchmark, impedindo criação de configurações duplicadas. & Alta \\
+\midrule
+RF-003 & O sistema deve permitir listar todas as configurações de benchmark cadastradas com paginação opcional. & Alta \\
+\midrule
+RF-004 & O sistema deve permitir buscar uma configuração de benchmark específica por ID retornando todos os seus atributos. & Alta \\
+\midrule
+RF-005 & O sistema deve permitir atualizar uma configuração de benchmark existente, modificando nome, descrição ou perfil de carga. & Média \\
+\midrule
+RF-006 & O sistema deve permitir excluir uma configuração de benchmark que não esteja sendo usada em nenhum test run ativo. & Média \\
+\midrule
+RF-007 & O sistema deve validar que a duração do teste está no intervalo de 10 a 300 segundos. & Alta \\
+\midrule
+RF-008 & O sistema deve validar que o nível de concorrência está no intervalo de 1 a 100 requisições simultâneas. & Alta \\
+\midrule
+RF-009 & Para testes customizados (tipo CUSTOM), o sistema deve validar que o scriptPath aponta para um arquivo .ts ou .js válido. & Média \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Gerenciamento de Servidores}
+
+A \autoref{tab:rf-servidores} apresenta os requisitos funcionais relacionados ao gerenciamento de configurações de servidores web.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais - Gerenciamento de Servidores}
+\label{tab:rf-servidores}
+\begin{tabular}{p{1.5cm}p{9cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Prioridade} \\
+\midrule
+RF-010 & O sistema deve permitir criar uma nova configuração de servidor informando nome, descrição, imagem Docker, target path e opções de contêiner. & Alta \\
+\midrule
+RF-011 & O sistema deve validar unicidade de nomes de servidor, impedindo criação de configurações duplicadas. & Alta \\
+\midrule
+RF-012 & O sistema deve permitir listar todas as configurações de servidor cadastradas com paginação opcional. & Alta \\
+\midrule
+RF-013 & O sistema deve permitir buscar uma configuração de servidor específica por ID retornando todos os seus atributos. & Alta \\
+\midrule
+RF-014 & O sistema deve permitir atualizar uma configuração de servidor existente, modificando qualquer um de seus atributos. & Média \\
+\midrule
+RF-015 & O sistema deve permitir excluir uma configuração de servidor que não esteja sendo usada em nenhum test run ativo. & Média \\
+\midrule
+RF-016 & O sistema deve validar que a imagem Docker especificada possui formato válido (registry/image:tag ou image:tag). & Alta \\
+\midrule
+RF-017 & O sistema deve validar que o targetPath começa com barra e representa um caminho HTTP válido. & Média \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Execução de Testes}
+
+A \autoref{tab:rf-execucao} apresenta os requisitos funcionais relacionados à execução e controle de test runs.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais - Execução de Testes}
+\label{tab:rf-execucao}
+\begin{tabular}{p{1.5cm}p{9cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Prioridade} \\
+\midrule
+RF-018 & O sistema deve permitir iniciar um test run fornecendo IDs de benchmark e servidor válidos. & Alta \\
+\midrule
+RF-019 & O sistema deve validar que tanto benchmark quanto servidor existem antes de iniciar um test run. & Alta \\
+\midrule
+RF-020 & O sistema deve verificar se já existem 3 test runs ativos (status RUNNING ou PENDING) e retornar erro 429 (Too Many Requests) caso o limite seja atingido. & Alta \\
+\midrule
+RF-021 & O sistema deve criar um registro de test run com status PENDING e timestamps iniciais antes de começar operações Docker. & Alta \\
+\midrule
+RF-022 & O sistema deve fazer pull da imagem Docker especificada no ServerConfig se ela não estiver disponível localmente. & Alta \\
+\midrule
+RF-023 & O sistema deve criar e iniciar um contêiner Docker com a imagem do servidor, aplicando limites de recursos (CPU, memória) conforme containerOptions. & Alta \\
+\midrule
+RF-024 & O sistema deve realizar health check do contêiner aguardando até 30 segundos até que o servidor esteja respondendo com status 200 no targetPath. & Alta \\
+\midrule
+RF-025 & O sistema deve atualizar o status do test run para RUNNING após o contêiner estar healthy e antes de iniciar o teste de carga. & Alta \\
+\midrule
+RF-026 & Para testes do tipo SIMPLE, o sistema deve executar requisições HTTP concorrentes usando Bun fetch durante o tempo especificado em duration. & Alta \\
+\midrule
+RF-027 & Para testes do tipo CUSTOM, o sistema deve executar o script Playwright especificado em scriptPath, passando a URL do contêiner como argumento. & Alta \\
+\midrule
+RF-028 & O sistema deve coletar response times (em milissegundos), status codes e timestamps de todas as requisições executadas. & Alta \\
+\midrule
+RF-029 & Após conclusão do teste, o sistema deve parar e remover o contêiner Docker, liberando recursos alocados. & Alta \\
+\midrule
+RF-030 & O sistema deve atualizar o test run com status COMPLETED, endTime e métricas calculadas após cleanup bem-sucedido do contêiner. & Alta \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Monitoramento em Tempo Real}
+
+A \autoref{tab:rf-monitoramento} apresenta os requisitos funcionais relacionados ao monitoramento de test runs ativos.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais - Monitoramento em Tempo Real}
+\label{tab:rf-monitoramento}
+\begin{tabular}{p{1.5cm}p{9cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Prioridade} \\
+\midrule
+RF-031 & O sistema deve manter métricas atualizadas em memória (in-memory cache) para test runs com status RUNNING ou PENDING. & Alta \\
+\midrule
+RF-032 & O sistema deve fornecer endpoint para consultar métricas parciais de um test run ativo retornando totalRequests, successfulRequests, failedRequests, avgResponseTime, elapsedTime e estimatedCompletion. & Alta \\
+\midrule
+RF-033 & O sistema deve calcular tempo decorrido (elapsedTime) como diferença entre timestamp atual e startTime do test run. & Alta \\
+\midrule
+RF-034 & O sistema deve calcular estimativa de conclusão (estimatedCompletion) como duration - elapsedTime para test runs ativos. & Média \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Análise de Resultados}
+
+A \autoref{tab:rf-analise} apresenta os requisitos funcionais relacionados ao cálculo de métricas e análise de resultados.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais - Análise de Resultados}
+\label{tab:rf-analise}
+\begin{tabular}{p{1.5cm}p{9cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Prioridade} \\
+\midrule
+RF-035 & O sistema deve calcular estatísticas descritivas (min, max, avg) sobre os response times coletados. & Alta \\
+\midrule
+RF-036 & O sistema deve calcular percentis p50 (mediana), p95 e p99 utilizando método de interpolação R-7 de Hyndman e Fan. & Alta \\
+\midrule
+RF-037 & O sistema deve gerar histograma de distribuição de response times com bins logarítmicos (0-10ms, 10-50ms, 50-100ms, 100-500ms, 500ms-1s, 1s+). & Alta \\
+\midrule
+RF-038 & O sistema deve agregar contagens de status codes HTTP retornados durante o teste. & Média \\
+\midrule
+RF-039 & O sistema deve calcular throughput como totalRequests / duration em requisições por segundo. & Média \\
+\midrule
+RF-040 & O sistema deve calcular error rate como (failedRequests / totalRequests) × 100 em porcentagem. & Média \\
+\midrule
+RF-041 & O sistema deve permitir listar test runs com filtros por status (PENDING, RUNNING, COMPLETED, FAILED, CANCELLED), benchmarkId e serverId. & Alta \\
+\midrule
+RF-042 & O sistema deve permitir buscar um test run específico por ID retornando todos os seus atributos incluindo métricas finais se disponíveis. & Alta \\
+\midrule
+RF-043 & O sistema deve permitir cancelar um test run ativo (PENDING ou RUNNING) parando e removendo o contêiner associado e atualizando status para CANCELLED. & Média \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Requisitos Não Funcionais do Backend}
+\label{subsec:requisitos-nao-funcionais-backend}
+
+A \autoref{tab:rnf-backend} apresenta os requisitos não funcionais que estabelecem critérios de qualidade, desempenho, confiabilidade e manutenibilidade do backend.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos não funcionais do backend}
+\label{tab:rnf-backend}
+\begin{tabular}{p{1.5cm}p{7cm}p{3cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Categoria} \\
+\midrule
+RNF-001 & Overhead de medição do sistema deve ser inferior a 5\% do response time real do servidor testado. & Performance \\
+\midrule
+RNF-002 & O sistema deve suportar até 3 test runs simultâneos sem degradação de desempenho. & Escalabilidade \\
+\midrule
+RNF-003 & Endpoints da API devem responder em menos de 50ms para operações CRUD simples (exceto iniciar test run). & Performance \\
+\midrule
+RNF-004 & O sistema deve validar todos os inputs com Zod antes de processar requisições. & Segurança \\
+\midrule
+RNF-005 & Todas as respostas da API devem seguir formato JSON padronizado com códigos de status HTTP semânticos. & Usabilidade \\
+\midrule
+RNF-006 & O sistema deve garantir cleanup automático de contêineres Docker em caso de falha durante execução de teste. & Confiabilidade \\
+\midrule
+RNF-007 & O código backend deve ter cobertura de testes unitários superior a 80\% para camada de serviços. & Manutenibilidade \\
+\midrule
+RNF-008 & Todo o código backend deve ser escrito em TypeScript com strict mode habilitado. & Manutenibilidade \\
+\midrule
+RNF-009 & O sistema deve registrar logs estruturados em formato JSON para todas as operações críticas. & Observabilidade \\
+\midrule
+RNF-010 & O sistema deve ser executável em máquinas locais (macOS ou Linux) sem dependências de serviços cloud. & Portabilidade \\
+\midrule
+RNF-011 & Imagens Docker devem ser armazenadas localmente após primeiro pull, evitando downloads repetidos. & Performance \\
+\midrule
+RNF-012 & O sistema deve implementar rate limiting com limite de 100 requisições por minuto por IP. & Segurança \\
+\midrule
+RNF-013 & Erros devem ser tratados centralizadamente com mensagens descritivas e stack traces apenas em desenvolvimento. & Usabilidade \\
+\midrule
+RNF-014 & O sistema deve suportar execução de testes de até 300 segundos (5 minutos) de duração. & Funcionalidade \\
+\midrule
+RNF-015 & O sistema deve ser compatível com Docker Engine 20.10+ e Bun 1.2+. & Compatibilidade \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Regras de Negócio}
+\label{subsec:regras-negocio}
+
+A \autoref{tab:regras-negocio} documenta as regras de negócio que governam o comportamento do sistema e impõem restrições além dos requisitos funcionais.
+
+\begin{table}[htb]
+\centering
+\caption{Regras de negócio do sistema}
+\label{tab:regras-negocio}
+\begin{tabular}{p{1.5cm}p{10cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RN-001 & Nomes de benchmarks devem ser únicos no sistema (case-sensitive). \\
+\midrule
+RN-002 & Nomes de servidores devem ser únicos no sistema (case-sensitive). \\
+\midrule
+RN-003 & Duração de testes deve estar no intervalo de 10 a 300 segundos. \\
+\midrule
+RN-004 & Concorrência deve estar no intervalo de 1 a 100 requisições simultâneas. \\
+\midrule
+RN-005 & O sistema permite no máximo 3 test runs simultâneos (status RUNNING ou PENDING). \\
+\midrule
+RN-006 & Test runs em status terminal (COMPLETED, FAILED, CANCELLED) não podem ter status alterado. \\
+\midrule
+RN-007 & Benchmarks não podem ser excluídos se existirem test runs associados com status RUNNING ou PENDING. \\
+\midrule
+RN-008 & Servidores não podem ser excluídos se existirem test runs associados com status RUNNING ou PENDING. \\
+\midrule
+RN-009 & Contêineres Docker devem ter health check bem-sucedido em até 30 segundos ou o test run falha. \\
+\midrule
+RN-010 & Response times são armazenados com precisão de 1 milissegundo. \\
+\midrule
+RN-011 & Percentis são calculados usando método R-7 de Hyndman e Fan para consistência estatística. \\
+\midrule
+RN-012 & Histogramas utilizam bins logarítmicos para melhor visualização de distribuições com outliers. \\
+\midrule
+RN-013 & Test runs com status FAILED devem registrar mensagem de erro descritiva no campo errorMessage. \\
+\midrule
+RN-014 & Métricas em tempo real são mantidas em cache in-memory e removidas após test run atingir status terminal. \\
+\midrule
+RN-015 & Imagens Docker devem usar tags específicas (ex: nginx:1.25.3) e não tags mutáveis como latest. \\
+\midrule
+RN-016 & Contêineres Docker devem ser nomeados com padrão wspa-testrun-\{testRunId\} para rastreabilidade. \\
+\midrule
+RN-017 & Portas dos contêineres são mapeadas automaticamente pelo Docker sem especificação manual. \\
+\midrule
+RN-018 & Scripts Playwright customizados devem exportar função assíncrona default que recebe targetUrl como argumento. \\
+\midrule
+RN-019 & Test runs cancelados devem liberar recursos (contêineres) imediatamente. \\
+\midrule
+RN-020 & O sistema deve garantir que cada test run possui containerId único enquanto contêiner estiver ativo. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Casos de Uso do Backend}
+\label{subsec:casos-uso-backend}
+
+A \autoref{fig:casos-uso} ilustra os principais casos de uso do sistema WSPA, destacando os atores externos (Usuário e Docker Engine) e suas interações com o sistema.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/03_casos_de_uso.svg}
+\caption{Diagrama de casos de uso do sistema WSPA}
+\label{fig:casos-uso}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O sistema possui um único ator humano (Usuário) que interage com a plataforma através do dashboard web, e um ator não-humano (Docker Engine) que representa o daemon Docker responsável por executar contêineres. Os sete casos de uso principais são descritos a seguir:
+
+\subsubsection{UC-001: Gerenciar Configurações de Benchmark}
+
+\textbf{Descrição}: O usuário cria, lista, visualiza, atualiza e exclui configurações de benchmark que definem perfis de carga para testes de desempenho.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário acessa a página de benchmarks no dashboard;
+    \item Sistema lista todas as configurações cadastradas;
+    \item Usuário pode criar nova configuração fornecendo nome, descrição e perfil de carga;
+    \item Sistema valida unicidade do nome e consistência do perfil de carga;
+    \item Sistema persiste configuração no SQLite;
+    \item Sistema confirma criação e exibe configuração na lista.
+\end{enumerate}
+
+\textbf{Pré-condições}: Nenhuma.
+
+\textbf{Pós-condições}: Benchmark criado e disponível para uso em test runs.
+
+\subsubsection{UC-002: Gerenciar Configurações de Servidor}
+
+\textbf{Descrição}: O usuário cria, lista, visualiza, atualiza e exclui configurações de servidores web que serão testados.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário acessa a página de servidores no dashboard;
+    \item Sistema lista todas as configurações cadastradas;
+    \item Usuário pode criar nova configuração fornecendo nome, descrição, imagem Docker, target path e opções de contêiner;
+    \item Sistema valida unicidade do nome e formato da imagem Docker;
+    \item Sistema persiste configuração no SQLite;
+    \item Sistema confirma criação e exibe configuração na lista.
+\end{enumerate}
+
+\textbf{Pré-condições}: Nenhuma.
+
+\textbf{Pós-condições}: Servidor criado e disponível para uso em test runs.
+
+\subsubsection{UC-003: Iniciar Test Run}
+
+\textbf{Descrição}: O usuário inicia um novo test run selecionando um benchmark e um servidor. O sistema orquestra todo o processo de execução desde pull da imagem até cleanup do contêiner.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário seleciona benchmark e servidor na interface;
+    \item Usuário clica em ``Iniciar Teste'';
+    \item Sistema valida que não há 3 testes ativos simultaneamente (RN-005);
+    \item Sistema cria registro de test run com status PENDING;
+    \item Sistema solicita pull da imagem Docker ao Docker Engine;
+    \item Sistema cria e inicia contêiner com configurações especificadas;
+    \item Sistema realiza health check aguardando contêiner estar healthy;
+    \item Sistema atualiza status para RUNNING;
+    \item Sistema executa teste de carga (SIMPLE ou CUSTOM);
+    \item Sistema coleta response times e status codes;
+    \item Sistema calcula métricas de desempenho;
+    \item Sistema para e remove contêiner;
+    \item Sistema atualiza test run com status COMPLETED e métricas;
+    \item Sistema exibe resultados ao usuário.
+\end{enumerate}
+
+\textbf{Fluxo alternativo 1 (limite de testes atingido)}:
+\begin{enumerate}
+    \item[3a.] Sistema detecta que já existem 3 test runs ativos;
+    \item[3b.] Sistema retorna erro 429 (Too Many Requests);
+    \item[3c.] Dashboard exibe mensagem informando limite atingido.
+\end{enumerate}
+
+\textbf{Fluxo alternativo 2 (falha em health check)}:
+\begin{enumerate}
+    \item[7a.] Contêiner não responde com status 200 após 30 segundos;
+    \item[7b.] Sistema para e remove contêiner;
+    \item[7c.] Sistema atualiza test run com status FAILED e mensagem de erro;
+    \item[7d.] Dashboard exibe erro ao usuário.
+\end{enumerate}
+
+\textbf{Pré-condições}: Benchmark e servidor existem; menos de 3 test runs ativos.
+
+\textbf{Pós-condições}: Test run concluído com métricas disponíveis ou falha registrada.
+
+\subsubsection{UC-004: Monitorar Test Run em Tempo Real}
+
+\textbf{Descrição}: Durante execução de um test run, o usuário visualiza métricas parciais que são atualizadas a cada 2 segundos via polling.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário acessa página de detalhes de test run ativo;
+    \item Sistema inicia polling a cada 2 segundos;
+    \item Sistema consulta métricas em cache in-memory;
+    \item Sistema retorna totalRequests, successfulRequests, failedRequests, avgResponseTime, elapsedTime e estimatedCompletion;
+    \item Dashboard atualiza interface com métricas atuais;
+    \item Loop continua enquanto status for RUNNING ou PENDING;
+    \item Quando status muda para COMPLETED, polling é interrompido;
+    \item Sistema carrega métricas finais completas do SQLite;
+    \item Dashboard exibe resultados finais com gráficos.
+\end{enumerate}
+
+\textbf{Pré-condições}: Test run existe com status RUNNING ou PENDING.
+
+\textbf{Pós-condições}: Usuário visualiza evolução do teste em tempo real.
+
+\subsubsection{UC-005: Cancelar Test Run}
+
+\textbf{Descrição}: O usuário cancela um test run em execução, interrompendo o teste e liberando recursos imediatamente.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário clica em ``Cancelar'' na interface de test run ativo;
+    \item Sistema solicita confirmação;
+    \item Usuário confirma cancelamento;
+    \item Sistema para e remove contêiner Docker associado;
+    \item Sistema atualiza test run com status CANCELLED;
+    \item Sistema remove métricas do cache in-memory;
+    \item Dashboard exibe mensagem de cancelamento;
+    \item Sistema libera slot para novos test runs.
+\end{enumerate}
+
+\textbf{Pré-condições}: Test run existe com status RUNNING ou PENDING.
+
+\textbf{Pós-condições}: Test run cancelado e recursos liberados.
+
+\subsubsection{UC-006: Visualizar Histórico de Test Runs}
+
+\textbf{Descrição}: O usuário consulta histórico de test runs concluídos, podendo filtrar por status, benchmark ou servidor.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário acessa página de histórico;
+    \item Sistema lista test runs ordenados por data (mais recentes primeiro);
+    \item Usuário pode aplicar filtros por status, benchmark ou servidor;
+    \item Sistema executa query filtrada no SQLite;
+    \item Sistema exibe resultados paginados;
+    \item Usuário pode clicar em test run para ver detalhes completos.
+\end{enumerate}
+
+\textbf{Pré-condições}: Nenhuma.
+
+\textbf{Pós-condições}: Histórico exibido conforme filtros aplicados.
+
+\subsubsection{UC-007: Comparar Resultados de Testes}
+
+\textbf{Descrição}: O usuário seleciona múltiplos test runs (mesmo benchmark, servidores diferentes) para comparação visual de métricas.
+
+\textbf{Fluxo principal}:
+\begin{enumerate}
+    \item Usuário seleciona 2-4 test runs com mesmo benchmark;
+    \item Usuário clica em ``Comparar'';
+    \item Sistema carrega métricas de todos os test runs selecionados;
+    \item Sistema gera visualizações comparativas (gráficos de barras, tabelas);
+    \item Dashboard exibe comparação lado a lado de throughput, response times, percentis e error rates;
+    \item Usuário pode exportar comparação como imagem ou CSV.
+\end{enumerate}
+
+\textbf{Pré-condições}: Ao menos 2 test runs completados com mesmo benchmark.
+
+\textbf{Pós-condições}: Comparação visual apresentada ao usuário.
+
+% -----------------------------------------------------------------------------
+\subsection{Modelo de Dados do Backend}
+\label{subsec:modelo-dados-backend}
+
+A \autoref{fig:modelo-dados} apresenta o diagrama entidade-relacionamento do banco de dados SQLite, ilustrando as três entidades principais e seus relacionamentos.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/04_modelo_dados.svg}
+\caption{Diagrama entidade-relacionamento do banco de dados}
+\label{fig:modelo-dados}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O modelo de dados é composto por três entidades: \texttt{BenchmarkConfig}, \texttt{ServerConfig} e \texttt{TestRun}. As relações entre entidades são implementadas através de referências (ObjectId), mantendo flexibilidade do modelo relacional.
+
+\subsubsection{Entidade: BenchmarkConfig}
+
+A \autoref{tab:entidade-benchmark} descreve todos os atributos da entidade \texttt{BenchmarkConfig}.
+
+\begin{table}[htb]
+\centering
+\caption{Atributos da entidade BenchmarkConfig}
+\label{tab:entidade-benchmark}
+\begin{tabular}{p{3cm}p{2.5cm}p{6cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Descrição} \\
+\midrule
+id & ObjectId & Identificador único gerado pelo SQLite (PK) \\
+\midrule
+name & String & Nome da configuração (único, 3-100 caracteres) \\
+\midrule
+description & String & Descrição textual do propósito do benchmark (opcional, até 500 caracteres) \\
+\midrule
+loadProfile & JSON & Objeto com perfil de carga contendo testType, duration, concurrency e scriptPath \\
+\midrule
+loadProfile.testType & Enum & Tipo do teste: SIMPLE (HTTP simples) ou CUSTOM (Playwright) \\
+\midrule
+loadProfile.duration & Number & Duração do teste em segundos (10-300) \\
+\midrule
+loadProfile.concurrency & Number & Número de requisições/usuários simultâneos (1-100) \\
+\midrule
+loadProfile.scriptPath & String & Caminho para script Playwright (obrigatório se testType = CUSTOM) \\
+\midrule
+createdAt & DateTime & Timestamp de criação (gerado automaticamente) \\
+\midrule
+updatedAt & DateTime & Timestamp de última atualização (atualizado automaticamente) \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\textbf{Índices}: Índice único em \texttt{name}; índice em \texttt{createdAt} para ordenação.
+
+\subsubsection{Entidade: ServerConfig}
+
+A \autoref{tab:entidade-server} descreve todos os atributos da entidade \texttt{ServerConfig}.
+
+\begin{table}[htb]
+\centering
+\caption{Atributos da entidade ServerConfig}
+\label{tab:entidade-server}
+\begin{tabular}{p{3.5cm}p{2.5cm}p{5.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Descrição} \\
+\midrule
+id & ObjectId & Identificador único gerado pelo SQLite (PK) \\
+\midrule
+name & String & Nome da configuração (único, 3-100 caracteres) \\
+\midrule
+description & String & Descrição do servidor (opcional, até 500 caracteres) \\
+\midrule
+dockerImage & String & Imagem Docker com tag (ex: nginx:1.25.3-alpine) \\
+\midrule
+targetPath & String & Caminho HTTP para testes (ex: /, /index.html) \\
+\midrule
+containerOptions & JSON & Objeto com opções do contêiner (cpus, memory, env) \\
+\midrule
+containerOptions.cpus & Number & Número de CPUs alocados (0.5, 1, 2, etc.) \\
+\midrule
+containerOptions.memory & String & Limite de memória RAM (ex: "512m", "1g") \\
+\midrule
+containerOptions.env & Array & Array de variáveis de ambiente (ex: ["PORT=80"]) \\
+\midrule
+createdAt & DateTime & Timestamp de criação (gerado automaticamente) \\
+\midrule
+updatedAt & DateTime & Timestamp de última atualização (atualizado automaticamente) \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\textbf{Índices}: Índice único em \texttt{name}; índice em \texttt{createdAt} para ordenação.
+
+\subsubsection{Entidade: TestRun}
+
+A \autoref{tab:entidade-testrun} descreve todos os atributos da entidade \texttt{TestRun}.
+
+\begin{table}[htb]
+\centering
+\caption{Atributos da entidade TestRun}
+\label{tab:entidade-testrun}
+\begin{tabular}{p{3cm}p{2.5cm}p{6cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo} & \textbf{Descrição} \\
+\midrule
+id & ObjectId & Identificador único gerado pelo SQLite (PK) \\
+\midrule
+benchmarkId & ObjectId & Referência para BenchmarkConfig (FK) \\
+\midrule
+serverId & ObjectId & Referência para ServerConfig (FK) \\
+\midrule
+status & Enum & Status atual: PENDING, RUNNING, COMPLETED, FAILED, CANCELLED \\
+\midrule
+startTime & DateTime & Timestamp de início (quando criado) \\
+\midrule
+endTime & DateTime & Timestamp de conclusão (quando finalizado) \\
+\midrule
+containerId & String & ID do contêiner Docker (null se não ativo) \\
+\midrule
+metrics & JSON & Objeto com métricas de desempenho (null até conclusão) \\
+\midrule
+errorMessage & String & Mensagem de erro (apenas se status = FAILED) \\
+\midrule
+createdAt & DateTime & Timestamp de criação (gerado automaticamente) \\
+\midrule
+updatedAt & DateTime & Timestamp de última atualização (atualizado automaticamente) \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\textbf{Índices}: Índice composto em \texttt{(benchmarkId, serverId, createdAt)}; índice em \texttt{status} para filtragem; índice em \texttt{createdAt} para ordenação.
+
+\subsubsection{Estrutura do Objeto PerformanceMetrics}
+
+A \autoref{tab:estrutura-metrics} detalha a estrutura do objeto JSON armazenado no campo \texttt{metrics} da entidade \texttt{TestRun}.
+
+\begin{table}[htb]
+\centering
+\caption{Estrutura do objeto PerformanceMetrics}
+\label{tab:estrutura-metrics}
+\begin{tabular}{p{3.5cm}p{2cm}p{6cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descrição} \\
+\midrule
+totalRequests & Number & Total de requisições executadas \\
+\midrule
+successfulRequests & Number & Requisições com status 2xx ou 3xx \\
+\midrule
+failedRequests & Number & Requisições com status 4xx, 5xx ou timeout \\
+\midrule
+avgResponseTime & Number & Tempo médio de resposta em milissegundos \\
+\midrule
+minResponseTime & Number & Tempo mínimo de resposta em milissegundos \\
+\midrule
+maxResponseTime & Number & Tempo máximo de resposta em milissegundos \\
+\midrule
+p50 & Number & Percentil 50 (mediana) em milissegundos \\
+\midrule
+p95 & Number & Percentil 95 em milissegundos \\
+\midrule
+p99 & Number & Percentil 99 em milissegundos \\
+\midrule
+throughput & Number & Requisições por segundo (req/s) \\
+\midrule
+errorRate & Number & Taxa de erro em porcentagem \\
+\midrule
+histogram & Array & Array de bins com ranges e counts \\
+\midrule
+histogram[].range & String & Range do bin (ex: "0-10ms") \\
+\midrule
+histogram[].count & Number & Número de requisições no bin \\
+\midrule
+statusCodes & Object & Mapa de status codes para counts \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Estrutura da API REST}
+\label{subsec:estrutura-api-rest}
+
+A API REST do WSPA expõe três recursos principais acessíveis através de endpoints HTTP padronizados seguindo convenções RESTful. Esta subseção documenta todos os endpoints disponíveis, seus parâmetros, payloads esperados e respostas retornadas.
+
+\subsubsection{Recurso: Benchmarks}
+
+A \autoref{fig:api-benchmarks} ilustra os endpoints do recurso \texttt{/benchmarks} e suas operações suportadas.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{diagrams/05a_api_benchmarks.svg}
+\caption{Endpoints do recurso /benchmarks}
+\label{fig:api-benchmarks}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+A \autoref{tab:endpoints-benchmarks} detalha todos os endpoints do recurso benchmarks.
+
+\begin{table}[htb]
+\centering
+\caption{Endpoints do recurso /benchmarks}
+\label{tab:endpoints-benchmarks}
+\begin{tabular}{p{2cm}p{4.5cm}p{5cm}}
+\toprule
+\textbf{Método} & \textbf{Endpoint} & \textbf{Descrição} \\
+\midrule
+POST & \texttt{/benchmarks} & Cria nova configuração de benchmark. Payload: \texttt{\{name, description, loadProfile\}}. Retorna: 201 + benchmark criado ou 400 se validação falhar. \\
+\midrule
+GET & \texttt{/benchmarks} & Lista todas as configurações cadastradas. Query params opcionais: \texttt{?limit=10\&offset=0}. Retorna: 200 + array de benchmarks. \\
+\midrule
+GET & \texttt{/benchmarks/:id} & Busca benchmark por ID. Retorna: 200 + benchmark ou 404 se não encontrado. \\
+\midrule
+PUT & \texttt{/benchmarks/:id} & Atualiza benchmark existente. Payload: campos a atualizar. Retorna: 200 + benchmark atualizado ou 404/400. \\
+\midrule
+DELETE & \texttt{/benchmarks/:id} & Exclui benchmark. Verifica se não há test runs ativos (RN-007). Retorna: 204 ou 404/400. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Recurso: Servers}
+
+A \autoref{fig:api-servers} ilustra os endpoints do recurso \texttt{/servers} e suas operações suportadas.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{diagrams/05b_api_servers.svg}
+\caption{Endpoints do recurso /servers}
+\label{fig:api-servers}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+A \autoref{tab:endpoints-servers} detalha todos os endpoints do recurso servers.
+
+\begin{table}[htb]
+\centering
+\caption{Endpoints do recurso /servers}
+\label{tab:endpoints-servers}
+\begin{tabular}{p{2cm}p{4.5cm}p{5cm}}
+\toprule
+\textbf{Método} & \textbf{Endpoint} & \textbf{Descrição} \\
+\midrule
+POST & \texttt{/servers} & Cria nova configuração de servidor. Payload: \texttt{\{name, description, dockerImage, targetPath, containerOptions\}}. Retorna: 201 + servidor criado ou 400. \\
+\midrule
+GET & \texttt{/servers} & Lista todas as configurações cadastradas. Query params opcionais: \texttt{?limit=10\&offset=0}. Retorna: 200 + array de servidores. \\
+\midrule
+GET & \texttt{/servers/:id} & Busca servidor por ID. Retorna: 200 + servidor ou 404 se não encontrado. \\
+\midrule
+PUT & \texttt{/servers/:id} & Atualiza servidor existente. Payload: campos a atualizar. Retorna: 200 + servidor atualizado ou 404/400. \\
+\midrule
+DELETE & \texttt{/servers/:id} & Exclui servidor. Verifica se não há test runs ativos (RN-008). Retorna: 204 ou 404/400. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Recurso: Test Runs}
+
+A \autoref{fig:api-testruns} ilustra os endpoints do recurso \texttt{/test-runs} e suas operações suportadas.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{diagrams/05c_api_testruns.svg}
+\caption{Endpoints do recurso /test-runs}
+\label{fig:api-testruns}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+A \autoref{tab:endpoints-testruns} detalha todos os endpoints do recurso test runs.
+
+\begin{table}[htb]
+\centering
+\caption{Endpoints do recurso /test-runs}
+\label{tab:endpoints-testruns}
+\begin{tabular}{p{2.2cm}p{4.5cm}p{4.8cm}}
+\toprule
+\textbf{Método} & \textbf{Endpoint} & \textbf{Descrição} \\
+\midrule
+POST & \texttt{/test-runs} & Inicia novo test run. Payload: \texttt{\{benchmarkId, serverId\}}. Verifica limite de 3 ativos (RN-005). Retorna: 201 + test run ou 429/400. \\
+\midrule
+GET & \texttt{/test-runs} & Lista test runs. Query params: \texttt{?status=RUNNING\&benchmarkId=xxx\&serverId=yyy\&limit=10\&offset=0}. Retorna: 200 + array. \\
+\midrule
+GET & \texttt{/test-runs/:id} & Busca test run por ID. Retorna: 200 + test run com métricas (se disponíveis) ou 404. \\
+\midrule
+GET & \texttt{/test-runs/:id /metrics} & Consulta métricas em tempo real de test run ativo. Retorna: 200 + métricas parciais ou 404. \\
+\midrule
+PATCH & \texttt{/test-runs/:id /cancel} & Cancela test run ativo. Para e remove contêiner, atualiza status para CANCELLED. Retorna: 200 ou 404/400. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Respostas de Erro Padronizadas}
+
+Todos os endpoints seguem formato padronizado para respostas de erro, facilitando tratamento no frontend:
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{images/error-message-template.svg}
+\caption{Formato padronizado para respostas de erro}
+\label{fig:error-message-template}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+Códigos de erro comuns: \texttt{VALIDATION\_ERROR} (400), \texttt{NOT\_FOUND} (404), \texttt{TOO\_MANY\_REQUESTS} (429), \texttt{INTERNAL\_ERROR} (500).
+
+% -----------------------------------------------------------------------------
+\subsection{Arquitetura de Serviços do Backend}
+\label{subsec:arquitetura-servicos-backend}
+
+A \autoref{fig:componentes-backend} ilustra a arquitetura interna do backend, destacando os seis serviços principais e suas dependências.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/06_componentes_backend.svg}
+\caption{Diagrama de componentes internos do backend}
+\label{fig:componentes-backend}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O backend é organizado em seis serviços especializados que implementam o padrão de separação de responsabilidades (Single Responsibility Principle). Cada serviço possui interface bem definida e pode ser testado isoladamente através de mocks de dependências.
+
+\subsubsection{BenchmarkService}
+
+\textbf{Responsabilidades}: O BenchmarkService gerencia o ciclo de vida completo de configurações de benchmark através de operações CRUD (Create, Read, Update, Delete), validando unicidade de nomes de benchmark para prevenir duplicatas conforme regra de negócio RN-001, validando consistência de perfis de carga para garantir que duração (RN-003) e concorrência (RN-004) estejam dentro dos limites especificados, e validando existência de scripts Playwright no sistema de arquivos para testes customizados conforme RF-009, assegurando que configurações persistidas sejam sempre válidas e executáveis.
+
+\textbf{Dependências}: PrismaClient para acesso ao banco de dados.
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{create(data: CreateBenchmarkInput): Promise<Benchmark>}
+    \item \texttt{findAll(options?: PaginationOptions): Promise<Benchmark[]>}
+    \item \texttt{findById(id: string): Promise<Benchmark | null>}
+    \item \texttt{update(id: string, data: UpdateBenchmarkInput): Promise<Benchmark>}
+    \item \texttt{delete(id: string): Promise<void>}
+\end{itemize}
+
+\subsubsection{ServerService}
+
+\textbf{Responsabilidades}: O ServerService gerencia o ciclo de vida completo de configurações de servidor através de operações CRUD, validando unicidade de nomes de servidor para prevenir duplicatas conforme regra de negócio RN-002, validando formato de imagens Docker para garantir conformidade com convenção registro/imagem:tag conforme RF-016, e validando paths HTTP de target para assegurar que comecem com barra e representem caminhos válidos conforme RF-017, mantendo integridade referencial e consistência das configurações persistidas.
+
+\textbf{Dependências}: PrismaClient para acesso ao banco de dados.
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{create(data: CreateServerInput): Promise<Server>}
+    \item \texttt{findAll(options?: PaginationOptions): Promise<Server[]>}
+    \item \texttt{findById(id: string): Promise<Server | null>}
+    \item \texttt{update(id: string, data: UpdateServerInput): Promise<Server>}
+    \item \texttt{delete(id: string): Promise<void>}
+\end{itemize}
+
+\subsubsection{TestRunService}
+
+\textbf{Responsabilidades}: O TestRunService atua como orquestrador central que coordena o fluxo completo de execução de test run desde validação inicial até cleanup final (RF-018 a RF-030), validando limite de 3 test runs simultâneos antes de aceitar novas execuções conforme RN-005, coordenando DockerService para gerenciamento de contêineres, TestExecutorService para execução de carga e MetricsService para cálculo de estatísticas, gerenciando transições de status através da máquina de estados PENDING → RUNNING → COMPLETED/FAILED com persistência de timestamps em cada transição, implementando cleanup automático de recursos Docker em caso de falha para prevenir vazamento de contêineres conforme RNF-006, fornecendo métricas em tempo real via cache in-memory que é consultado por polling do frontend (RF-031 a RF-034), e permitindo cancelamento gracioso de test runs ativos com parada de contêiner e atualização de status conforme RF-043.
+
+\textbf{Dependências}: PrismaClient, DockerService, TestExecutorService, MetricsService.
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{create(benchmarkId: string, serverId: string): Promise<TestRun>}
+    \item \texttt{findAll(filters?: TestRunFilters): Promise<TestRun[]>}
+    \item \texttt{findById(id: string): Promise<TestRun | null>}
+    \item \texttt{getCurrentMetrics(id: string): Promise<CurrentMetrics>}
+    \item \texttt{cancel(id: string): Promise<TestRun>}
+\end{itemize}
+
+\subsubsection{DockerService}
+
+\textbf{Responsabilidades}: O DockerService abstrai interações com Docker Engine através da biblioteca Dockerode fornecendo interface simplificada de alto nível, realizando pull de imagens Docker do registry quando não disponíveis localmente conforme RF-022, criando contêineres com configuração parametrizada, iniciando-os, parando-os e removendo-os ao final dos testes (RF-023, RF-029), executando health checks com polling periódico e timeout de 30 segundos para garantir que servidor esteja pronto antes de iniciar carga (RF-024, RN-009), mapeando portas dinamicamente no range 32768-65535 para evitar conflitos entre testes simultâneos conforme RN-017, aplicando limites de recursos (CPU cores e memória RAM) através de cgroups conforme especificado em containerOptions, e nomeando contêineres com padrão rastreável \texttt{wspa-test-<testRunId>} para facilitar debugging e monitoramento conforme RN-016.
+
+\textbf{Dependências}: Dockerode (biblioteca cliente Docker).
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{pullImage(imageName: string): Promise<void>}
+    \item \texttt{createContainer(config: ContainerConfig): Promise<string>}
+    \item \texttt{startContainer(containerId: string): Promise<void>}
+    \item \texttt{healthCheck(containerId: string, targetPath: string): Promise<string>}
+    \item \texttt{stopContainer(containerId: string): Promise<void>}
+    \item \texttt{removeContainer(containerId: string): Promise<void>}
+\end{itemize}
+
+\subsubsection{TestExecutorService}
+
+\textbf{Responsabilidades}: O TestExecutorService executa testes de carga propriamente ditos, implementando testes do tipo SIMPLE através de requisições HTTP concorrentes usando Bun fetch nativo conforme RF-026, executando testes do tipo CUSTOM através de scripts Playwright que simulam fluxos complexos de usuário conforme RF-027, coletando com precisão de milissegundos response times, status codes HTTP e timestamps de cada requisição executada conforme RF-028, implementando concorrência configurável entre 1 e 100 requisições simultâneas através de Promises paralelizadas ou workers Playwright, respeitando rigorosamente a duração configurada entre 10 e 300 segundos com verificação contínua de tempo decorrido, e garantindo overhead de medição inferior a 5\% através de instrumentação mínima e uso de timers de alta precisão nativos do Bun conforme RNF-001.
+
+\textbf{Dependências}: Playwright (para testes customizados).
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{executeSimpleTest(config: SimpleTestConfig): Promise<RawMetrics>}
+    \item \texttt{executeCustomTest(config: CustomTestConfig): Promise<RawMetrics>}
+\end{itemize}
+
+\subsubsection{MetricsService}
+
+\textbf{Responsabilidades}: O MetricsService calcula estatísticas descritivas — incluindo mínimo, máximo e média — sobre arrays de response times coletados conforme RF-035, calcula percentis p50 (mediana), p95 e p99 utilizando especificamente o método de interpolação R-7 de Hyndman e Fan amplamente adotado em ferramentas estatísticas conforme RF-036 e RN-011, gera histogramas de distribuição com bins logarítmicos (0-10ms, 10-50ms, 50-100ms, 100-500ms, 500ms-1s, 1s+) que facilitam visualização de distribuições assimétricas conforme RF-037 e RN-012, agrega contagens de status codes HTTP agrupando por código (200, 404, 500, etc.) conforme RF-038, calcula throughput dividindo número total de requisições por duração em segundos e error rate como porcentagem de requisições falhadas conforme RF-039 e RF-040, e mantém precisão de 1 milissegundo em todos os cálculos de response time através de aritmética de inteiros em milissegundos conforme RN-010.
+
+\textbf{Dependências}: Nenhuma (função pura que recebe dados brutos e retorna métricas calculadas).
+
+\textbf{Interface principal}:
+\begin{itemize}
+    \item \texttt{calculateMetrics(rawData: RawMetrics): Promise<PerformanceMetrics>}
+    \item \texttt{calculatePercentile(values: number[], percentile: number): number}
+    \item \texttt{generateHistogram(responseTimes: number[]): HistogramBin[]}
+\end{itemize}
+
+\subsubsection{Padrões de Design Aplicados}
+
+A arquitetura de serviços aplica sistematicamente padrões de design consolidados que promovem manutenibilidade, testabilidade e extensibilidade. O padrão Dependency Injection é implementado com serviços recebendo todas as dependências via construtor, facilitando testes unitários através de mocks e implementando inversão de controle conforme princípios SOLID de \citeonline{martin2017clean}. O Repository Pattern é aplicado com PrismaClient atuando como repository que encapsula todo o acesso a dados, isolando completamente a camada de persistência e permitindo futura substituição de SQLite por outro banco de dados sem impactar serviços. O Service Layer Pattern concentra toda a lógica de negócio em serviços especializados completamente separados dos controllers HTTP, garantindo que regras de domínio sejam testáveis independentemente de detalhes de protocolo. O Orchestrator Pattern é exemplificado pelo TestRunService que atua como orquestrador coordenando múltiplos serviços especializados em workflow complexo com múltiplas etapas e tratamento de falhas. O Facade Pattern é aplicado no DockerService que fornece interface simplificada e de alto nível sobre a API complexa e detalhada do Dockerode, abstraindo detalhes de implementação de contêineres e expondo apenas operações essenciais ao domínio de benchmarking. O Strategy Pattern é implementado no TestExecutorService que seleciona dinamicamente estratégia de execução — SIMPLE usando Bun fetch ou CUSTOM usando Playwright — baseado em \texttt{loadProfile.testType}, permitindo extensão futura com novos tipos de teste sem modificar código existente \cite{gamma1994design}.
+
+Esta arquitetura modular garante manutenibilidade, testabilidade e extensibilidade do backend, cumprindo o Princípio II da constituição do projeto (Separação de Responsabilidades) e facilitando evolução futura do sistema.
+
+% =============================================================================
+\section{Documentação do Frontend (Dashboard Web)}
+\label{sec:frontend}
+
+O frontend do sistema WSPA é uma Single Page Application (SPA) construída com React 19, Vite, TanStack Router e TanStack Query que fornece interface gráfica completa para todas as funcionalidades do sistema. Esta seção documenta os requisitos funcionais específicos do dashboard, a arquitetura de componentes, a estrutura de rotas e as estratégias de polling e cache que garantem experiência de usuário fluida e responsiva.
+
+% -----------------------------------------------------------------------------
+\subsection{Visão Geral do Frontend}
+\label{subsec:visao-geral-frontend}
+
+O dashboard web é organizado em cinco páginas principais acessíveis através de navegação lateral persistente que facilita transições rápidas entre funcionalidades. A página Home/Dashboard fornece visão geral do sistema exibindo estatísticas agregadas de uso — como número total de benchmarks configurados, servidores registrados e testes executados — além de listagem de test runs recentes para acesso rápido a execuções recentes. A página Benchmarks permite listagem paginada de todas as configurações de benchmark com busca e ordenação, criação de novos benchmarks através de formulário validado, edição de benchmarks existentes e exclusão de configurações não utilizadas em test runs ativos. A página Servers oferece funcionalidades equivalentes para configurações de servidor, incluindo listagem, criação, edição e exclusão com validações apropriadas. A página Test Runs apresenta listagem completa de execuções de teste com filtros por status (PENDING, RUNNING, COMPLETED, FAILED, CANCELLED), benchmark e servidor, visualização resumida de resultados e botão para inicializar novos testes selecionando combinação de benchmark e servidor. A página Test Run Details, acessada via navegação de test runs individuais, fornece visualização detalhada de execução específica com monitoramento em tempo real de métricas parciais durante execução (requisições executadas, tempo decorrido, estimativa de conclusão) e visualização completa de resultados finais após conclusão incluindo gráficos de distribuição e estatísticas consolidadas \cite{react2024}.
+
+A interface segue princípios de design responsivo, adaptando-se a viewports de 1280px+ (desktop), garantindo usabilidade em monitores de diferentes tamanhos. O sistema de design utiliza componentes shadcn/ui baseados em Radix UI, garantindo acessibilidade WCAG 2.1 AA nativa. A paleta de cores suporta tema claro e escuro, alternados via preferência do navegador ou toggle manual.
+
+A comunicação com o backend ocorre exclusivamente via API REST, com TanStack Query gerenciando cache, invalidação automática e retry de requisições falhadas. O estado global é mínimo, concentrando-se em preferências de UI persistidas em LocalStorage (tema, filtros, paginação). O estado de servidor (benchmarks, servers, test runs) é gerenciado pelo TanStack Query, eliminando necessidade de store global como Redux ou Zustand.
+
+% -----------------------------------------------------------------------------
+\subsection{Requisitos Funcionais do Frontend}
+\label{subsec:requisitos-funcionais-frontend}
+
+Os requisitos funcionais do frontend estão organizados em sete categorias principais correspondentes às funcionalidades expostas no dashboard. Cada requisito é identificado por código único (RFF-XXX) para diferenciá-los dos requisitos de backend.
+
+\subsubsection{Navegação e Layout}
+
+A \autoref{tab:rff-navegacao} apresenta os requisitos relacionados à navegação e estrutura de layout.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Navegação e Layout}
+\label{tab:rff-navegacao}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-001 & O dashboard deve exibir barra de navegação lateral persistente com links para Home, Benchmarks, Servers e Test Runs. \\
+\midrule
+RFF-002 & O dashboard deve destacar visualmente a página atual na barra de navegação. \\
+\midrule
+RFF-003 & O dashboard deve exibir breadcrumb na parte superior indicando caminho de navegação atual. \\
+\midrule
+RFF-004 & O dashboard deve permitir alternância entre tema claro e escuro através de toggle acessível no header. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Gerenciamento de Benchmarks}
+
+A \autoref{tab:rff-benchmarks} apresenta os requisitos relacionados à interface de gerenciamento de benchmarks.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Gerenciamento de Benchmarks}
+\label{tab:rff-benchmarks}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-005 & O dashboard deve exibir lista paginada de benchmarks com nome, descrição, tipo de teste e ações (editar, excluir). \\
+\midrule
+RFF-006 & O dashboard deve fornecer formulário para criação de benchmark com validação client-side de campos obrigatórios (nome, duration, concurrency). \\
+\midrule
+RFF-007 & O dashboard deve validar que duration está entre 10-300 segundos antes de submeter. \\
+\midrule
+RFF-008 & O dashboard deve validar que concurrency está entre 1-100 antes de submeter. \\
+\midrule
+RFF-009 & O dashboard deve exibir campo adicional para scriptPath quando tipo de teste for CUSTOM. \\
+\midrule
+RFF-010 & O dashboard deve permitir edição de benchmark existente através de modal ou página dedicada. \\
+\midrule
+RFF-011 & O dashboard deve solicitar confirmação antes de excluir benchmark. \\
+\midrule
+RFF-012 & O dashboard deve exibir mensagem de erro se tentativa de exclusão falhar devido a test runs ativos. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Gerenciamento de Servidores}
+
+A \autoref{tab:rff-servidores} apresenta os requisitos relacionados à interface de gerenciamento de servidores.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Gerenciamento de Servidores}
+\label{tab:rff-servidores}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-013 & O dashboard deve exibir lista paginada de servidores com nome, imagem Docker, target path e ações. \\
+\midrule
+RFF-014 & O dashboard deve fornecer formulário para criação de servidor com validação de campos obrigatórios (nome, dockerImage, targetPath). \\
+\midrule
+RFF-015 & O dashboard deve validar formato de dockerImage (deve conter : separando nome e tag). \\
+\midrule
+RFF-016 & O dashboard deve validar que targetPath começa com barra (/). \\
+\midrule
+RFF-017 & O dashboard deve permitir configuração opcional de containerOptions (cpus, memory, env). \\
+\midrule
+RFF-018 & O dashboard deve permitir edição de servidor existente. \\
+\midrule
+RFF-019 & O dashboard deve solicitar confirmação antes de excluir servidor. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Inicialização de Test Runs}
+
+A \autoref{tab:rff-inicializacao} apresenta os requisitos relacionados à inicialização de novos test runs.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Inicialização de Test Runs}
+\label{tab:rff-inicializacao}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-020 & O dashboard deve fornecer interface para iniciar test run selecionando benchmark e servidor através de dropdowns ou cards. \\
+\midrule
+RFF-021 & O dashboard deve exibir informações resumidas do benchmark e servidor selecionados antes de confirmar inicialização. \\
+\midrule
+RFF-022 & O dashboard deve desabilitar botão de inicialização e exibir loading spinner enquanto test run está sendo criado. \\
+\midrule
+RFF-023 & O dashboard deve redirecionar automaticamente para página de detalhes do test run após criação bem-sucedida. \\
+\midrule
+RFF-024 & O dashboard deve exibir mensagem de erro específica caso limite de 3 test runs simultâneos seja atingido (erro 429). \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Listagem e Filtragem de Test Runs}
+
+A \autoref{tab:rff-listagem} apresenta os requisitos relacionados à listagem e filtragem de test runs.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Listagem e Filtragem}
+\label{tab:rff-listagem}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-025 & O dashboard deve exibir lista paginada de test runs ordenados por data (mais recentes primeiro). \\
+\midrule
+RFF-026 & O dashboard deve permitir filtrar test runs por status através de dropdown ou tabs (ALL, PENDING, RUNNING, COMPLETED, FAILED, CANCELLED). \\
+\midrule
+RFF-027 & O dashboard deve permitir filtrar test runs por benchmark através de dropdown. \\
+\midrule
+RFF-028 & O dashboard deve permitir filtrar test runs por servidor através de dropdown. \\
+\midrule
+RFF-029 & O dashboard deve exibir badges coloridos indicando status de cada test run (verde=COMPLETED, azul=RUNNING, amarelo=PENDING, vermelho=FAILED, cinza=CANCELLED). \\
+\midrule
+RFF-030 & O dashboard deve persistir filtros aplicados em LocalStorage para manter preferências entre sessões. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Monitoramento em Tempo Real}
+
+A \autoref{tab:rff-monitoramento} apresenta os requisitos relacionados ao monitoramento de test runs ativos.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Monitoramento em Tempo Real}
+\label{tab:rff-monitoramento}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-031 & O dashboard deve iniciar polling automático a cada 2 segundos ao acessar página de test run com status RUNNING ou PENDING. \\
+\midrule
+RFF-032 & O dashboard deve exibir barra de progresso animada indicando percentual de conclusão baseado em elapsedTime / duration. \\
+\midrule
+RFF-033 & O dashboard deve exibir métricas parciais em cards: Total Requests, Successful Requests, Failed Requests, Avg Response Time. \\
+\midrule
+RFF-034 & O dashboard deve exibir tempo decorrido formatado (MM:SS). \\
+\midrule
+RFF-035 & O dashboard deve exibir tempo restante estimado formatado (MM:SS). \\
+\midrule
+RFF-036 & O dashboard deve interromper polling automaticamente quando status mudar para terminal (COMPLETED, FAILED, CANCELLED). \\
+\midrule
+RFF-037 & O dashboard deve exibir indicador visual de conexão (badge verde=conectado, amarelo=reconectando, vermelho=desconectado). \\
+\midrule
+RFF-038 & O dashboard deve fornecer botão para cancelar test run ativo com confirmação obrigatória. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+\subsubsection{Visualização de Resultados}
+
+A \autoref{tab:rff-resultados} apresenta os requisitos relacionados à visualização de resultados de test runs completados.
+
+\begin{table}[h]
+\centering
+\caption{Requisitos funcionais - Visualização de Resultados}
+\label{tab:rff-resultados}
+\begin{tabular}{p{1.5cm}p{9.5cm}}
+\toprule
+\textbf{ID} & \textbf{Descrição} \\
+\midrule
+RFF-039 & O dashboard deve exibir todas as métricas finais em cards organizados: Total Requests, Success Rate, Error Rate, Throughput (req/s). \\
+\midrule
+RFF-040 & O dashboard deve exibir estatísticas de response time: Min, Max, Avg, p50, p95, p99. \\
+\midrule
+RFF-041 & O dashboard deve renderizar gráfico de barras (histograma) mostrando distribuição de response times usando Recharts. \\
+\midrule
+RFF-042 & O dashboard deve exibir tabela com contagens de status codes HTTP retornados. \\
+\midrule
+RFF-043 & O dashboard deve exibir timestamps formatados de início e fim do teste. \\
+\midrule
+RFF-044 & O dashboard deve fornecer botão para retornar à listagem de test runs. \\
+\midrule
+RFF-045 & Para test runs com status FAILED, o dashboard deve exibir mensagem de erro em alert destacado. \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Arquitetura de Componentes}
+\label{subsec:arquitetura-componentes}
+
+A arquitetura de componentes do frontend segue padrões modernos de desenvolvimento React, organizando a interface em componentes reutilizáveis, hooks customizados para lógica compartilhada e uma estrutura de rotas file-based gerenciada pelo TanStack Router. Esta subseção documenta os 15 componentes principais, os 4 hooks customizados e a estrutura de rotas do dashboard.
+
+\subsubsection{Componentes Principais}
+
+\paragraph{Layout e Navegação}
+
+O subsistema de layout e navegação é composto por quatro componentes principais que estruturam a interface do dashboard. O componente AppLayout atua como raiz da aplicação renderizando sidebar de navegação, header superior e outlet do TanStack Router onde páginas filhas são montadas dinamicamente, além de gerenciar globalmente o estado de tema (light/dark) que é persistido em LocalStorage para manter preferência entre sessões. A Sidebar implementa barra de navegação lateral persistente contendo links para as páginas principais — Home, Benchmarks, Servers e Test Runs — destacando visualmente a rota ativa através do hook \texttt{useMatchRoute} do TanStack Router que detecta correspondência entre URL atual e rotas disponíveis. O Header fornece barra superior consolidando breadcrumb de navegação hierárquica, toggle interativo para alternância de tema e indicador visual de conexão com API que alerta usuário sobre problemas de comunicação com backend. O componente Breadcrumb constrói e exibe dinamicamente o caminho de navegação hierárquico a partir da rota atual, permitindo navegação rápida para níveis superiores da hierarquia de páginas \cite{tanstack_router2024}.
+
+\paragraph{Gerenciamento de Benchmarks}
+
+O subsistema de gerenciamento de benchmarks implementa três componentes especializados que encapsulam operações CRUD. O componente BenchmarkList renderiza lista paginada de benchmarks cadastrados incluindo botões de ação para edição e exclusão, utilizando TanStack Query para gerenciamento de cache e invalidação automática após mutations que garantem sincronização imediata entre UI e estado do servidor. O BenchmarkForm implementa formulário controlado React para criação e edição de benchmarks com validação client-side rigorosa através de schemas Zod, exibindo campos condicionais dinamicamente baseado no testType selecionado — por exemplo, campo scriptPath aparece apenas quando tipo CUSTOM é escolhido. O BenchmarkCard fornece representação visual compacta de configuração de benchmark em formato de card, exibindo informações essenciais como nome, tipo de teste, duração em segundos e nível de concorrência de forma escaneável para listagens e seleções \cite{tanstack_query2024}.
+
+\paragraph{Gerenciamento de Servidores}
+
+O subsistema de gerenciamento de servidores replica a estrutura de componentes de benchmarks adaptada ao domínio de configurações de servidor. O componente ServerList implementa lista paginada de servidores cadastrados com ações de edição e exclusão, mantendo estrutura similar a BenchmarkList para consistência de interface e padrões de interação previsíveis. O ServerForm fornece formulário controlado para criação e edição de servidores incluindo validações específicas do domínio — formato de imagem Docker seguindo convenção registro/imagem:tag e target path iniciando com barra — garantindo que apenas configurações válidas sejam submetidas ao backend. O ServerCard exibe configuração de servidor em formato compacto incluindo nome, imagem Docker utilizada e limites de recursos (CPU cores e memória RAM), facilitando identificação rápida em listagens e processos de seleção \cite{shadcnui2024}.
+
+\paragraph{Test Runs}
+
+O subsistema de test runs implementa cinco componentes que gerenciam o ciclo de vida completo de execuções de testes desde inicialização até visualização de resultados. O componente TestRunList renderiza lista paginada e filtrável de test runs com filtros por status, benchmark e servidor que são sincronizados bidirecionalmente com URL query params através do TanStack Router — permitindo compartilhamento de views filtradas via URL — e persistidos em LocalStorage para manter preferências de filtro entre sessões. O TestRunCard fornece representação compacta de test run individual incluindo badge de status colorido codificado semanticamente (verde para COMPLETED, amarelo para RUNNING, vermelho para FAILED), informações de benchmark e servidor utilizados, e botão para navegação à página de detalhes. O StartTestRunDialog implementa modal interativo para inicialização de novos test runs permitindo seleção de benchmark e servidor através de dropdowns com busca, exibindo preview consolidado das configurações selecionadas antes de confirmação para prevenir execuções acidentais com configuração incorreta. O componente TestRunDetails implementa lógica condicional complexa renderizando duas views mutuamente exclusivas: monitoramento em tempo real com polling ativo para test runs com status RUNNING ou PENDING, e visualização completa de resultados finais com gráficos e estatísticas para test runs com status terminal (COMPLETED, FAILED, CANCELLED). O subcomponente RealTimeMetrics, especializado em monitoramento ativo, exibe métricas parciais atualizadas continuamente — incluindo requisições executadas, média de response time parcial, tempo decorrido e estimativa de conclusão — renderiza barra de progresso animada indicando percentual concluído, e fornece botão de cancelamento que permite interrupção graceful de teste em andamento, utilizando o hook customizado \texttt{useRealTimeMetrics} que encapsula lógica de polling a cada 2 segundos e desativação automática quando status torna-se terminal \cite{react2024}.
+
+\paragraph{Visualização}
+
+O subsistema de visualização fornece componente especializado para apresentação gráfica de métricas de performance. O componente MetricsHistogram renderiza histograma de distribuição de response times utilizando BarChart da biblioteca Recharts, recebendo dados estruturados no formato \texttt{\{range: string, count: number\}[]} onde cada objeto representa um bin logarítmico (como "0-10ms", "10-50ms") e sua respectiva contagem de requisições, permitindo visualização intuitiva da distribuição assimétrica característica de response times web através de escala logarítmica que enfatiza variações em tempos baixos sem comprimir excessivamente outliers de alta latência \cite{recharts2024}.
+
+\subsubsection{Hooks Customizados}
+
+O dashboard implementa quatro hooks customizados que encapsulam lógica complexa de integração com API:
+
+\paragraph{useRealTimeMetrics}
+
+\textbf{Propósito}: Implementar polling automático a cada 2 segundos para métricas de test run ativo.
+
+\textbf{Parâmetros}: \texttt{testRunId: string}
+
+\textbf{Retorno}: \texttt{\{data: CurrentMetrics, isPolling: boolean, error: Error\}}
+
+\textbf{Comportamento}: O hook utiliza \texttt{useQuery} do TanStack Query configurado com \texttt{refetchInterval: 2000} para polling automático a cada 2 segundos, monitora continuamente o campo \texttt{status} presente na resposta, e quando detecta transição para status terminal (COMPLETED, FAILED ou CANCELLED) automaticamente desabilita polling configurando \texttt{enabled: false} para economizar recursos e evitar requisições desnecessárias. Implementa estratégia de retry exponencial com intervalos crescentes (1s, 2s, 4s, 8s, até máximo de 16s) para recuperação resiliente de falhas transitórias de rede, e invalida proativamente o cache de test run na listagem após conclusão para garantir que dados atualizados sejam refletidos imediatamente quando usuário navega de volta à lista \cite{tanstack_query2024}.
+
+\paragraph{useBenchmarks}
+
+\textbf{Propósito}: Gerenciar estado de benchmarks com mutations para CRUD.
+
+\textbf{Parâmetros}: \texttt{filters?: \{limit?: number, offset?: number\}}
+
+\textbf{Retorno}: \texttt{\{benchmarks: Benchmark[], createBenchmark, updateBenchmark, deleteBenchmark, isLoading, error\}}
+
+\textbf{Comportamento}: O hook encapsula \texttt{useQuery} para operações de leitura (listagem paginada) e múltiplos \texttt{useMutation} para operações de escrita (create, update, delete), invalida automaticamente a query de listagem após mutations bem-sucedidas garantindo que UI reflita estado atualizado do servidor sem necessidade de recarga manual, e implementa optimistic updates que atualizam imediatamente a interface antes de confirmação do servidor para melhorar percepção de responsividade, revertendo mudanças automaticamente caso mutation falhe \cite{tanstack_query2024}.
+
+\paragraph{useServers}
+
+\textbf{Propósito}: Gerenciar estado de servidores. Estrutura idêntica a \texttt{useBenchmarks}.
+
+\textbf{Parâmetros}: \texttt{filters?: \{limit?: number, offset?: number\}}
+
+\textbf{Retorno}: \texttt{\{servers: Server[], createServer, updateServer, deleteServer, isLoading, error\}}
+
+\paragraph{useTestRuns}
+
+\textbf{Propósito}: Gerenciar estado de test runs com filtros sincronizados com URL.
+
+\textbf{Parâmetros}: \texttt{filters?: \{status?: TestRunStatus, benchmarkId?: string, serverId?: string\}}
+
+\textbf{Retorno}: \texttt{\{testRuns: TestRun[], startTestRun, cancelTestRun, isLoading, error\}}
+
+\textbf{Comportamento}: O hook sincroniza filtros bidirecionalmente com URL query params utilizando \texttt{useSearch} do TanStack Router permitindo compartilhamento de views filtradas através de URLs, persiste filtros selecionados em LocalStorage para manter preferências do usuário entre sessões e recargas de página, implementa mutation \texttt{startTestRun} que redireciona automaticamente para página de detalhes do test run recém-criado após sucesso utilizando navegação programática do router, e implementa mutation \texttt{cancelTestRun} que solicita confirmação explícita do usuário através de dialog modal antes de executar o cancelamento para prevenir interrupções acidentais de testes em andamento \cite{tanstack_router2024}.
+
+\subsubsection{Estrutura de Rotas}
+
+O TanStack Router utiliza file-based routing onde estrutura de arquivos espelha estrutura de URLs:
+
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{images/route-layout.svg}
+\caption{estrutura de arquivos}
+\label{fig:route-layout}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+Cada arquivo de rota exporta objeto de configuração com:
+\begin{itemize}
+    \item \texttt{component}: Componente React a renderizar;
+    \item \texttt{loader}: Função async para pré-carregar dados (integrado com TanStack Query);
+    \item \texttt{validateSearch}: Schema Zod para validação de query params;
+    \item \texttt{pendingComponent}: Componente de loading exibido durante navegação/carregamento.
+\end{itemize}
+
+Esta estrutura garante code-splitting automático, carregamento lazy de rotas, type-safety completo em parâmetros e search params, e navegação sem waterfalls de requisições.
+
+% -----------------------------------------------------------------------------
+\subsection{Estratégia de Polling e Cache}
+\label{subsec:estrategia-polling-cache}
+
+O dashboard implementa estratégias sofisticadas de polling e cache para garantir dados atualizados sem sobrecarregar a API ou desperdiçar recursos de rede. Esta subseção documenta as configurações de cache diferenciadas por tipo de recurso e as otimizações implementadas para monitoramento em tempo real.
+
+\subsubsection{Configurações de Cache por Recurso}
+
+O TanStack Query permite configuração granular de cache por query. O dashboard aplica estratégias distintas baseadas na natureza de cada recurso:
+
+\paragraph{Benchmarks e Servers (Dados Configuracionais)}
+
+\textbf{Características}: Dados semi-estáticos que raramente mudam após criação.
+
+\textbf{Configuração}: O cache é configurado com \texttt{staleTime: 5 * 60 * 1000} (5 minutos) considerando dados frescos por este período sem necessidade de revalidação, \texttt{cacheTime: 10 * 60 * 1000} (10 minutos) mantendo cache em memória por 10 minutos após não ser mais observado por componentes ativos, \texttt{refetchOnWindowFocus: false} desabilitando refetch automático ao retornar à janela do navegador, e \texttt{refetchOnMount: false} evitando refetch desnecessário na montagem de componentes se dados em cache ainda estão dentro do período de freshness \cite{tanstack_query2024}.
+
+\textbf{Justificativa}: Benchmarks e servidores são configurações que usuários criam uma vez e reutilizam múltiplas vezes. Cache agressivo reduz requisições desnecessárias sem comprometer consistência.
+
+\paragraph{Test Runs Completados (Status Terminal)}
+
+\textbf{Características}: Dados imutáveis após conclusão (status COMPLETED, FAILED, CANCELLED).
+
+\textbf{Configuração}: O cache é configurado agressivamente com \texttt{staleTime: 30 * 60 * 1000} (30 minutos) considerando dados frescos por meia hora explorando imutabilidade de test runs completados, \texttt{cacheTime: 60 * 60 * 1000} (60 minutos) mantendo cache em memória por 1 hora inteira aproveitando que resultados não mudam após conclusão, \texttt{refetchOnWindowFocus: false} desabilitando refetch ao retornar à janela pois dados permanecem válidos, e \texttt{refetchInterval: false} desabilitando polling completamente já que não há atualizações a capturar \cite{tanstack_query2024}.
+
+\textbf{Justificativa}: Test runs completados são imutáveis por definição (RN-006). Uma vez carregados, podem ser cacheados agressivamente, eliminando requisições repetidas ao visualizar mesmos resultados múltiplas vezes.
+
+\paragraph{Test Runs Ativos (Status RUNNING ou PENDING)}
+
+\textbf{Características}: Dados altamente voláteis que mudam continuamente durante execução.
+
+\textbf{Configuração}: O cache é configurado para atualização contínua com \texttt{staleTime: 0} considerando dados sempre stale e necessitando revalidação imediata para capturar mudanças em tempo real, \texttt{cacheTime: 2 * 60 * 1000} (2 minutos) mantendo cache apenas brevemente pois dados tornam-se rapidamente obsoletos, \texttt{refetchInterval: 2000} (2 segundos) habilitando polling automático a cada 2 segundos para monitoramento em tempo real conforme especificado nos requisitos, \texttt{refetchOnWindowFocus: true} refazendo requisição imediatamente ao retornar à janela do navegador para capturar mudanças ocorridas enquanto usuário estava ausente, e \texttt{enabled: status === 'RUNNING' || status === 'PENDING'} desabilitando polling automaticamente quando status muda para terminal economizando recursos e evitando requisições desnecessárias \cite{tanstack_query2024}.
+
+\textbf{Justificativa}: Métricas em tempo real requerem atualização frequente. Polling a cada 2 segundos oferece bom equilíbrio entre responsividade percebida e carga no servidor.
+
+\subsubsection{Otimizações de Polling}
+
+Conforme documentado no diagrama 08b\_polling\_otimizacoes (simplificado), o sistema implementa as seguintes otimizações conceituais:
+
+\paragraph{Cache Condicional}
+
+O hook \texttt{useRealTimeMetrics} monitora campo \texttt{status} em cada resposta de polling. Quando detecta mudança para status terminal, automaticamente:
+\begin{enumerate}
+    \item Desabilita polling configurando \texttt{enabled: false};
+    \item Invalida query de test run específico para forçar refetch com métricas completas do SQLite;
+    \item Invalida query de listagem de test runs para atualizar badge de status;
+    \item Limpa cache parcial de métricas em tempo real.
+\end{enumerate}
+
+Este mecanismo garante transição suave de monitoramento em tempo real para visualização de resultados finais sem flickering ou dados inconsistentes na UI.
+
+\paragraph{Retry com Backoff Exponencial}
+
+TanStack Query está configurado globalmente com estratégia de retry exponencial para lidar com falhas transitórias de rede, realizando tentativa 1 imediatamente (0ms delay), tentativa 2 após 1 segundo de delay, tentativa 3 após 2 segundos, tentativa 4 após 4 segundos, tentativa 5 após 8 segundos, e tentativas 6 em diante após 16 segundos de delay (máximo), implementando backoff exponencial clássico que progressivamente aumenta intervalo entre tentativas \cite{tanstack_query2024}.
+
+Esta estratégia evita sobrecarga do servidor durante instabilidades temporárias e melhora resiliência da aplicação. O componente RealTimeMetrics exibe indicador visual de estado de conexão (verde=conectado, amarelo=reconectando, vermelho=desconectado) para transparência ao usuário.
+
+\paragraph{Garbage Collection Automático}
+
+O TanStack Query implementa garbage collection automático de queries não observadas. Queries que não possuem componentes observadores ativos por mais de 5 minutos são automaticamente removidas da memória, prevenindo memory leaks em sessões longas com múltiplos test runs visualizados sequencialmente.
+
+\paragraph{Invalidação Inteligente}
+
+Mutations (criar, atualizar, deletar) são configuradas para invalidar queries relacionadas de forma inteligente: a mutation \texttt{createBenchmark} invalida query \texttt{['benchmarks']} forçando refetch da listagem para exibir novo benchmark imediatamente, a mutation \texttt{startTestRun} invalida query \texttt{['testRuns']} e navega automaticamente para página de detalhes do test run recém-criado, e a mutation \texttt{cancelTestRun} invalida tanto a query do test run específico quanto a query da listagem para refletir mudança de status em ambas as views \cite{tanstack_query2024}.
+
+Esta abordagem garante que UI sempre reflete estado atualizado do servidor após operações de escrita, sem necessidade de refetch manual ou gerenciamento complexo de estado.
+
+\subsubsection{Performance e Impacto de Rede}
+
+As estratégias implementadas resultam em características de performance altamente otimizadas para ambiente local. O request overhead é menor que 5ms por requisição incluindo serialização JSON e latência localhost, demonstrando eficiência extrema na comunicação local. O bandwidth consumido por test run ativo é aproximadamente 500 bytes a cada 2 segundos transmitindo métricas parciais em JSON compacto, totalizando apenas 15KB por minuto de monitoramento ativo. A latência percebida pelo usuário é de 15-30ms em média operando exclusivamente em localhost sem latência de rede pública, proporcionando experiência extremamente responsiva. O cache hit rate é superior a 90\% para benchmarks e servidores devido a staleTime agressivo de 5 minutos, reduzindo drasticamente requisições redundantes. O máximo de requests simultâneos é calculado como 3 test runs ativos × 30 requisições por minuto = 90 req/min, permanecendo bem abaixo do limite de rate limiting de 100 req/min por IP estabelecido como requisito não-funcional de proteção \cite{tanstack_query2024}.
+
+Esta arquitetura de polling e cache cumpre o Princípio V da constituição do projeto (Consistência de Experiência de Usuário), garantindo feedback visual contínuo sem comprometer performance ou sobrecarregar infraestrutura.
+
+% =============================================================================
+\section{Fluxos de Interação do Sistema}
+\label{sec:fluxos-interacao}
+
+Esta seção documenta os dois fluxos de interação mais complexos do sistema WSPA: o fluxo completo de execução de um test run desde a inicialização até o cleanup, e o fluxo de monitoramento em tempo real que mantém o dashboard atualizado durante a execução de testes. Estes fluxos envolvem coordenação sofisticada entre múltiplos componentes (Dashboard, API, Serviços, Docker Engine) e representam os casos de uso centrais da plataforma.
+
+% -----------------------------------------------------------------------------
+\subsection{Fluxo de Execução de Teste}
+\label{subsec:fluxo-execucao-teste}
+
+O fluxo de execução de teste é o processo central do WSPA, orquestrando todas as etapas necessárias para executar um benchmark contra um servidor web containerizado e coletar métricas de desempenho. Este fluxo foi dividido em duas fases principais para melhor compreensão: Fase 1 (Setup e Preparação) e Fase 2 (Execução e Cleanup).
+
+\subsubsection{Fase 1: Setup e Preparação}
+
+A \autoref{fig:fluxo-execucao-setup} ilustra a primeira fase do fluxo de execução, desde a solicitação inicial do usuário até o contêiner Docker estar pronto para receber carga.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/07a_execucao_teste_setup.svg}
+\caption{Fluxo de execução de teste - Fase 1: Setup e preparação}
+\label{fig:fluxo-execucao-setup}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+O processo inicia quando o usuário submete formulário de inicialização de test run no dashboard, fornecendo IDs de benchmark e servidor. A sequência de passos é a seguinte:
+
+\paragraph{Passos 1-4: Validação Inicial e Criação de Registro}
+
+\begin{enumerate}
+    \item \textbf{Dashboard → API}: POST \texttt{/test-runs} com payload \texttt{\{benchmarkId, serverId\}};
+    \item \textbf{API → TestRunService}: Invocação de \texttt{create(benchmarkId, serverId)};
+    \item \textbf{TestRunService → BenchmarkService/ServerService}: Validação de existência de benchmark e servidor via \texttt{findById()};
+    \item \textbf{TestRunService}: Verificação de limite de 3 test runs simultâneos consultando SQLite para contar registros com status RUNNING ou PENDING. Se limite atingido, lança exceção que resulta em HTTP 429.
+\end{enumerate}
+
+\paragraph{Passos 5-7: Persistência e Inicialização}
+
+\begin{enumerate}
+    \item[5.] \textbf{TestRunService → SQLite}: Criação de registro de test run com status PENDING, timestamps iniciais (startTime = now, endTime = null) e referências para benchmark e servidor;
+    \item[6.] \textbf{API → Dashboard}: Resposta 201 Created com test run recém-criado;
+    \item[7.] \textbf{Dashboard}: Redirecionamento automático para \texttt{/test-runs/:id} para visualização em tempo real.
+\end{enumerate}
+
+\paragraph{Passos 8-12: Pull de Imagem Docker}
+
+\begin{enumerate}
+    \item[8.] \textbf{TestRunService → DockerService}: Invocação de \texttt{pullImage(serverConfig.dockerImage)} em background (processo assíncrono não bloqueante);
+    \item[9.] \textbf{DockerService → Docker Engine}: Requisição de pull via Dockerode API;
+    \item[10.] \textbf{Docker Engine}: Download de layers da imagem do Docker Registry (Docker Hub ou registry privado). Se imagem já existe localmente, step é pulado;
+    \item[11.] \textbf{Docker Engine → DockerService}: Confirmação de imagem disponível localmente;
+    \item[12.] \textbf{DockerService → TestRunService}: Sucesso no pull.
+\end{enumerate}
+
+Esta fase pode levar de 2 segundos (imagem em cache) até 2 minutos (primeira pull de imagem grande como nginx:latest com ~150MB). Durante este período, test run permanece com status PENDING.
+
+\paragraph{Passos 13-17: Criação e Inicialização de Contêiner}
+
+\begin{enumerate}
+    \item[13.] \textbf{TestRunService → DockerService}: Invocação de \texttt{createContainer()} com configurações do servidor incluindo limites de CPU/memória de \texttt{containerOptions};
+    \item[14.] \textbf{DockerService → Docker Engine}: Criação de contêiner via Dockerode com parâmetros: image, name (\texttt{wspa-testrun-\{id\}}), resources limits, port mappings (automático);
+    \item[15.] \textbf{Docker Engine → DockerService}: Retorno de containerId;
+    \item[16.] \textbf{DockerService → Docker Engine}: Start do contêiner via \texttt{container.start()};
+    \item[17.] \textbf{TestRunService → SQLite}: Atualização de test run com containerId para rastreabilidade.
+\end{enumerate}
+
+\paragraph{Passos 18-22: Health Check}
+
+\begin{enumerate}
+    \item[18.] \textbf{TestRunService → DockerService}: Invocação de \texttt{healthCheck(containerId, targetPath, timeout=30s)};
+    \item[19-21.] \textbf{DockerService}: Loop de polling a cada 500ms fazendo requisição HTTP GET para \texttt{http://container-ip:port/targetPath}. Aguarda até receber status 200 ou timeout de 30 segundos expirar;
+    \item[22.] \textbf{DockerService → TestRunService}: Retorno de URL final do contêiner (ex: \texttt{http://172.17.0.2:32768/}).
+\end{enumerate}
+
+Se health check falhar (timeout ou erros persistentes), test run é marcado como FAILED, contêiner é removido e fluxo é abortado.
+
+\paragraph{Passo 23: Transição para Status RUNNING}
+
+\textbf{TestRunService → SQLite}: Atualização de test run com status RUNNING, indicando que setup foi concluído com sucesso e teste de carga está prestes a iniciar.
+
+Com o contêiner healthy e acessível, o sistema está pronto para iniciar Fase 2.
+
+\subsubsection{Fase 2: Execução e Cleanup}
+
+A \autoref{fig:fluxo-execucao-run} ilustra a segunda fase do fluxo, desde o início do teste de carga até a persistência final de métricas.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/07b_execucao_teste_run.svg}
+\caption{Fluxo de execução de teste - Fase 2: Execução e cleanup}
+\label{fig:fluxo-execucao-run}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+\paragraph{Passos 24-28: Execução do Teste de Carga}
+
+\begin{enumerate}
+    \item[24.] \textbf{TestRunService → TestExecutorService}: Invocação de \texttt{executeSimpleTest()} ou \texttt{executeCustomTest()} baseado em \texttt{loadProfile.testType};
+    \item[25.] \textbf{TestExecutorService}: Para testes SIMPLE, inicialização de \texttt{loadProfile.concurrency} workers concorrentes usando Bun fetch. Cada worker executa loop de requisições HTTP GET para URL do contêiner durante \texttt{loadProfile.duration} segundos;
+    \item[26.] \textbf{TestExecutorService → Contêiner}: Envio de requisições HTTP GET concorrentes. Para concurrency=10 e duration=60s, aproximadamente 600-6000 requisições dependendo do response time do servidor;
+    \item[27.] \textbf{TestExecutorService}: Coleta de response time (em ms), status code e timestamp de cada requisição em array in-memory. Cálculo contínuo de métricas parciais (totalRequests, successfulRequests, avgResponseTime) armazenadas em cache in-memory acessível via endpoint \texttt{/test-runs/:id/metrics};
+    \item[28.] \textbf{TestExecutorService → TestRunService}: Retorno de \texttt{RawMetrics\{responseTimes: number[], statusCodes: number[], timestamps: number[]\}}.
+\end{enumerate}
+
+Para testes CUSTOM, TestExecutorService executa script Playwright especificado em \texttt{loadProfile.scriptPath}, passando URL do contêiner como argumento. Script retorna array de métricas no mesmo formato.
+
+\paragraph{Passos 29-31: Cálculo de Métricas Finais}
+
+\begin{enumerate}
+    \item[29.] \textbf{TestRunService → MetricsService}: Invocação de \texttt{calculateMetrics(rawMetrics)};
+    \item[30.] \textbf{MetricsService}: Processamento estatístico completo incluindo ordenação de response times para cálculo de percentis, cálculo de min, max e avg usando operações de agregação sobre array ordenado, cálculo de p50, p95 e p99 usando método R-7 de Hyndman-Fan com fórmula \texttt{index = (n-1) * percentile + 1} e interpolação linear entre índices adjacentes, geração de histograma com bins logarítmicos (0-10ms, 10-50ms, 50-100ms, 100-500ms, 500ms-1s, 1s+), agregação de status codes em mapa de contagem \texttt{\{200: 5432, 500: 2, ...\}}, cálculo de throughput através de \texttt{totalRequests / duration}, e cálculo de error rate como \texttt{(failedRequests / totalRequests) * 100}.
+    \item[31.] \textbf{MetricsService → TestRunService}: Retorno de \texttt{PerformanceMetrics} completo.
+\end{enumerate}
+
+\paragraph{Passos 32-37: Cleanup de Contêiner}
+
+\begin{enumerate}
+    \item[32.] \textbf{TestRunService → DockerService}: Invocação de \texttt{stopContainer(containerId)};
+    \item[33.] \textbf{DockerService → Docker Engine}: Stop graceful do contêiner (SIGTERM seguido de SIGKILL após 10s);
+    \item[34.] \textbf{TestRunService → DockerService}: Invocação de \texttt{removeContainer(containerId)};
+    \item[35.] \textbf{DockerService → Docker Engine}: Remoção completa do contêiner, liberando recursos (CPU, memória, disco);
+    \item[36.] \textbf{Docker Engine}: Confirmação de remoção;
+    \item[37.] \textbf{DockerService → TestRunService}: Confirmação de cleanup.
+\end{enumerate}
+
+Cleanup é garantido mesmo em caso de falha durante execução através de blocos try-finally no TestRunService.
+
+\paragraph{Passos 38-40: Persistência de Resultados}
+
+\begin{enumerate}
+    \item[38.] \textbf{TestRunService → SQLite}: Atualização final de test run com \texttt{status: 'COMPLETED'}, \texttt{endTime: Date.now()}, \texttt{metrics: performanceMetrics} contendo objeto JSON completo com todas as estatísticas calculadas, e \texttt{containerId: null} indicando que contêiner não existe mais após cleanup.
+    \item[39.] \textbf{TestRunService}: Remoção de métricas parciais do cache in-memory;
+    \item[40.] \textbf{TestRunService → API}: Retorno de sucesso.
+\end{enumerate}
+
+\paragraph{Tratamento de Erros}
+
+Em qualquer ponto do fluxo, erros são capturados e tratados apropriadamente de acordo com a fase onde ocorrem. Erros no pull de imagem Docker resultam em test run marcado como FAILED com errorMessage descritivo contendo detalhes do problema (imagem não encontrada, timeout de rede, permissões insuficientes), permitindo debugging rápido. Erros no health check disparam remoção imediata do contêiner defeituoso e marcação de test run como FAILED, evitando espera infinita por servidor que nunca inicializará corretamente. Erros durante execução de carga acionam cleanup garantido de contêiner através de blocos try-finally e marcação de test run como FAILED preservando métricas parciais se disponíveis, permitindo análise post-mortem de testes que falharam parcialmente através da execução. Erros durante cleanup são logados para auditoria mas não impedem conclusão do test run, pois contêineres órfãos serão posteriormente limpos por garbage collector automático do Docker ou script manual de limpeza, priorizando persistência de resultados de teste sobre perfeição de cleanup \cite{npm_dockerode2024}.
+
+Este fluxo completo leva tipicamente 30-90 segundos para testes de 60 segundos de duração (10-30s setup + 60s execução + <5s cleanup).
+
+% -----------------------------------------------------------------------------
+\subsection{Fluxo de Monitoramento em Tempo Real}
+\label{subsec:fluxo-monitoramento}
+
+O fluxo de monitoramento em tempo real permite que usuários acompanhem progresso de test runs ativos através de atualizações periódicas da interface sem necessidade de refrescar página manualmente. Este fluxo implementa polling HTTP a cada 2 segundos com otimizações para eficiência e transição suave entre estado ativo e concluído.
+
+\subsubsection{Polling Básico}
+
+A \autoref{fig:fluxo-polling-basico} ilustra o ciclo básico de polling implementado pelo dashboard.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.90\textwidth]{diagrams/08a_polling_basico.svg}
+\caption{Fluxo de monitoramento - Ciclo básico de polling}
+\label{fig:fluxo-polling-basico}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+\paragraph{Inicialização do Polling}
+
+\begin{enumerate}
+    \item \textbf{Usuário → Dashboard}: Acesso à página \texttt{/test-runs/:id};
+    \item \textbf{Dashboard}: Renderização inicial do componente TestRunDetails;
+    \item \textbf{TestRunDetails}: Invocação do hook \texttt{useRealTimeMetrics(testRunId)};
+    \item \textbf{useRealTimeMetrics}: Inicialização de \texttt{useQuery} do TanStack Query com:
+    \begin{itemize}
+        \item \texttt{queryKey: ['test-run-metrics', testRunId]};
+        \item \texttt{queryFn: () => fetch(`/test-runs/\${testRunId}/metrics`)};
+        \item \texttt{refetchInterval: 2000} (2 segundos);
+        \item \texttt{enabled: status === 'RUNNING' || status === 'PENDING'}.
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{Ciclo de Polling (a cada 2 segundos)}
+
+\begin{enumerate}
+    \item[5.] \textbf{TanStack Query}: Trigger automático de refetch após 2000ms;
+    \item[6.] \textbf{Dashboard → API}: GET \texttt{/test-runs/:id/metrics};
+    \item[7.] \textbf{API → TestRunService}: Invocação de \texttt{getCurrentMetrics(testRunId)};
+    \item[8.] \textbf{TestRunService}: Consulta ao cache in-memory para métricas parciais do test run. Cache é atualizado em tempo real pelo TestExecutorService durante execução;
+    \item[9.] \textbf{TestRunService}: Cálculo de campos derivados:
+    \begin{itemize}
+        \item \texttt{elapsedTime = Date.now() - testRun.startTime};
+        \item \texttt{estimatedCompletion = benchmark.duration - elapsedTime};
+        \item \texttt{progress = (elapsedTime / benchmark.duration) * 100}.
+    \end{itemize}
+    \item[10.] \textbf{TestRunService → API}: Retorno de \texttt{CurrentMetrics\{totalRequests, successfulRequests, failedRequests, avgResponseTime, elapsedTime, estimatedCompletion, status\}};
+    \item[11.] \textbf{API → Dashboard}: Response JSON com métricas;
+    \item[12.] \textbf{Dashboard}: Atualização de UI:
+    \begin{itemize}
+        \item Atualização de cards com métricas numéricas;
+        \item Atualização de barra de progresso para \texttt{progress\%};
+        \item Formatação de \texttt{elapsedTime} e \texttt{estimatedCompletion} como MM:SS;
+        \item Verificação de campo \texttt{status}.
+    \end{itemize}
+    \item[13.] \textbf{Dashboard}: Se \texttt{status} ainda é RUNNING ou PENDING, aguarda próximo trigger do TanStack Query em 2 segundos. Ciclo se repete.
+\end{enumerate}
+
+\paragraph{Detecção de Conclusão}
+
+Quando test run conclui (status muda para COMPLETED, FAILED ou CANCELLED):
+
+\begin{enumerate}
+    \item[14.] \textbf{Dashboard}: Hook \texttt{useRealTimeMetrics} detecta mudança de status na resposta;
+    \item[15.] \textbf{useRealTimeMetrics}: Desabilitação de polling configurando \texttt{enabled: false} no useQuery;
+    \item[16.] \textbf{Dashboard}: Invalidação da query principal do test run via \texttt{queryClient.invalidateQueries(['test-run', testRunId])};
+    \item[17.] \textbf{Dashboard → API}: Refetch automático de GET \texttt{/test-runs/:id} (endpoint completo, não metrics);
+    \item[18.] \textbf{API → TestRunService → SQLite}: Consulta de test run completo com métricas finais;
+    \item[19.] \textbf{API → Dashboard}: Retorno de test run completo com \texttt{PerformanceMetrics} final do SQLite;
+    \item[20.] \textbf{Dashboard}: Transição de UI para visualização de resultados finais, renderizando histograma com Recharts e tabelas de métricas completas.
+\end{enumerate}
+
+\subsubsection{Otimizações e Considerações}
+
+As otimizações detalhadas anteriormente no diagrama 08b (simplificado conforme preferência do usuário) são implementadas conceitualmente através de:
+
+\paragraph{Eficiência de Payload}
+
+Responses do endpoint \texttt{/metrics} são minimalistas (~500 bytes JSON):
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{images/text-metrics-response.svg}
+\caption{Exemplo de resposta do endpoint /metrics}
+\label{fig:text-metrics-response}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+Métricas completas (histograma, percentis, statusCodes) são carregadas apenas uma vez após conclusão, reduzindo bandwidth significativamente.
+
+\paragraph{Resiliência a Falhas}
+
+\begin{itemize}
+    \item \textbf{Retry automático}: TanStack Query retenta requisições falhadas com backoff exponencial;
+    \item \textbf{Indicador visual}: Badge de conexão muda de verde (sucesso) para amarelo (retrying) ou vermelho (erro persistente);
+    \item \textbf{Preservação de estado}: Dados da última resposta bem-sucedida permanecem na tela durante retries, evitando UI vazia.
+\end{itemize}
+
+\paragraph{Gerenciamento de Recursos}
+
+\begin{itemize}
+    \item \textbf{Cleanup automático}: Ao navegar para fora da página, TanStack Query automaticamente cancela polling ativo;
+    \item \textbf{Throttling}: Se múltiplas abas/janelas acessam mesmo test run, TanStack Query deduplica requisições usando mesma queryKey;
+    \item \textbf{Background refetching}: Se usuário muda de aba e retorna, polling é reiniciado imediatamente.
+\end{itemize}
+
+\paragraph{Sincronização Multi-View}
+
+Se usuário tem página de listagem (\texttt{/test-runs}) aberta simultaneamente com página de detalhes (\texttt{/test-runs/:id}):
+\begin{itemize}
+    \item Invalidação após conclusão atualiza ambas as views automaticamente;
+    \item Badge de status na listagem muda de ``RUNNING'' (azul) para ``COMPLETED'' (verde) sem reload manual;
+    \item Query cache compartilhado garante consistência entre views.
+\end{itemize}
+
+Este fluxo de monitoramento garante experiência de usuário fluida e responsiva, cumprindo requisitos RFF-031 a RFF-038 e proporcionando feedback contínuo essencial para confiança na plataforma durante testes longos (até 5 minutos).
+
+% =============================================================================
+\section{Princípios Constitucionais do Projeto}
+\label{sec:principios-constitucionais}
+
+O desenvolvimento do WSPA foi guiado por oito princípios constitucionais fundamentais que estabelecem restrições e direcionamentos arquiteturais não negociáveis. Estes princípios foram definidos no início do projeto e mantidos consistentemente ao longo de toda a implementação, garantindo coerência técnica e alinhamento com os objetivos de qualidade, confiabilidade e manutenibilidade. Esta seção documenta cada princípio, suas justificativas e como são materializados no sistema.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio I: Containerization-First Architecture}
+\label{subsec:principio-containerization}
+
+\textbf{Enunciado}: Todo servidor web testado deve executar em contêiner Docker isolado, sem exceções. Nenhum teste pode ser executado diretamente no host.
+
+\textbf{Justificativa}:
+
+Containerização é o alicerce fundamental da confiabilidade e reprodutibilidade dos benchmarks no WSPA. Servidores web executando diretamente no sistema operacional host estão sujeitos a interferências de processos concorrentes, variações de configuração do sistema, diferenças entre ambientes de desenvolvimento e produção, e acúmulo de estado entre execuções sucessivas.
+
+Ao impor execução containerizada obrigatória, o WSPA garante múltiplas propriedades essenciais para confiabilidade de benchmarks. O isolamento de recursos assegura que cada teste execute com limites rígidos de CPU, memória e I/O definidos via cgroups do kernel Linux, eliminando completamente competição por recursos com outros processos do sistema — um teste de Nginx não pode ser afetado por um processo Chrome consumindo 90\% da RAM disponível, garantindo medições consistentes independentemente de carga externa. A reprodutibilidade bitwise é alcançada através do uso de imagens Docker com tags específicas e imutáveis como \texttt{nginx:1.25.3-alpine}, garantindo que exatamente a mesma versão do software seja testada em todas as execuções independentemente de atualizações do sistema operacional host, eliminando variabilidade introduzida por diferenças de versão. O estado limpo é garantido pelo fato de cada contêiner iniciar do zero sem estado residual de execuções anteriores, eliminando completamente bugs sutis causados por arquivos de log acumulados, caches persistentes ou configurações modificadas que poderiam contaminar resultados de testes subsequentes. O isolamento de rede é implementado executando contêineres em rede bridge Docker isolada, eliminando interferência de firewalls, proxies ou políticas de rede do host que poderiam adicionar latência variável ou bloquear conexões. A portabilidade é maximizada através do ambiente containerizado que abstrai diferenças do kernel subjacente, permitindo que benchmarks executados em macOS produzam resultados comparáveis aos executados em Linux, facilitando reprodução de resultados em diferentes ambientes de desenvolvimento \cite{docker2024}.
+
+\textbf{Implementação}: Este princípio é materializado através de múltiplas camadas de enforcement arquitetural e validações. O DockerService gerencia o ciclo de vida completo de contêineres via biblioteca Dockerode, encapsulando operações de pull, criação, inicialização, health check, parada e remoção, garantindo que nenhum teste possa executar fora do ambiente containerizado. O TestRunService garante cleanup obrigatório de contêineres após conclusão independentemente de sucesso ou falha através de blocos try-finally que asseguram remoção mesmo em caso de exceções, prevenindo vazamento de recursos. Health checks com timeout de 30 segundos garantem que contêiner está funcional e respondendo a requisições HTTP antes de iniciar carga, evitando medições inválidas contra servidores não inicializados. A regra de negócio RN-016 impõe nomenclatura padronizada \texttt{wspa-testrun-\{id\}} para todos os contêineres criados, facilitando rastreabilidade e debugging através de ferramentas Docker nativas. O sistema rejeita explicitamente qualquer configuração que tente executar testes diretamente no host, lançando exceção de validação durante criação de servidor se imagem Docker não for especificada \cite{npm_dockerode2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio II: Separação de Responsabilidades}
+\label{subsec:principio-separacao}
+
+\textbf{Enunciado}: Cada componente do sistema deve ter responsabilidade única e bem definida. Dependências entre componentes devem ser explícitas via injeção de dependência.
+
+\textbf{Justificativa}:
+
+Sistemas monolíticos onde componentes assumem múltiplas responsabilidades tornam-se rapidamente não testáveis, difíceis de manter e impossíveis de evoluir sem risco de regressão. Separação clara de responsabilidades, seguindo o Single Responsibility Principle (SRP) de Robert C. Martin \cite{martin2017clean}, é essencial para sustentabilidade de projetos de médio e longo prazo.
+
+No contexto de um TCC, onde tempo de desenvolvimento é limitado e código será avaliado por qualidade arquitetural, SRP demonstra maturidade técnica e facilita compreensão do sistema por revisores.
+
+\textbf{Implementação}: Este princípio é materializado através de organização rigorosa tanto no backend quanto no frontend, garantindo que cada componente possua escopo limitado e bem definido. O backend é organizado em seis serviços especializados onde BenchmarkService dedica-se exclusivamente ao gerenciamento de configurações de benchmark sem conhecimento sobre execução de testes, ServerService gerencia exclusivamente configurações de servidor isolado de lógica de containerização, TestRunService atua como orquestrador coordenando fluxo completo de test run sem implementar diretamente operações específicas, DockerService fornece abstração pura sobre operações Docker sem conter lógica de negócio do domínio de benchmarking, TestExecutorService executa exclusivamente testes de carga sem gerenciar ciclo de vida de contêineres, e MetricsService implementa cálculos estatísticos como função matemática pura sem side effects ou acesso a infraestrutura \cite{martin2017clean}. O frontend é organizado em componentes com responsabilidades únicas onde componentes de apresentação dedicam-se exclusivamente a renderização visual sem conter lógica de negócio ou chamadas diretas a API, hooks customizados encapsulam toda a lógica de integração com API isolando componentes de detalhes de comunicação HTTP, TanStack Query gerencia exclusivamente estado de servidor eliminando necessidade de stores globais complexos como Redux ou Zustand, e formulários mantêm validação client-side separada de lógica de submissão permitindo reutilização de schemas Zod em diferentes contextos \cite{react2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio III: Type-Safety Absoluto}
+\label{subsec:principio-type-safety}
+
+\textbf{Enunciado}: Todo o código do sistema deve ser escrito em TypeScript com \texttt{strict: true}. Uso de \texttt{any} ou \texttt{as} é proibido exceto em casos documentados de interoperabilidade com bibliotecas não tipadas.
+
+\textbf{Justificativa}:
+
+JavaScript é linguagem dinamicamente tipada onde erros de tipo manifestam-se apenas em runtime, frequentemente em produção após deploy. TypeScript com modo strict elimina classes inteiras de bugs antes mesmo de executar código, reduzindo tempo de debugging dramaticamente.
+
+Para sistema de análise de desempenho onde precisão de métricas é crítica, erros de tipo podem levar a cálculos incorretos de percentis, agregações erradas de status codes ou interpretação incorreta de timestamps. Type-safety garante que operações matemáticas sejam realizadas com tipos numéricos corretos, arrays não sejam tratados como objetos e promises sejam awaited apropriadamente.
+
+\textbf{Implementação}: Type-safety é garantida através de configurações rigorosas do compilador TypeScript e bibliotecas que fornecem inferência automática de tipos em toda a stack. O arquivo \texttt{tsconfig.json} é configurado com \texttt{strict: true} habilitando todas as verificações estritas, \texttt{noImplicitAny: true} proibindo tipos implícitos any que poderiam mascarar erros, e \texttt{strictNullChecks: true} garantindo tratamento explícito de valores potencialmente null ou undefined. O Prisma gera automaticamente cliente TypeScript com tipos completamente inferidos do schema declarativo, garantindo que operações de banco de dados sejam type-safe desde consultas até inserções. Zod é utilizado para validação de payloads em runtime através de schemas executáveis que adicionalmente geram tipos TypeScript em compile-time, eliminando duplicação entre validação e tipagem. TanStack Query fornece inferência automática de tipos para queries e mutations baseando-se nas funções de fetch fornecidas, propagando tipos através de toda a cadeia de dados do servidor até componentes React. TanStack Router implementa validação type-safe de parâmetros de rota e search params através de schemas Zod integrados, garantindo que navegação programática receba argumentos corretamente tipados. Backend e frontend mantêm consistência de tipos através de schemas Zod compartilhados que validam contratos de API em ambas as camadas, eliminando dessincronia entre produtor e consumidor de dados \cite{typescript2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio IV: Overhead de Medição Mínimo}
+\label{subsec:principio-overhead}
+
+\textbf{Enunciado}: O sistema de medição não pode adicionar mais que 5\% de overhead aos response times reais do servidor testado.
+
+\textbf{Justificativa}:
+
+Ferramentas de benchmarking que introduzem overhead significativo produzem resultados enviesados que não representam performance real do servidor. Se sistema de medição adiciona 50ms de latência e servidor responde em 10ms, resultado medido de 60ms está 600\% incorreto.
+
+Overhead excessivo também limita tipos de servidores testáveis. Servidores extremamente rápidos (response time <1ms) tornam-se impossíveis de medir com precisão se ferramenta adiciona 5ms de overhead.
+
+\textbf{Implementação}: Minimização de overhead é alcançada através de escolhas tecnológicas e arquiteturais específicas otimizadas para performance de medição. O Bun runtime foi escolhido por sua performance superior demonstrada em benchmarks independentes onde executa operações HTTP 5,7 vezes mais rápido que Node.js, reduzindo drasticamente overhead de infraestrutura de medição. A medição de timestamps utiliza \texttt{performance.now()} com precisão de microssegundos capturada imediatamente antes de enviar requisição e imediatamente após receber resposta, minimizando janela de medição e eliminando código desnecessário entre pontos de captura. A execução localhost garante que teste e servidor executem na mesma máquina física eliminando completamente latência de rede pública tipicamente entre 50-200ms que introduziria variabilidade e overhead impossível de isolar. A coleta in-memory armazena response times em arrays JavaScript residentes em memória durante toda a execução do teste sem realizar I/O para disco que adicionaria latência significativa e imprevisível. O uso de workers assíncronos implementados através de Promises evita overhead pesado de criação de processos ou threads separados, aproveitando event loop eficiente do JavaScript. O cálculo pós-execução posterga processamento estatístico computacionalmente intensivo — incluindo ordenação para percentis e geração de histogramas — para após conclusão do teste, garantindo que apenas captura mínima de timestamps ocorra durante período crítico de medição \cite{bun_benchmarks2024}.
+
+Validação empírica: Testes com servidor mock respondendo em 1ms mostram overhead de sistema WSPA de aproximadamente 0,3ms (3\%), dentro da margem estabelecida.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio V: Consistência de Experiência de Usuário}
+\label{subsec:principio-experiencia}
+
+\textbf{Enunciado}: O dashboard deve fornecer feedback visual contínuo durante todas as operações, especialmente testes de longa duração. Usuário nunca deve questionar se sistema travou ou está processando.
+
+\textbf{Justificativa}:
+
+Testes de desempenho podem durar até 5 minutos (300 segundos). Interface que não fornece feedback durante este período causa ansiedade, levando usuários a refrescar página, cancelar teste prematuramente ou questionar confiabilidade do sistema.
+
+Experiência de usuário ruim em ferramentas técnicas reduz adoção e confiança. Desenvolvedores abandonam ferramentas que parecem travadas ou não comunicam progresso claramente.
+
+\textbf{Implementação}: Feedback contínuo é garantido através de múltiplos mecanismos visuais e informacionais que mantêm usuário constantemente informado sobre estado do sistema. O polling automático a cada 2 segundos consulta métricas parciais do backend através de TanStack Query configurado com \texttt{refetchInterval}, atualizando interface sem intervenção manual do usuário. A barra de progresso animada fornece indicação visual clara de percentual completado calculado baseado em tempo decorrido dividido por duração total configurada, oferecendo estimativa intuitiva de quanto falta. Os timers formatados exibem tempo decorrido e estimativa de conclusão no formato MM:SS legível por humanos ao invés de timestamps unix ou milissegundos brutos que exigiriam conversão mental. As métricas incrementais apresentam total de requisições executadas, taxa de sucesso percentual e média de response time atualizados em tempo real a cada ciclo de polling, demonstrando progresso concreto mensurável. Os indicadores de conexão utilizam badge colorido semanticamente — verde para conectado, amarelo para reconectando, vermelho para desconectado — informando instantaneamente estado da comunicação com API sem necessidade de texto explicativo. Os loading spinners são exibidos durante operações síncronas como criação de benchmark ou início de test run, indicando processamento em andamento e prevenindo cliques duplicados. As mensagens de erro descritivas traduzem exceções técnicas em linguagem humana explicativa contextualizando problema e sugerindo ação corretiva, ao invés de códigos genéricos como "Error 500" que não auxiliam usuário. As transições suaves entre estados são implementadas através de invalidação inteligente de cache que garante mudança de monitoramento ativo para resultados finais sem flickering visual ou inconsistência temporária de dados exibidos \cite{react2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio VI: Execução Local Exclusiva}
+\label{subsec:principio-local}
+
+\textbf{Enunciado}: O sistema deve executar completamente em ambiente local sem dependências de serviços cloud, APIs externas pagas ou conectividade com internet.
+
+\textbf{Justificativa}:
+
+Dependências de serviços cloud introduzem múltiplos problemas críticos para projeto acadêmico que justificam arquitetura completamente local. Os custos associados a serviços cloud cobrados por uso criam barreira financeira significativa para estudantes sem orçamento para infraestrutura, potencialmente inviabilizando projeto antes de conclusão. As questões de privacidade emergem do upload de configurações de teste e resultados para servidores terceiros que podem processar, armazenar ou analisar dados sensíveis sem controle do usuário, problemas particularmente relevantes para testes de sistemas proprietários corporativos. A disponibilidade torna-se dependente de APIs externas que podem estar offline durante demonstração do TCC, ter mudanças breaking em suas interfaces, ou descontinuar serviço completamente após projeto ser concluído. A reprodutibilidade fica comprometida pois resultados podem variar significativamente baseado em latência variável da conexão internet ou performance flutuante de servidores cloud em momento específico de execução, introduzindo variabilidade não controlável. A avaliação acadêmica exige que TCC seja demonstrável de forma independente sem depender de serviços que podem descontinuar, mudar pricing, ou requerer autenticação após conclusão do trabalho, garantindo que projeto permaneça executável para futuras revisões ou reprodução de resultados \cite{docker2024}.
+
+\textbf{Implementação}: Execução local exclusiva é garantida através de escolhas arquiteturais que eliminam completamente dependências externas. Os assets frontend são servidos exclusivamente localmente via Vite dev server durante desenvolvimento ou build estático em produção, sem dependência de CDNs que poderiam adicionar latência ou falhar. A comunicação ocorre exclusivamente via localhost com API em \texttt{localhost:3000} e frontend em \texttt{localhost:3001}, eliminando tráfego de rede pública. O sistema implementa arquitetura offline-first funcionando completamente sem conexão internet após instalação inicial de dependências NPM e pull de imagens Docker base, garantindo independência de conectividade.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio VII: Imutabilidade de Resultados}
+\label{subsec:principio-imutabilidade}
+
+\textbf{Enunciado}: Resultados de test runs completados são imutáveis. Uma vez que test run atinge status terminal (COMPLETED, FAILED, CANCELLED), seus dados não podem ser modificados.
+
+\textbf{Justificativa}:
+
+Benchmarks são frequentemente usados para decisões técnicas importantes: escolha de servidor para produção, justificativa de upgrade de infraestrutura, ou comparação entre versões de software. Resultados que podem ser editados pós-execução perdem credibilidade e auditabilidade.
+
+Imutabilidade também simplifica raciocínio sobre sistema: queries de listagem podem cachear resultados agressivamente sabendo que dados completados nunca mudarão, eliminando complexidade de invalidação seletiva.
+
+\textbf{Implementação}: Imutabilidade é enforçada através de múltiplas camadas de validação e controles arquiteturais. A regra de negócio RN-006 codificada no TestRunService impede explicitamente que test runs em status terminal (COMPLETED, FAILED, CANCELLED) tenham status ou métricas alterados, lançando exceção de validação caso modificação seja tentada. A validação no backend rejeita qualquer requisição PUT ou PATCH direcionada a test runs completados retornando 400 Bad Request com mensagem explicativa, prevenindo modificações acidentais ou maliciosas via API. A interface read-only no frontend não renderiza formulários de edição ou botões de ação para test runs concluídos, proporcionando indicação visual clara de imutabilidade e prevenindo tentativas de modificação pela interface gráfica. O audit trail através de timestamps \texttt{createdAt} e \texttt{updatedAt} registra momento exato de criação e última modificação permitindo rastreamento de histórico, sendo \texttt{updatedAt} congelado no momento de transição para status terminal e nunca mais modificado. O cache agressivo no frontend armazena test runs completados por 30 minutos sem revalidação explorando imutabilidade garantida, eliminando requisições desnecessárias ao servidor e melhorando performance significativamente ao visualizar repetidamente mesmos resultados \cite{tanstack_query2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Princípio VIII: Resiliência e Cleanup Garantido}
+\label{subsec:principio-resiliencia}
+
+\textbf{Enunciado}: O sistema deve garantir cleanup de recursos (contêineres Docker) mesmo em caso de falha, crash ou cancelamento de teste. Nenhum recurso deve vazar.
+
+\textbf{Justificativa}:
+
+Vazamento de contêineres Docker causa degradação progressiva do sistema host: consumo crescente de memória, portas ocupadas impedindo novos testes, disco cheio com volumes órfãos. Em ambientes de desenvolvimento com múltiplos testes por dia, poucos dias sem cleanup resultam em máquina inutilizável.
+
+Para ferramenta acadêmica usada por estudantes em laptops pessoais (não servidores dedicados), vazamento de recursos é inaceitável pois afeta outras atividades do usuário.
+
+\textbf{Implementação}: Resiliência e cleanup garantido são implementados através de múltiplas camadas de proteção contra vazamento de recursos. Os blocos try-finally no TestRunService envolvem toda a execução de teste garantindo que cleanup seja sempre executado independentemente de sucesso ou falha, mesmo em caso de exceções inesperadas durante execução de carga ou cálculo de métricas. Os signal handlers registrados no backend interceptam sinais SIGINT e SIGTERM executando cleanup graceful de todos os contêineres ativos antes de terminar processo, garantindo que interrupção manual via Ctrl+C ou kill não deixe recursos órfãos. O timeout de health check de 30 segundos remove automaticamente contêineres que não conseguem inicializar corretamente, prevenindo acúmulo de contêineres travados que nunca atingiriam estado funcional. O tracking através do campo \texttt{containerId} armazenado no registro de test run permite identificação precisa de qual contêiner pertence a qual teste, facilitando limpeza manual de órfãos se mecanismos automáticos falharem. O script de garbage collection \texttt{docker ps -a --filter name=wspa-testrun} fornece ferramenta de diagnóstico manual identificando todos os contêineres criados pelo WSPA que possam ter escapado cleanup automático, permitindo intervenção administrativa quando necessário. O botão de cancelamento explícito no dashboard permite que usuário interrompa teste em andamento disparando imediatamente sequência de cleanup que para contêiner, coleta métricas parciais disponíveis e marca test run como CANCELLED \cite{npm_dockerode2024}.
+
+% -----------------------------------------------------------------------------
+\subsection{Síntese dos Princípios}
+\label{subsec:sintese-principios}
+
+Os oito princípios constitucionais formam framework coerente que guia todas as decisões técnicas do projeto. Containerização garante confiabilidade; separação de responsabilidades garante manutenibilidade; type-safety garante correção; overhead mínimo garante acurácia; experiência de usuário garante usabilidade; execução local garante acessibilidade; imutabilidade garante auditabilidade; resiliência garante robustez.
+
+Estes princípios não são meramente aspiracionais mas são verificáveis através de análise de código, testes automatizados e uso real do sistema. A adesão rigorosa a estes princípios ao longo do desenvolvimento resultou em sistema tecnicamente sólido, confiável e adequado para propósito de análise comparativa de desempenho de servidores web.
+
+A documentação explícita destes princípios também serve propósito pedagógico, demonstrando que decisões arquiteturais devem ser fundamentadas em requisitos não funcionais claros, não em modismos tecnológicos ou preferências pessoais arbitrárias. Esta abordagem disciplinada à arquitetura de software é essencial para formação de engenheiros de software profissionais.

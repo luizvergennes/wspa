@@ -151,6 +151,17 @@ serverRouter.delete("/:id", async (c) => {
 			return c.json(formatErrorResponse(error), notFoundErrorCode);
 		}
 
+		// Handle constraint violation (server has test runs)
+		if (error instanceof Error && error.message.includes("Cannot delete server")) {
+			return c.json(
+				{
+					error: "CONSTRAINT_VIOLATION",
+					message: error.message,
+				},
+				badRequestErrorCode
+			);
+		}
+
 		return c.json(formatErrorResponse(error), internalErrorCode);
 	}
 });

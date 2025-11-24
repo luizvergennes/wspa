@@ -1,0 +1,114 @@
+@startuml arquitetura_sistema
+!theme plain
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+title Arquitetura em Camadas do Sistema WSPA
+
+package "Camada de Apresentação" {
+    [Web Dashboard\n(React SPA)] as Dashboard
+    note right of Dashboard
+        - Interface gráfica do usuário
+        - Gerenciamento de benchmarks/servidores
+        - Monitoramento em tempo real
+        - Visualizações de métricas
+    end note
+}
+
+package "Camada de API" {
+    [API REST\n(Hono/Bun)] as API
+    note right of API
+        - Endpoints RESTful
+        - Validação com Zod
+        - Orquestração de processos
+        - Coordenação entre camadas
+    end note
+}
+
+package "Camada de Serviços" {
+    [TestRunService] as TRS
+    [DockerService] as DS
+    [TestExecutorService] as TES
+    [MetricsService] as MS
+    [BenchmarkService] as BS
+    [ServerService] as SS
+
+    note right of TRS
+        Orquestra ciclo de vida
+        completo dos testes
+    end note
+
+    note right of DS
+        Abstração para
+        Docker Engine API
+    end note
+
+    note right of TES
+        Executa testes simples
+        e customizados
+    end note
+
+    note right of MS
+        Calcula estatísticas
+        e percentis
+    end note
+}
+
+package "Camada de Execução" {
+    [Contêiner Nginx] as CNginx
+    [Contêiner Apache] as CApache
+    [Contêiner LiteSpeed] as CLite
+    [Contêiner Custom] as CCustom
+
+    note right of CNginx
+        Contêineres efêmeros
+        criados dinamicamente
+        para cada teste
+    end note
+}
+
+database "Camada de Persistência" {
+    [MongoDB\n(via Prisma ORM)] as DB
+    note right of DB
+        - BenchmarkConfig
+        - ServerConfig
+        - TestRun + Metrics
+    end note
+}
+
+' Relações entre camadas
+Dashboard -down-> API : HTTP/REST\n(JSON)
+API -down-> TRS : Orquestração
+API -down-> BS : CRUD Benchmarks
+API -down-> SS : CRUD Servers
+
+TRS -down-> DS : Gerenciar\nContêineres
+TRS -down-> TES : Executar\nTestes
+TRS -down-> MS : Calcular\nMétricas
+
+DS -down-> CNginx : Docker API
+DS -down-> CApache : Docker API
+DS -down-> CLite : Docker API
+DS -down-> CCustom : Docker API
+
+TES -down-> CNginx : HTTP Requests
+TES -down-> CApache : HTTP Requests
+TES -down-> CLite : HTTP Requests
+TES -down-> CCustom : HTTP Requests
+
+TRS -down-> DB : Persistir\nResultados
+BS -down-> DB : CRUD
+SS -down-> DB : CRUD
+
+' Legenda
+legend right
+    |<back:#E8F5E9>   </back>| Camada de Apresentação |
+    |<back:#E3F2FD>   </back>| Camada de API |
+    |<back:#FFF3E0>   </back>| Camada de Serviços |
+    |<back:#FCE4EC>   </back>| Camada de Execução |
+    |<back:#F3E5F5>   </back>| Camada de Persistência |
+endlegend
+
+@enduml

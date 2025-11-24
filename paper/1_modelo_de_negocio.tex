@@ -1,0 +1,216 @@
+\chapter{MODELO DE NEGÓCIO}
+
+\section{FORMULAÇÃO DO PROBLEMA}
+
+O avanço acelerado das aplicações web, aliado à crescente complexidade dos ambientes digitais, tornou a escolha do servidor web uma decisão estratégica de grande relevância para organizações de diferentes portes~\cite{netcraft2024survey}. Soluções como Apache HTTP Server, Nginx e LiteSpeed figuram entre as mais utilizadas globalmente, cada qual com arquiteturas específicas, modelos distintos de processamento e recursos próprios que influenciam diretamente o desempenho das aplicações hospedadas~\cite{jader2019desempenho,litespeedtech2023benchmark}.
+
+Entretanto, a realização de avaliações objetivas e comparativas de desempenho entre essas soluções enfrenta desafios substanciais. A heterogeneidade dos cenários de uso, as variações de configuração, as diferenças nas cargas de trabalho e, sobretudo, as limitações das ferramentas atualmente disponíveis dificultam a condução de análises precisas e reprodutíveis~\cite{almeida2002capacity}. Profissionais de Tecnologia da Informação (TI), equipes de Desenvolvimento e Operações (DevOps) e empresas de hospedagem, por vezes, recorrem a benchmarks genéricos ou testes isolados, os quais não consideram o pleno potencial de cada servidor em ambientes devidamente otimizados~\cite{jader2019desempenho}.
+
+Essa problemática é agravada pela carência de interfaces acessíveis e pela ausência de procedimentos padronizados para simulação de cargas realistas, o que restringe a adoção de práticas comparativas tanto em contextos profissionais quanto educacionais. A indisponibilidade de ferramentas especializadas e acessíveis impõe barreiras significativas para organizações de menor porte e para profissionais em formação, comprometendo a qualidade das decisões técnicas fundamentadas em evidências empíricas.
+
+\subsection{Solução Proposta}
+
+Diante das limitações identificadas na literatura e observadas na prática profissional, este trabalho propõe o desenvolvimento de uma ferramenta containerizada para análise de desempenho de servidores web, fundamentada em princípios de reprodutibilidade científica e objetividade metodológica. A solução visa superar as deficiências das abordagens existentes por meio da implementação de ambientes controlados e padronizados, assegurando comparações tecnicamente válidas e estatisticamente significativas.
+
+A ferramenta oferecerá um conjunto integrado de funcionalidades, abrangendo desde a configuração automatizada de ambientes de teste até a apresentação de resultados comparativos detalhados. O sistema permitirá a criação de ambientes isolados por meio de containers pré-configurados para Apache, Nginx e LiteSpeed, garantindo condições idênticas de infraestrutura e sistema operacional, com templates otimizados para cada servidor~\cite{turnbull2019docker}.
+
+A interface visual de configuração proporcionará dashboards intuitivos para definição de parâmetros de teste, como níveis de concorrência, duração dos experimentos e tipos de carga, eliminando a necessidade de conhecimento especializado em linha de comando~\cite{nielsen2000designing}. Os testes de carga progressiva permitirão a execução automatizada de séries de experimentos com aumento gradual da carga, possibilitando a identificação precisa do ponto de saturação e da degradação de desempenho de cada servidor~\cite{molyneaux2014art}.
+
+O sistema incluirá monitoramento em tempo real, com coleta contínua de mais de vinte métricas-chave durante a execução dos testes, proporcionando visualização imediata de tendências e detecção precoce de anomalias~\cite{almeida2002capacity}. A funcionalidade de comparação lado a lado viabilizará a análise comparativa dos resultados de diferentes servidores e configurações em gráficos unificados, facilitando a avaliação de trade-offs e a identificação de vantagens específicas~\cite{zhou2020comparative}.
+
+Destaca-se, ainda, a integração com o framework Playwright~\cite{microsoft2023playwright}, que permite a simulação personalizada de cenários reais de navegação. Essa funcionalidade supera limitações das ferramentas tradicionais baseadas exclusivamente em requisições HTTP simples, viabilizando testes que incluem interações complexas, como preenchimento de formulários, cliques em elementos dinâmicos e navegação entre páginas. A interface web intuitiva busca democratizar o acesso à ferramenta, tornando-a útil tanto para profissionais experientes quanto para estudantes e entusiastas de tecnologia~\cite{norman2013design,pressman2020software}.
+
+A adoção de tecnologias de containerização, especialmente Docker, assegura portabilidade, isolamento e facilidade de implantação em diferentes ambientes, alinhando-se às práticas modernas de aplicações nativas em nuvem e DevOps~\cite{turnbull2019docker,sharma2023cloud}. A centralização dos resultados e a capacidade de exportação em múltiplos formatos — CSV, JSON e PDF — contribuem para a transparência e reprodutibilidade dos experimentos, permitindo compartilhamento, auditoria e integração com documentações técnicas.
+
+A Figura \ref{fig:canvas_proposta} apresenta o Canvas de Proposta de Valor desenvolvido para este trabalho.
+
+\begin{figure}[ht]
+    \centering
+    \caption{Canvas de Proposta de Valor - WSPA Beta}
+    \fbox{
+         \parbox{0.975\textwidth}{
+            \centering
+            % Inserir imagem do Canvas de Proposta de Valor
+            \includegraphics[width=0.975\textwidth]{images/Value Proposition Canvas.png}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:canvas_proposta}
+\end{figure}
+
+O Canvas de Proposta de Valor estrutura-se em dois componentes principais que se complementam para garantir o alinhamento produto-mercado. O lado direito apresenta o perfil do cliente, identificando três segmentos primários: DevOps e desenvolvedores, que necessitam de velocidade e automação em suas operações; arquitetos e gestores de TI, que buscam dados confiáveis para decisões estratégicas; e estudantes e acadêmicos, que requerem acesso gratuito e facilidade de uso para fins educacionais. As principais dores identificadas incluem a complexidade para configurar ambientes de teste, a falta de ferramentas intuitivas e financeiramente acessíveis, a dificuldade de obter resultados confiáveis e reprodutíveis, e a dependência de ferramentas proprietárias com custos elevados.
+
+O lado esquerdo do canvas apresenta o mapa de valor, detalhando como a ferramenta WSPA Beta atende às necessidades identificadas. Os produtos e serviços incluem uma ferramenta containerizada para análise comparativa, templates otimizados para Apache, Nginx e LiteSpeed, integração única com Playwright para simulações realistas, dashboards interativos e capacidade de exportação em múltiplos formatos. Os aliviadores de dor focam na automatização da criação de ambientes de teste, simplificação da configuração, redução da necessidade de conhecimento avançado e garantia de reprodutibilidade. Os geradores de ganho incluem a democratização do acesso a testes de performance, eliminação de custos de licenciamento e garantia de portabilidade total entre ambientes.
+
+Complementando a análise estratégica, o Business Model Canvas oferece uma perspectiva abrangente do modelo de negócio adotado, inspirado no modelo bem-sucedido do MySQL, onde a ferramenta permanece sempre gratuita e open-source, servindo como porta de entrada para relacionamentos comerciais através de consultoria técnica e suporte premium~\cite{osterwalder2010business}.
+
+A Figura \ref{fig:canvas_negocio} apresenta o Business Model Canvas desenvolvido para este trabalho.
+
+\begin{figure}[ht]
+    \centering
+    \caption{Business Model Canvas - WSPA Beta}
+    \fbox{
+         \parbox{0.975\textwidth}{
+            \centering
+            % Inserir imagem do Business Model Canvas
+            \includegraphics[width=0.975\textwidth]{images/Business Model Canvas.png}
+    }}
+    \vspace{-0.3cm}
+    \label{fig:canvas_negocio}
+\end{figure}
+
+O modelo de negócio estrutura-se em nove componentes integrados que garantem a sustentabilidade e escalabilidade do projeto. Os segmentos de clientes abrangem DevOps e desenvolvedores como segmento primário, arquitetos e gestores de TI como segmento secundário, e estudantes e acadêmicos como segmento terciário. A proposta de valor única posiciona a ferramenta como a única solução open-source que combina containerização, integração Playwright e interface intuitiva para análise comparativa de desempenho de servidores web.
+
+Os canais de distribuição incluem repositório GitHub para código-fonte e releases, documentação online para educação dos usuários, e comunidades de desenvolvedores para evangelização. O relacionamento com clientes divide-se em duas camadas: uma gratuita baseada em autoatendimento através de documentação completa e suporte comunitário via GitHub Issues; e uma paga que oferece suporte técnico premium e consultoria personalizada. As fontes de receita seguem o modelo freemium, onde a ferramenta permanece sempre gratuita, mas serviços especializados como consultoria técnica e suporte premium geram receita sustentável.
+
+Os recursos principais incluem o código-fonte da ferramenta, templates otimizados para cada servidor, expertise técnica em análise de performance web e capacidade de consultoria avançada. As atividades principais englobam desenvolvimento e manutenção da ferramenta, criação de conteúdo educativo, prestação de consultoria técnica e gestão da comunidade. As parcerias estratégicas envolvem GitHub para repositório e gestão da comunidade, Docker Hub para distribuição de containers, universidades para adoção acadêmica, e comunidades de desenvolvedores para evangelização.
+
+A estrutura de custos compreende custos de desenvolvimento e manutenção contínua, infraestrutura de hospedagem e documentação, ferramentas de desenvolvimento, e tempo dedicado a suporte técnico e consultoria. Este modelo garante que a ferramenta permaneça acessível a todos os usuários enquanto cria um ecossistema sustentável através de serviços de valor agregado, democratizando o acesso a análises de performance de servidores web sem comprometer a viabilidade econômica do projeto.
+
+\subsection{Delimitação do Escopo}
+
+O escopo deste trabalho concentra-se especificamente na análise de desempenho de três servidores web amplamente utilizados no mercado: Apache, Nginx e LiteSpeed. Essa delimitação possibilita um aprofundamento técnico adequado, ao mesmo tempo em que mantém a viabilidade de execução dentro dos prazos estabelecidos~\cite{jader2019desempenho,netcraft2024survey}.
+
+A ferramenta desenvolvida abrangerá funcionalidades essenciais para garantir análises abrangentes e precisas. O sistema oferecerá suporte ao Apache (versão 2.4.x), Nginx (versões 1.18.x e 1.20.x) e LiteSpeed (OpenLiteSpeed), todos executando em containers Docker configurados com otimizações específicas para cada servidor. Os parâmetros de teste incluirão configurações de conexões concorrentes variando de 1 a 10\,000, durações de teste ajustáveis de 1 minuto a 24 horas e suporte a diferentes tipos de carga: conteúdo estático, dinâmico simples e aplicações complexas.
+
+A coleta de métricas contemplará indicadores essenciais de desempenho, tais como tempos de resposta (médio, mínimo e máximo), throughput em requisições por segundo, latência em percentis estatísticos (P50, P90, P95, P99), taxa de erros e utilização de recursos como CPU, memória e rede. A interface web permitirá configuração intuitiva dos testes, visualização em tempo real dos resultados e comparação detalhada entre diferentes execuções.
+
+A API REST facilitará a integração com sistemas externos e a automação de testes em pipelines de Integração Contínua. O suporte à importação, edição e execução de scripts Playwright possibilitará simulação realista de navegação de usuários. A exportação de resultados será disponibilizada nos formatos CSV, JSON e PDF, atendendo a diferentes necessidades de documentação e análise.
+
+Deliberadamente, o escopo não contempla aspectos que extrapolam o foco principal do trabalho. Não serão abordados testes de segurança ou penetração nos servidores, otimização de código de aplicações hospedadas, nem ajustes de banco de dados. O suporte limitar-se-á aos três servidores especificados, com análises de desempenho para cargas de até 10\,000 conexões concorrentes. Embora a arquitetura permita futura implantação em ambientes de nuvem pública, essa possibilidade não está incluída no escopo atual.
+
+\subsection{Justificativa}
+
+A justificativa para este trabalho fundamenta-se nas limitações documentadas na literatura e observadas no mercado atual de ferramentas de análise de desempenho. A ausência de soluções que combinem acessibilidade, automação e capacidade de comparação justa entre servidores web constitui uma lacuna significativa, impactando negativamente a qualidade das decisões técnicas em organizações de diferentes portes~\cite{jader2019desempenho,molyneaux2014art}.
+
+A complexidade técnica representa um dos principais obstáculos identificados. A configuração e operação de múltiplos servidores web para testes comparativos exigem conhecimentos especializados em infraestrutura, criando barreiras substanciais para desenvolvedores, estudantes e profissionais de TI que não atuam diretamente com DevOps~\cite{pressman2020software}. Essa limitação restringe o acesso a práticas de benchmarking a um grupo restrito de especialistas, comprometendo a democratização do conhecimento técnico.
+
+O viés de configuração constitui uma limitação metodológica relevante nas análises comparativas existentes. Frequentemente, comparações entre servidores sofrem distorções quando um deles recebe otimizações que os demais não recebem, gerando resultados que não refletem o real potencial de cada solução~\cite{zhou2020comparative}. Essa inconsistência metodológica compromete a validade das análises e pode conduzir a decisões técnicas inadequadas.
+
+A distância entre os testes tradicionais e cenários reais de uso representa outra limitação fundamental. Testes baseados exclusivamente em requisições HTTP simples não conseguem capturar de forma adequada o comportamento de aplicações web modernas, as quais envolvem carregamento de múltiplos recursos, processamento de JavaScript e interações complexas de usuário~\cite{microsoft2023playwright}. Essa limitação resulta em análises que não refletem as condições reais de operação.
+
+A proposta deste trabalho busca superar essas limitações por meio de uma abordagem integrada e tecnicamente robusta. A disponibilização de ambientes pré-configurados e otimizados assegura que cada servidor web opere com suas melhores configurações, eliminando vieses de comparação. A interface simplificada reduz significativamente a curva de aprendizado, tornando a análise de desempenho acessível a um público mais amplo. A integração com Playwright permite simulação realista de navegação, incluindo interações complexas que ferramentas tradicionais não conseguem reproduzir.
+
+A garantia de reprodutibilidade por meio de ambientes containerizados mantém a consistência entre diferentes execuções e máquinas, aumentando a confiabilidade dos resultados. Adicionalmente, a possibilidade de execução local atende a requisitos crescentes de segurança e confidencialidade, especialmente relevantes em testes que envolvem aplicações com dados sensíveis ou em fases pré-lançamento~\cite{cavoukian2011privacy}.
+
+A contribuição deste trabalho extrapola a solução técnica imediata, promovendo a democratização do acesso a práticas de análise de desempenho e fortalecendo a base empírica para decisões técnicas fundamentadas. A ferramenta proposta preenche lacunas identificadas nas soluções existentes, oferecendo uma alternativa integrada que alia precisão técnica, facilidade de uso e reprodutibilidade metodológica.
+
+\section{LEVANTAMENTO DE SOLUÇÕES EXISTENTES NO MERCADO}
+
+A análise do mercado atual de ferramentas de teste de desempenho foi conduzida através de metodologia sistemática, utilizando plataformas especializadas e critérios de seleção bem definidos. As buscas foram realizadas em bases de dados técnicas e plataformas especializadas como G2, Capterra e TrustRadius, utilizando termos-chave como "web server performance testing", "load testing tools" e "server benchmark tools".
+
+Os critérios de seleção estabelecidos incluíram: capacidade de teste de desempenho em servidores web, suporte a múltiplos protocolos de comunicação, disponibilidade de documentação técnica abrangente, e atualizações recentes nos últimos dois anos. Estes critérios asseguram que as ferramentas analisadas sejam representativas do estado atual da tecnologia e mantenham relevância para cenários de uso contemporâneos.
+
+A análise resultou na seleção de três ferramentas amplamente reconhecidas no mercado, cada uma representando diferentes abordagens e filosofias de desenvolvimento. É importante destacar que, dentre todas as soluções identificadas, nenhuma oferece simultaneamente ambiente containerizado, comparação direta entre diferentes servidores web em seus ambientes otimizados, e interface intuitiva acessível a diferentes perfis técnicos. Esta constatação reforça a relevância e originalidade da proposta apresentada neste trabalho.
+
+\subsection{Apache JMeter}
+
+O Apache JMeter, desenvolvido pela Apache Software Foundation, representa uma das ferramentas de código aberto mais consolidadas no mercado de testes de desempenho. Implementado em Java, o JMeter foi projetado especificamente para testes de carga e medição de desempenho em aplicações web, oferecendo suporte extensivo a diversos protocolos incluindo HTTP, HTTPS, SOAP, REST, FTP e JDBC~\cite{erinle2021jmeter}.
+
+A ferramenta disponibiliza uma interface gráfica que permite configuração visual de testes, embora apresente uma curva de aprendizado considerável para usuários iniciantes. O JMeter oferece recursos avançados para criação de scripts de teste complexos, incluindo suporte a variáveis, assertions, loops, temporizadores e controladores de fluxo. Adicionalmente, suporta execução distribuída para testes de larga escala, permitindo coordenação de múltiplas instâncias para simulação de cargas elevadas.
+
+Contudo, o JMeter apresenta limitações significativas no contexto da proposta deste trabalho. A ferramenta não oferece suporte nativo a ambientes containerizados, exigindo configuração manual de ambientes isolados para cada servidor web. Esta limitação aumenta substancialmente a complexidade operacional e compromete a reprodutibilidade dos testes. Embora permita geração de relatórios detalhados, suas capacidades de visualização são consideradas básicas quando comparadas a soluções mais modernas, limitando a análise comparativa eficiente~\cite{erinle2021jmeter}.
+
+\subsection{k6}
+
+O k6, desenvolvido pela Grafana Labs, representa uma abordagem moderna para testes de carga e desempenho, utilizando JavaScript como linguagem principal para criação de scripts de teste~\cite{grafanalabs2023k6}. Lançado em sua versão atual em 2020, o k6 rapidamente ganhou popularidade na comunidade de desenvolvedores devido à sua arquitetura orientada a código e integração nativa com ecossistemas modernos de desenvolvimento.
+
+A principal vantagem do k6 reside em sua arquitetura leve e eficiente, que permite execução de testes com baixo consumo de recursos computacionais~\cite{rajput2022modern}. A ferramenta oferece uma API expressiva e moderna, facilitando a criação de cenários de teste complexos utilizando JavaScript/TypeScript. O k6 integra-se nativamente com sistemas de CI/CD e plataformas de observabilidade como Prometheus e Grafana, permitindo incorporação fluida em pipelines de desenvolvimento modernos.
+
+Entretanto, o k6 apresenta limitações que restringem sua aplicabilidade para o cenário proposto neste trabalho. A ferramenta não fornece interface gráfica nativa, exigindo conhecimento em programação para criação e execução de testes. Embora ofereça extensibilidade através de plugins, não inclui funcionalidades nativas para orquestração de containers ou comparação direta entre diferentes servidores web~\cite{grafanalabs2023k6}. A visualização de dados depende de integrações com ferramentas externas, aumentando a complexidade para usuários menos experientes.
+
+\subsection{BlazeMeter}
+
+O BlazeMeter, atualmente parte do portfólio da Perforce após aquisição em 2020, constitui uma plataforma comercial em nuvem especificamente projetada para testes de desempenho em escala empresarial~\cite{blazemeter2022guide}. A plataforma oferece suporte abrangente a múltiplos protocolos e linguagens de script, incluindo compatibilidade com JMeter, Selenium, Gatling, k6 e Playwright, proporcionando flexibilidade para diferentes metodologias de teste.
+
+O diferencial principal do BlazeMeter reside em sua interface web intuitiva, que simplifica significativamente a configuração e execução de testes sem necessidade de conhecimentos especializados em programação~\cite{blazemeter2022guide}. A plataforma oferece recursos avançados de visualização através de dashboards interativos e relatórios detalhados, facilitando análise e interpretação dos resultados. Adicionalmente, permite execução distribuída em diferentes regiões geográficas, simulando usuários de diversas localidades para testes mais realistas.
+
+Contudo, sendo uma solução Software como Serviço (SaaS), o BlazeMeter apresenta limitações substanciais em termos de personalização e controle sobre o ambiente de teste. A plataforma não oferece suporte nativo para containerização ou comparação direta entre diferentes servidores web em seus ambientes otimizados. O modelo de precificação baseado em consumo pode tornar-se custoso para organizações que necessitam de testes extensivos ou frequentes. Adicionalmente, a dependência de conectividade de rede e a natureza em nuvem da solução podem não atender requisitos de segurança de organizações que lidam com dados sensíveis.
+
+\subsection{Análise Comparativa de Funcionalidades}
+
+Para proporcionar uma visão clara das capacidades e limitações das ferramentas analisadas, desenvolveu-se uma análise comparativa estruturada apresentada no Quadro \ref{quad:comp_funcionalidades}. Esta análise considera funcionalidades essenciais para testes de desempenho eficazes e análise comparativa de servidores web, permitindo identificação precisa das lacunas que a proposta deste trabalho visa preencher.
+
+\begin{quadro}[htbp]
+\centering
+\caption{Comparativo de funcionalidades entre soluções de análise de desempenho}
+\label{quad:comp_funcionalidades}
+\begin{tabular}{|p{5cm}|c|c|c|c|}
+\hline
+\textbf{Funcionalidades} & \textbf{Apache JMeter} & \textbf{k6} & \textbf{BlazeMeter} & \textbf{Projeto Proposto} \\
+\hline
+Código aberto & X & X &  & X \\
+\hline
+Interface gráfica intuitiva & Parcial &  & X & X \\
+\hline
+Execução via linha de comando & X & X & X & X \\
+\hline
+Containerização nativa &  &  &  & X \\
+\hline
+Comparação direta entre servidores &  &  &  & X \\
+\hline
+Simulação de navegação real & Limitada & Via extensão & X & X \\
+\hline
+Visualização avançada de resultados &  & Via integração & X & X \\
+\hline
+Configuração otimizada por servidor &  &  &  & X \\
+\hline
+Baixa curva de aprendizado &  &  & X & X \\
+\hline
+Integração com Playwright &  & Via extensão & X & X \\
+\hline
+Exportação de relatórios detalhados & X & X & X & X \\
+\hline
+Execução local sem dependência externa & X & X &  & X \\
+\hline
+\end{tabular}
+\end{quadro}
+
+A análise das funcionalidades revela que cada solução apresenta pontos fortes específicos, mas nenhuma oferece cobertura completa das necessidades identificadas. O Apache JMeter destaca-se pela maturidade e estabilidade, sendo amplamente utilizado em ambientes corporativos. O k6 oferece abordagem moderna e integração eficiente com pipelines de desenvolvimento. O BlazeMeter proporciona facilidade de uso e recursos de visualização avançados, mas com limitações de customização.
+
+As funcionalidades comparadas foram selecionadas com base em critérios técnicos e práticos relevantes para análise de desempenho de servidores web. A disponibilidade de código aberto garante transparência, personalização e sustentabilidade a longo prazo, aspectos fundamentais para ambientes acadêmicos e organizações que valorizam controle sobre suas ferramentas~\cite{fogel2017producing}. A interface gráfica intuitiva representa fator crucial para democratização do acesso, permitindo que profissionais sem conhecimento especializado em programação possam realizar análises significativas~\cite{norman2013design}.
+
+A capacidade de execução via linha de comando facilita automação e integração com pipelines de CI/CD, aspecto essencial para ambientes de desenvolvimento modernos~\cite{humble2010continuous}. A containerização nativa garante isolamento completo dos ambientes de teste, assegurando consistência e reprodutibilidade independentemente do sistema hospedeiro~\cite{turnbull2019docker}. A comparação direta entre servidores constitui funcionalidade central para análise objetiva, permitindo testes com configurações idênticas e visualização lado a lado dos resultados~\cite{zhou2020comparative}.
+
+A simulação de navegação real, por meio de integração com frameworks como Playwright, proporciona testes mais realistas que reproduzem comportamentos reais de usuários~\cite{microsoft2023playwright}. A visualização avançada de resultados facilita interpretação dos dados e identificação de padrões e anomalias~\cite{higgins2022practical}. A configuração otimizada por servidor garante comparações justas, utilizando as melhores práticas específicas para cada solução~\cite{jader2019desempenho}.
+
+A análise comparativa evidencia três principais diferenciais competitivos da proposta apresentada neste trabalho. A democratização do acesso à análise técnica é alcançada por meio da combinação de interface intuitiva com baixa curva de aprendizado, permitindo que profissionais sem conhecimento especializado em infraestrutura realizem análises significativas, expandindo substancialmente o público-alvo~\cite{norman2013design}. A disponibilização de ambiente isolado e pré-configurado, por meio de containerização nativa com configurações otimizadas, elimina vieses de configuração que frequentemente comprometem a validade de comparativos entre servidores web~\cite{turnbull2019docker, zhou2020comparative}. A integração de simulação realista com visualização avançada proporciona percepções mais relevantes para tomada de decisão em projetos reais, combinando a precisão técnica com a praticidade necessária para uso profissional~\cite{microsoft2023playwright}.
+
+Esta abordagem integral resolve a fragmentação observada nas ferramentas existentes, onde funcionalidades avançadas geralmente requerem combinação de múltiplas soluções ou conhecimento especializado, criando barreiras significativas para organizações menores e contextos educacionais~\cite{revell2021developer}.
+
+\section{OBJETIVOS}
+
+\subsection{Objetivo Geral}
+
+Desenvolver uma ferramenta containerizada e automatizada para análise comparativa de desempenho entre diferentes servidores web, visando proporcionar ambientes de teste reprodutíveis, execução facilitada de testes de carga realistas e visualização avançada dos resultados. O objetivo principal é apoiar profissionais, pesquisadores e organizações na tomada de decisões técnicas fundamentadas, promovendo a democratização do acesso a práticas de benchmarking e avaliação de infraestrutura web por meio de uma solução integrada, precisa e acessível.
+
+\subsection{Objetivos Específicos}
+
+A consecução do objetivo geral será alcançada através dos seguintes objetivos específicos:
+
+\begin{enumerate}
+    \item Identificar e documentar os principais critérios e métricas de desempenho relevantes para servidores web, fundamentando-se na literatura especializada e nas melhores práticas de mercado, estabelecendo um referencial teórico sólido para as análises comparativas~\cite{almeida2002capacity,molyneaux2014art}.
+
+    \item Projetar e implementar a ferramenta de análise de desempenho com arquitetura containerizada, integrando interface amigável e acessível, recursos de simulação personalizada e funcionalidades avançadas de monitoramento e visualização~\cite{norman2013design,turnbull2019docker}.
+
+    \item Validar a ferramenta desenvolvida por meio de experimentos empíricos abrangentes, avaliando sua precisão técnica, utilidade prática e facilidade de uso em diferentes cenários de aplicação, assegurando confiabilidade e aplicabilidade dos resultados obtidos.
+
+    \item Executar análise comparativa detalhada entre Apache, Nginx e LiteSpeed utilizando a ferramenta desenvolvida, documentando sistematicamente vantagens, desvantagens, limitações e características específicas de cada solução em diferentes condições de carga~\cite{litespeedtech2023benchmark,netcraft2024survey}.
+
+    \item Documentar e disseminar os resultados obtidos de forma estruturada, destacando contribuições científicas e técnicas, limitações identificadas e possibilidades de expansão futura, visando apoiar o desenvolvimento da comunidade técnica e acadêmica na área de desempenho de servidores web.
+\end{enumerate}
+
+\section{ESTRUTURA DO TRABALHO}
+
+Este documento está organizado em uma estrutura lógica e progressiva que conduz o leitor desde a conceptualização do problema até a apresentação dos resultados e análises críticas. A estruturação segue padrões acadêmicos estabelecidos, proporcionando clareza na apresentação das informações e facilitando a compreensão dos aspectos técnicos e metodológicos envolvidos.
+
+O Capítulo 1 apresenta o modelo de negócio, incluindo a formulação detalhada do problema, análise das soluções existentes no mercado, definição dos objetivos e justificativa da proposta. Esta seção estabelece o contexto teórico e prático que fundamenta o desenvolvimento da ferramenta.
+
+O Capítulo 2 aborda a especificação completa do produto, contemplando decisões arquiteturais, seleção de tecnologias de desenvolvimento, documentação técnica do sistema, levantamento detalhado de requisitos funcionais e não funcionais, modelagem de casos de uso, diagramas de sequência e desenvolvimento de protótipos funcionais.
+
+O Capítulo 3 fornece detalhamento abrangente do processo de desenvolvimento, incluindo metodologia empregada, arquitetura do sistema, implementação dos componentes principais, integração de tecnologias e fluxos operacionais. Esta seção documenta as decisões técnicas e os desafios enfrentados durante o desenvolvimento.
+
+O Capítulo 4 apresenta a metodologia de testes e validação da ferramenta, incluindo experimentos comparativos de desempenho entre os servidores web selecionados, análise dos resultados obtidos e validação da precisão e utilidade da solução desenvolvida.
+
+O Capítulo 5 oferece análise crítica dos resultados alcançados, proporcionando visão abrangente das contribuições do trabalho, limitações identificadas, lições aprendidas e direcionamentos para trabalhos futuros. Esta seção consolida os conhecimentos adquiridos e estabelece bases para desenvolvimentos posteriores.
+
+A estrutura proposta assegura progressão lógica na apresentação dos conteúdos, permitindo compreensão integral do projeto desde sua concepção até a avaliação crítica dos resultados obtidos.

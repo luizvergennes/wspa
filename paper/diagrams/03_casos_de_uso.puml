@@ -1,0 +1,102 @@
+@startuml casos_de_uso
+!theme plain
+left to right direction
+skinparam packageStyle rectangle
+
+title Diagrama de Casos de Uso do Sistema WSPA
+
+actor "Desenvolvedor" as Dev
+actor "Engenheiro DevOps" as DevOps
+actor "Engenheiro de Performance" as PerfEng
+
+rectangle "Sistema WSPA" {
+    usecase "Gerenciar Benchmarks" as UC1
+    usecase "Criar Benchmark" as UC1a
+    usecase "Editar Benchmark" as UC1b
+    usecase "Excluir Benchmark" as UC1c
+    usecase "Listar Benchmarks" as UC1d
+
+    usecase "Gerenciar Servidores" as UC2
+    usecase "Registrar Servidor" as UC2a
+    usecase "Editar Servidor" as UC2b
+    usecase "Excluir Servidor" as UC2c
+    usecase "Listar Servidores" as UC2d
+
+    usecase "Executar Teste" as UC3
+    usecase "Validar Configurações" as UC3a
+    usecase "Iniciar Contêiner" as UC3b
+    usecase "Executar Carga" as UC3c
+
+    usecase "Monitorar Teste\nem Tempo Real" as UC4
+
+    usecase "Visualizar Resultados" as UC5
+
+    usecase "Comparar Servidores" as UC6
+
+    usecase "Cancelar Teste" as UC7
+}
+
+' Relacionamentos de atores (todos têm acesso a todas as funcionalidades)
+Dev --> UC1
+Dev --> UC2
+Dev --> UC3
+Dev --> UC4
+Dev --> UC5
+Dev --> UC6
+Dev --> UC7
+
+DevOps --> UC1
+DevOps --> UC2
+DevOps --> UC3
+DevOps --> UC4
+DevOps --> UC5
+DevOps --> UC6
+DevOps --> UC7
+
+PerfEng --> UC1
+PerfEng --> UC2
+PerfEng --> UC3
+PerfEng --> UC4
+PerfEng --> UC5
+PerfEng --> UC6
+PerfEng --> UC7
+
+' Relacionamentos de inclusão
+UC1 ..> UC1a : <<include>>
+UC1 ..> UC1b : <<include>>
+UC1 ..> UC1c : <<include>>
+UC1 ..> UC1d : <<include>>
+
+UC2 ..> UC2a : <<include>>
+UC2 ..> UC2b : <<include>>
+UC2 ..> UC2c : <<include>>
+UC2 ..> UC2d : <<include>>
+
+UC3 ..> UC3a : <<include>>
+UC3 ..> UC3b : <<include>>
+UC3 ..> UC3c : <<include>>
+UC3 ..> UC1 : <<include>>\nrequer benchmark
+UC3 ..> UC2 : <<include>>\nrequer servidor
+
+' Relacionamentos de extensão
+UC6 ..> UC5 : <<extends>>
+
+note right of Dev
+    Profissional que desenvolve
+    aplicações web e avalia
+    performance para deployment
+end note
+
+note right of DevOps
+    Responsável por infraestrutura,
+    otimiza configurações de
+    servidores
+end note
+
+note right of PerfEng
+    Especialista em análise
+    de desempenho que conduz
+    estudos comparativos
+end note
+
+@enduml

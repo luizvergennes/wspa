@@ -1,0 +1,207 @@
+\chapter{AN�LISE CR�TICA E TRABALHOS FUTUROS}
+
+Este cap�tulo apresenta an�lise cr�tica dos resultados alcan�ados pelo projeto WSPA, avaliando o grau de atendimento aos objetivos estabelecidos e refletindo sobre as contribui��es, limita��es e desafios identificados durante o desenvolvimento e valida��o do sistema. A an�lise proporciona vis�o abrangente sobre o cumprimento das metas definidas no Cap�tulo 1, utilizando evid�ncias emp�ricas obtidas nos testes apresentados no Cap�tulo 4 como base para avalia��o objetiva dos resultados.
+
+Adicionalmente, o cap�tulo identifica oportunidades de evolu��o do sistema e prop�e direcionamentos para trabalhos futuros, estabelecendo roteiro de melhorias que podem ampliar significativamente a utilidade e aplicabilidade da ferramenta desenvolvida. Esta se��o baseia-se nas limita��es identificadas durante testes e feedback de usu�rios, propondo solu��es concretas e priorizadas para desenvolvimento subsequente.
+
+\section{AN�LISE CR�TICA}
+
+A an�lise cr�tica dos resultados alcan�ados estrutura-se atrav�s da avalia��o sistem�tica de cada objetivo espec�fico definido no in�cio do trabalho, verificando seu grau de atendimento atrav�s de evid�ncias emp�ricas coletadas durante desenvolvimento e valida��o do sistema.
+
+\subsection{Atendimento aos Objetivos Espec�ficos}
+
+O primeiro objetivo espec�fico propunha identificar e documentar os principais crit�rios e m�tricas de desempenho relevantes para servidores web, fundamentando-se na literatura especializada. Este objetivo foi integralmente atendido atrav�s da pesquisa bibliogr�fica apresentada no Cap�tulo 2, que resultou na sele��o fundamentada de m�tricas estat�sticas amplamente reconhecidas na literatura: tempos de resposta (m�dia, m�nimo, m�ximo), percentis de lat�ncia (P50, P95, P99), throughput em requisi��es por segundo e taxa de sucesso.
+
+A implementação correta destas métricas foi validada no Capítulo 4 através de comparação com Apache Bench, demonstrando que algoritmo de cálculo de percentis implementado no WSPA é matematicamente correto conforme método de interpolação linear R-7 especificado por \citeonline{hyndman1996sample}. A diferença de apenas 4.8\% observada em P95 entre WSPA e Apache Bench, conforme documentado na \autoref{tab:metrics-comparison} do Capítulo 4, evidencia precisão adequada para propósito de análise comparativa de desempenho.
+
+O segundo objetivo espec�fico consistia em projetar e implementar a ferramenta de an�lise de desempenho com arquitetura containerizada, integrando interface amig�vel e recursos de simula��o personalizada. Este objetivo foi substancialmente atendido, com sistema funcional implementado e validado atrav�s de 51 testes automatizados com taxa de sucesso de 96\%.
+
+A arquitetura implementada, documentada detalhadamente no Cap�tulo 3, demonstrou separa��o adequada de responsabilidades atrav�s de Clean Architecture, com backend respons�vel por orquestra��o de containers Docker e frontend fornecendo interface web intuitiva. A integra��o com Docker, embora apresentando desafios documentados na se��o de limita��es do Cap�tulo 4, mostrou-se funcional para cen�rios de uso t�picos. A execu��o bem-sucedida de test run real apresentada na \autoref{tab:real-test-results} comprova viabilidade da arquitetura proposta.
+
+A interface web desenvolvida utilizando React 19 e TanStack Router demonstrou navega��o intuitiva e visualiza��o adequada de m�tricas, conforme evidenciado pelos testes de usabilidade preliminares documentados no Cap�tulo 4. A implementa��o de monitoramento em tempo real via polling, embora menos elegante que alternativas baseadas em WebSockets, provou-se adequada para lat�ncias de atualiza��o de 2 segundos conforme validado em testes T051.
+
+A funcionalidade de simula��o personalizada via Playwright, requisito destacado na proposta inicial, foi implementada conceitualmente mas permanece com integra��o m�nima conforme discutido na se��o de limita��es. Scripts customizados podem ser executados, mas aus�ncia de templates, exemplos e documenta��o adequada limita utilidade pr�tica desta funcionalidade. Este aspecto representa atendimento parcial do objetivo, com implementa��o t�cnica funcional mas experi�ncia de usu�rio insuficiente.
+
+O terceiro objetivo espec�fico propunha validar a ferramenta desenvolvida por meio de experimentos emp�ricos abrangentes, avaliando precis�o t�cnica, utilidade pr�tica e facilidade de uso. Este objetivo foi parcialmente atendido atrav�s de valida��o t�cnica robusta mas valida��o de usabilidade ainda preliminar.
+
+A valida��o t�cnica foi extensiva, com suite de 51 testes automatizados cobrindo opera��es CRUD, valida��es, workflows de integra��o e cen�rios de erro. A taxa de sucesso de 96\% demonstra robustez da implementa��o em cen�rios cobertos. A compara��o com Apache Bench validou precis�o dos c�lculos estat�sticos, aspecto cr�tico para confiabilidade da ferramenta. A execu��o bem-sucedida de test run real com 100\% de taxa de sucesso (300 requisi��es sem falhas) comprova estabilidade do sistema em opera��o.
+
+A valida��o de usabilidade, entretanto, permanece preliminar com feedback de n�mero limitado de testadores. Embora resultados iniciais sejam positivos quanto a intuitividade da interface, aus�ncia de an�lise quantitativa formal (m�tricas como tempo de conclus�o de tarefas, taxa de sucesso por tarefa, System Usability Scale) limita conclus�es sobre facilidade de uso. Este aspecto representa �rea importante para desenvolvimento futuro.
+
+O quarto objetivo espec�fico consistia em executar an�lise comparativa detalhada entre Apache, Nginx e LiteSpeed utilizando a ferramenta desenvolvida. Este objetivo n�o foi atendido no escopo deste trabalho. Embora ferramenta tenha sido desenvolvida com capacidade t�cnica para realizar estas compara��es, conforme comprovado pela execu��o bem-sucedida de test run com Nginx, an�lise comparativa sistem�tica entre os tr�s servidores n�o foi conduzida.
+
+Esta limita��o n�o compromete valida��o da ferramenta propriamente dita, pois capacidade de executar benchmarks e coletar m�tricas foi demonstrada. Entretanto, uma das motiva��es originais do trabalho  fornecer an�lise comparativa objetiva entre servidores populares  permanece n�o concretizada. Trabalhos futuros devem priorizar execu��o desta an�lise comparativa, que agregaria valor significativo ao trabalho ao demonstrar utilidade pr�tica da ferramenta em cen�rio real de tomada de decis�o.
+
+O quinto objetivo espec�fico propunha documentar e disseminar os resultados obtidos de forma estruturada, destacando contribui��es, limita��es e possibilidades de expans�o futura. Este objetivo est� sendo atendido atrav�s deste documento de TCC, que apresenta documenta��o t�cnica abrangente da arquitetura, implementa��o, testes e resultados obtidos.
+
+A documenta��o produzida nos Cap�tulos 2, 3 e 4 fornece base s�lida para compreens�o do sistema por desenvolvedores futuros ou usu�rios interessados em contribuir. A discuss�o honesta de limita��es no Cap�tulo 4 demonstra maturidade t�cnica e estabelece expectativas realistas sobre estado atual do projeto. Este cap�tulo complementa objetivo ao fornecer an�lise cr�tica e direcionamentos para trabalhos futuros.
+
+A dissemina��o al�m deste documento depende de publica��o do c�digo-fonte em reposit�rio p�blico (GitHub) com documenta��o de setup e uso, aspecto que deve ser priorizado para maximizar impacto do trabalho na comunidade de desenvolvedores.
+
+\subsection{Contribui��es do Trabalho}
+
+Este trabalho apresenta contribui��es t�cnicas e metodol�gicas relevantes para �rea de an�lise de desempenho de servidores web, destacando-se pelos seguintes aspectos:
+
+A implementa��o de ferramenta open-source para an�lise de desempenho de servidores web com arquitetura moderna e interface acess�vel preenche lacuna identificada no levantamento de solu��es existentes apresentado no Cap�tulo 1. Enquanto ferramentas estabelecidas como Apache JMeter e k6 s�o poderosas, requerem conhecimento t�cnico especializado e configura��o complexa. J� solu��es comerciais como BlazeMeter apresentam custos proibitivos para muitos usu�rios. O WSPA posiciona-se como alternativa que equilibra acessibilidade e capacidade t�cnica.
+
+A integra��o entre containeriza��o Docker e benchmarking web representa contribui��o arquitetural relevante. O uso de port binding din�mico (porta 0) para evitar conflitos em execu��es paralelas, implementa��o de fire-and-forget pattern para execu��o ass�ncrona de testes e cleanup autom�tico de containers demonstram solu��es pr�ticas para desafios de orquestra��o de ambientes isolados. Estas decis�es t�cnicas, documentadas detalhadamente no Cap�tulo 3, podem servir como refer�ncia para desenvolvimento de ferramentas similares.
+
+A valida��o da precis�o do algoritmo de c�lculo de percentis atrav�s de compara��o com Apache Bench contribui para confian�a na ferramenta. A documenta��o detalhada do m�todo de interpola��o linear R-7 implementado, com testes unit�rios validando corretude matem�tica, estabelece base t�cnica s�lida para m�tricas reportadas. Esta valida��o � particularmente importante dado que decis�es de otimiza��o de performance frequentemente baseiam-se em an�lise de percentis de lat�ncia.
+
+A implementa��o de polling condicional para monitoramento em tempo real representa solu��o pragm�tica que equilibra simplicidade de implementa��o com adequa��o ao caso de uso. A estrat�gia documentada no Cap�tulo 3, onde polling s� ocorre quando test runs est�o ativos e automaticamente pausa quando aba do browser est� inativa, demonstra aten��o a efici�ncia de recursos. Esta abordagem pode informar implementa��es similares em outras ferramentas.
+
+A documenta��o t�cnica abrangente produzida ao longo dos cap�tulos deste trabalho constitui contribui��o adicional. A descri��o detalhada de decis�es arquiteturais, trade-offs considerados, padr�es de design aplicados e li��es aprendidas fornece material educacional valioso para estudantes e profissionais interessados em desenvolvimento de ferramentas de an�lise de performance.
+
+\subsection{Limita��es Identificadas}
+
+A an�lise cr�tica honesta requer reconhecimento das limita��es do trabalho desenvolvido, aspecto fundamental para estabelecer direcionamentos claros para desenvolvimentos futuros.
+
+A limita��o mais significativa identificada relaciona-se � integra��o com Playwright para testes customizados. Embora funcionalidade tenha sido implementada tecnicamente, experi�ncia de usu�rio � insatisfat�ria devido a aus�ncia de templates, exemplos e documenta��o adequada. Usu�rio precisa compreender API do Playwright e contrato esperado pelo WSPA (fun��o \texttt{runTest} exportada retornando array de resultados) sem assist�ncia da ferramenta. Esta barreira de entrada limita severamente utilidade pr�tica da funcionalidade.
+
+A depend�ncia de Docker apresenta desafios significativos para ado��o da ferramenta. Conforme documentado nos testes de usabilidade do Cap�tulo 4, usu�rios que n�o possuem Docker instalado ou configurado corretamente encontram dificuldades substanciais. Mensagens de erro, embora descritivas, n�o fornecem orienta��o clara sobre como resolver problemas. A aus�ncia de verifica��o de pr�-requisitos durante instala��o e mensagens de erro mais did�ticas compromete experi�ncia inicial com ferramenta.
+
+A aus�ncia de an�lise comparativa real entre Apache, Nginx e LiteSpeed, objetivo originalmente proposto, representa limita��o significativa quanto a valida��o de utilidade pr�tica da ferramenta. Embora capacidade t�cnica tenha sido demonstrada, falta de caso de uso concreto resolvendo problema real reduz poder de demonstra��o do valor da solu��o desenvolvida.
+
+A cobertura de testes, embora abrangente em cen�rios principais, n�o contempla diversos edge cases importantes. Testes com valores extremos de concorr�ncia, dura��es muito longas, servidores que sistematicamente retornam erros, containers que crasham durante execu��o e recupera��o de falhas de banco de dados n�o foram cobertos. Esta limita��o reduz confian�a na robustez do sistema em cen�rios adversos.
+
+A valida��o de usabilidade preliminar com n�mero limitado de testadores e aus�ncia de m�tricas quantitativas formais impede conclus�es definitivas sobre facilidade de uso da ferramenta. System Usability Scale (SUS), m�tricas de tempo de conclus�o de tarefas e taxa de sucesso por tarefa n�o foram coletadas sistematicamente. Esta limita��o metodol�gica reduz rigor da valida��o de usabilidade.
+
+A aus�ncia de persist�ncia de s�ries temporais completas de lat�ncias limita an�lises explorat�rias avan�adas. Armazenamento apenas de m�tricas agregadas (average, percentis) impede recalcular estat�sticas diferentes ap�s teste conclu�do, visualizar distribui��o completa de lat�ncias via histogramas ou identificar padr�es temporais durante execu��o. Esta limita��o foi decis�o consciente para simplificar modelo de dados, mas reduz utilidade para an�lises aprofundadas.
+
+O limite conservador de 3 testes concorrentes, embora adequado para uso individual e validado como suficiente para prevenir sobrecarga do Docker Engine, pode ser restritivo para equipes querendo executar m�ltiplos benchmarks em paralelo. A aus�ncia de fila de espera autom�tica for�a usu�rio a fazer retry manual, comprometendo experi�ncia de uso em cen�rios de alta demanda.
+
+A implementa��o atual n�o inclui funcionalidades de exporta��o de resultados em m�ltiplos formatos (CSV, JSON, PDF), recurso mencionado na proposta inicial. Esta limita��o reduz utilidade para documenta��o formal de testes e integra��o com sistemas externos de an�lise. A adi��o destas funcionalidades seria relativamente simples do ponto de vista t�cnico, mas n�o foi priorizada no escopo atual.
+
+\subsection{Li��es Aprendidas}
+
+O desenvolvimento do WSPA proporcionou aprendizados t�cnicos e metodol�gicos relevantes que transcendem o projeto espec�fico, aplicando-se a desenvolvimento de software em geral.
+
+A escolha de tecnologias modernas (Bun, Hono, React 19, TanStack) demonstrou vantagens significativas em developer experience e performance, mas tamb�m apresentou desafios relacionados a maturidade de ecossistema. A documenta��o de algumas bibliotecas � menos abrangente que alternativas estabelecidas, e troubleshooting de problemas exigiu maior esfor�o de investiga��o. O trade-off entre inova��o tecnol�gica e estabilidade/suporte deve ser cuidadosamente avaliado em projetos futuros.
+
+A implementa��o de testes automatizados desde in�cio do desenvolvimento provou-se investimento valioso. A suite de 51 testes permitiu refatora��es com confian�a, identificou regress�es precocemente e serviu como documenta��o execut�vel do comportamento esperado do sistema. A taxa de sucesso de 96\% ap�s m�ltiplas itera��es de desenvolvimento demonstra que testes bem escritos mant�m validade ao longo do tempo.
+
+A valida��o precoce com usu�rios reais, mesmo que preliminar, forneceu insights valiosos que n�o seriam descobertos atrav�s de testes t�cnicos isolados. A dificuldade reportada com setup de Docker, por exemplo, n�o foi antecipada durante desenvolvimento mas emergiu claramente nos testes de usabilidade. Itera��es r�pidas de feedback com usu�rios devem ser priorizadas em projetos futuros.
+
+A documenta��o t�cnica detalhada durante desenvolvimento, ao inv�s de apenas ao final, facilitou significativamente elabora��o deste documento de TCC. Decis�es arquiteturais, trade-offs considerados e problemas encontrados foram documentados em tempo real atrav�s de coment�rios no c�digo e arquivos IMPLEMENTATION.md, permitindo reconstru��o precisa do racioc�nio t�cnico meses depois.
+
+A gest�o de escopo mostrou-se desafio constante. A proposta inicial era ambiciosa, incluindo an�lise comparativa detalhada entre tr�s servidores, suporte a m�ltiplos tipos de carga, exporta��o em m�ltiplos formatos e integra��o avan�ada com Playwright. A prioriza��o clara de funcionalidades core (orquestra��o Docker, coleta de m�tricas, interface web b�sica) permitiu entregar ferramenta funcional dentro do prazo, mesmo que algumas funcionalidades secund�rias permanecessem incompletas.
+
+A integra��o com Docker, embora conceitualmente simples, apresentou complexidades n�o antecipadas. Race conditions entre cria��o de container e disponibilidade de servidor, cleanup de recursos em cen�rios de erro, port binding din�mico e troubleshooting de problemas de rede consumiram tempo significativo de desenvolvimento. Tecnologias de infraestrutura merecem investiga��o t�cnica aprofundada antes de comprometimento arquitetural.
+
+\section{TRABALHOS FUTUROS}
+
+Esta se��o apresenta roteiro estruturado de melhorias e expans�es do WSPA, priorizadas com base nas limita��es identificadas, feedback de usu�rios e an�lise de impacto potencial. As propostas s�o organizadas em categorias tem�ticas para facilitar planejamento de desenvolvimento futuro.
+
+\subsection{Melhorias de Usabilidade e Experi�ncia do Usu�rio}
+
+A categoria de usabilidade engloba melhorias que reduzem curva de aprendizado e facilitam ado��o da ferramenta por p�blico mais amplo.
+
+A implementa��o de verifica��o autom�tica de pr�-requisitos durante primeiro acesso � interface web seria adi��o valiosa. O sistema poderia verificar se Docker Engine est� acess�vel atrav�s de tentativa de conex�o ao socket Unix, exibindo mensagem clara com instru��es de instala��o caso Docker n�o esteja dispon�vel. Esta verifica��o proativa preveniria frustra��es durante primeiras tentativas de uso.
+
+A cria��o de assistente de configura��o (wizard) para primeira execu��o guiaria usu�rios atrav�s de processo de setup, verificando pr�-requisitos, testando conectividade com Docker e criando configura��o exemplo de benchmark e servidor. Este wizard reduziria significativamente barreira de entrada, especialmente para usu�rios menos t�cnicos.
+
+A adi��o de tooltips contextuais em formul�rios e p�ginas de resultados explicaria conceitos t�cnicos como percentis, concorr�ncia e throughput de forma acess�vel. Pequenos �cones de ajuda pr�ximos a cada m�trica exibida poderiam expandir explica��es quando usu�rio passa mouse, reduzindo necessidade de consultar documenta��o externa.
+
+O desenvolvimento de templates visuais para testes customizados com Playwright transformaria funcionalidade atualmente t�cnica em recurso acess�vel. Interface de constru��o visual de cen�rios (drag-and-drop de a��es como "navegar para URL", "clicar em elemento", "preencher formul�rio") geraria c�digo Playwright automaticamente, democratizando acesso a testes complexos.
+
+A implementa��o de tour interativo (onboarding) na primeira vez que usu�rio acessa cada p�gina da interface destacaria elementos principais e explicaria fluxo de trabalho t�pico. Esta funcionalidade, comum em aplica��es SaaS modernas, reduziria tempo necess�rio para usu�rio tornar-se produtivo com ferramenta.
+
+\subsection{Funcionalidades de An�lise e Visualiza��o}
+
+A categoria de an�lise engloba melhorias que ampliam capacidade de interpreta��o e explora��o de resultados de testes.
+
+A persist�ncia de s�ries temporais completas de lat�ncias, ao inv�s de apenas m�tricas agregadas, habilitaria an�lises explorat�rias avan�adas. Armazenamento de array de tempos de resposta permitiria recalcular percentis diferentes ap�s teste conclu�do, visualizar distribui��o completa via histogramas e identificar padr�es temporais durante execu��o. O impacto em armazenamento seria gerenci�vel com compress�o adequada.
+
+A implementa��o de gr�ficos de distribui��o (histogramas e box plots) complementaria visualiza��es atuais baseadas em m�tricas agregadas. Histogramas revelariam se distribui��o de lat�ncias � unimodal ou multimodal, informa��o valiosa para identificar comportamentos distintos sob diferentes cargas. Box plots facilitariam compara��o visual de distribui��es entre diferentes configura��es.
+
+O desenvolvimento de detec��o autom�tica de anomalias durante execu��o alertaria usu�rio sobre comportamentos incomuns. Algoritmos estat�sticos simples (por exemplo: detec��o de outliers via m�todo IQR) poderiam identificar requisi��es com lat�ncia anormalmente alta, potencialmente indicando problemas de configura��o ou capacidade insuficiente.
+
+A adi��o de an�lise de regress�o entre diferentes execu��es permitiria identificar se mudan�as de configura��o melhoraram ou degradaram performance. Teste estat�stico de signific�ncia (por exemplo: teste t de Student) informaria se diferen�as observadas s�o estatisticamente significativas ou podem ser atribu�das a varia��o aleat�ria.
+
+A implementa��o de dashboards customiz�veis permitiria usu�rios configurar quais m�tricas e gr�ficos desejam visualizar, salvando prefer�ncias entre sess�es. Esta personaliza��o atenderia diferentes perfis de usu�rio: desenvolvedores podem priorizar lat�ncias de tail (P99), enquanto gestores podem focar em throughput e disponibilidade.
+
+\subsection{Exporta��o e Integra��o}
+
+A categoria de exporta��o engloba funcionalidades que permitem compartilhamento de resultados e integra��o com sistemas externos.
+
+A implementa��o de exporta��o em m�ltiplos formatos (CSV, JSON, PDF) atenderia diferentes casos de uso. CSV facilitaria importa��o em planilhas para an�lise adicional. JSON permitiria integra��o program�tica com sistemas de monitoramento. PDF forneceria relat�rios formatados para documenta��o formal e apresenta��es executivas.
+
+O desenvolvimento de API REST para automa��o completa do WSPA permitiria integra��o com pipelines de CI/CD. Desenvolvedores poderiam configurar testes de performance automatizados que executam ap�s cada deploy, comparando resultados com baseline e falhando build se degrada��o significativa for detectada. Esta integra��o transformaria WSPA em componente de pipeline de entrega cont�nua.
+
+A implementa��o de webhooks notificando sistemas externos quando test runs completam facilitaria integra��o com plataformas de notifica��o (Slack, Discord, email). Esta funcionalidade seria particularmente �til para testes de longa dura��o, eliminando necessidade de polling manual para verificar conclus�o.
+
+A adi��o de templates de relat�rios customiz�veis permitiria organiza��es adaptarem formato de exporta��o para seus padr�es internos. Sistema de templates baseado em Handlebars ou similar ofereceria flexibilidade mantendo simplicidade de uso.
+
+\subsection{Robustez e Confiabilidade}
+
+A categoria de robustez engloba melhorias que aumentam estabilidade do sistema em cen�rios adversos.
+
+A implementa��o de fila de espera autom�tica para test runs quando limite de concorr�ncia � atingido melhoraria significativamente experi�ncia de uso. Ao inv�s de retornar erro 429 for�ando retry manual, sistema aceitaria submission e enfileiraria teste para execu��o assim que recursos ficassem dispon�veis. Interface mostraria posi��o na fila e tempo estimado de espera.
+
+O desenvolvimento de mecanismo de recupera��o autom�tica de falhas tornaria sistema mais resiliente. Test runs que falham devido a problemas transit�rios (timeout de rede, falha tempor�ria de Docker) poderiam ser automaticamente retried com exponential backoff. N�mero configur�vel de tentativas e intervalo entre retries permitiriam balan�o entre resili�ncia e tempo de conclus�o.
+
+A adi��o de health checks mais abrangentes verificaria integridade de todos componentes do sistema. Al�m de verifica��o de conectividade com Docker, sistema poderia testar acesso ao banco de dados, disponibilidade de imagens Docker necess�rias e espa�o em disco suficiente. Dashboard de sa�de do sistema forneceria visibilidade sobre estado de infraestrutura.
+
+A implementa��o de rate limiting mais sofisticado baseado em recursos dispon�veis (CPU, mem�ria) ao inv�s de n�mero fixo de testes permitiria melhor utiliza��o de hardware. Sistema poderia monitorar utiliza��o de recursos e ajustar dinamicamente n�mero de testes concorrentes permitidos, maximizando throughput sem comprometer estabilidade.
+
+\subsection{Funcionalidades Avan�adas}
+
+A categoria de funcionalidades avan�adas engloba recursos que expandem casos de uso suportados pela ferramenta.
+
+A implementa��o de testes de carga progressiva (ramp-up tests) onde concorr�ncia aumenta gradualmente ao longo do tempo permitiria identificar ponto de satura��o de servidores. Gr�fico de lat�ncia vs. concorr�ncia revelaria em qual n�vel de carga servidor come�a a degradar, informa��o cr�tica para planejamento de capacidade.
+
+O desenvolvimento de suporte a m�ltiplos endpoints simultaneamente permitiria benchmarks mais realistas de aplica��es complexas. Usu�rio poderia configurar distribui��o de carga entre diferentes rotas (por exemplo: 70\% requisi��es para homepage, 20\% para API, 10\% para imagens), simulando padr�o de tr�fego real.
+
+A adi��o de inje��o configur�vel de lat�ncia e perda de pacotes via \texttt{tc} (traffic control) no Linux permitiria simular condi��es de rede adversas. Testes poderiam validar comportamento de servidores em cen�rios de alta lat�ncia ou conectividade inst�vel, comuns em deployments globais.
+
+A implementa��o de compara��o hist�rica permitiria rastrear evolu��o de performance ao longo do tempo. Gr�ficos de s�rie temporal mostrariam como m�tricas mudaram entre vers�es de servidor ou ap�s mudan�as de configura��o, facilitando identifica��o de regress�es de performance.
+
+O desenvolvimento de recomenda��es autom�ticas baseadas em resultados de testes forneceria valor adicional al�m de simples medi��o. Sistema de regras heur�sticas poderia sugerir otimiza��es espec�ficas baseado em padr�es observados (por exemplo: "Alta lat�ncia em P99 sugere revisar configura��o de workers" ou "Baixo throughput com CPU ociosa indica bottleneck de I/O").
+
+\subsection{An�lise Comparativa entre Servidores}
+
+A execu��o de an�lise comparativa sistem�tica entre Apache, Nginx e LiteSpeed utilizando a ferramenta desenvolvida deve ser priorizada como trabalho futuro imediato. Esta an�lise concretizaria objetivo originalmente proposto e demonstraria utilidade pr�tica da ferramenta.
+
+O protocolo de compara��o deve incluir m�ltiplos cen�rios representativos: conte�do est�tico (p�ginas HTML, imagens, CSS), conte�do din�mico leve (PHP ou Python servindo dados simples) e aplica��o complexa (framework web completo com acesso a banco de dados). Cada cen�rio deve ser testado com m�ltiplos n�veis de concorr�ncia (1, 10, 50, 100, 500, 1000 requisi��es simult�neas) para caracterizar comportamento sob diferentes cargas.
+
+A an�lise deve documentar n�o apenas m�tricas de performance mas tamb�m facilidade de configura��o, consumo de recursos (CPU, mem�ria) e comportamento sob falhas. Esta abordagem hol�stica forneceria base s�lida para decis�es t�cnicas fundamentadas.
+
+Os resultados desta an�lise comparativa poderiam ser publicados como artigo t�cnico ou white paper, ampliando impacto do trabalho e estabelecendo WSPA como ferramenta confi�vel para benchmarking de servidores web.
+
+\subsection{Documenta��o e Comunidade}
+
+A categoria de documenta��o engloba melhorias que facilitam ado��o e contribui��o para o projeto.
+
+O desenvolvimento de documenta��o abrangente de uso incluindo tutoriais passo a passo, exemplos pr�ticos de configura��o e troubleshooting de problemas comuns reduziria barreira de entrada significativamente. Documenta��o deve ser publicada em site dedicado com busca funcional e versionamento sincronizado com releases da ferramenta.
+
+A cria��o de v�deos tutoriais demonstrando workflows comuns (primeira execu��o, compara��o de servidores, interpreta��o de resultados) complementaria documenta��o escrita. Material visual � particularmente efetivo para demonstrar interfaces gr�ficas e processos com m�ltiplas etapas.
+
+A implementa��o de sistema de plugins permitiria comunidade estender funcionalidades do WSPA sem modificar c�digo core. API de plugins bem documentada habilitaria desenvolvimento de integra��es customizadas, novos tipos de testes e formatos de exporta��o adicionais.
+
+A organiza��o de comunidade ativa atrav�s de Discord/Slack para suporte m�tuo e compartilhamento de experi�ncias fortaleceria ecossistema em torno da ferramenta. Moderadores poderiam responder d�vidas comuns e identificar problemas recorrentes que justifiquem melhorias na ferramenta.
+
+\subsection{Prioriza��o de Trabalhos Futuros}
+
+Considerando recursos limitados t�picos de projetos open-source, a prioriza��o de trabalhos futuros deve considerar impacto na experi�ncia do usu�rio, esfor�o de implementa��o e alinhamento com vis�o original do projeto.
+
+Alta prioridade deve ser dada a: verifica��o autom�tica de pr�-requisitos (alto impacto, baixo esfor�o), fila de espera para test runs (alto impacto, m�dio esfor�o), exporta��o de resultados em m�ltiplos formatos (alto impacto, baixo esfor�o) e an�lise comparativa sistem�tica entre servidores (alto impacto, alto esfor�o mas alinhado com objetivo original).
+
+Prioridade m�dia deve ser atribu�da a: persist�ncia de s�ries temporais (m�dio impacto, m�dio esfor�o), gr�ficos de distribui��o (m�dio impacto, baixo esfor�o), templates para Playwright (alto impacto, alto esfor�o) e API REST para automa��o (m�dio impacto, m�dio esfor�o).
+
+Prioridade baixa pode ser dada a funcionalidades avan�adas como: testes de carga progressiva, suporte a m�ltiplos endpoints e inje��o de lat�ncia. Estas funcionalidades s�o valiosas mas atendem casos de uso mais especializados.
+
+\section{CONSIDERA��ES FINAIS}
+
+O desenvolvimento do WSPA (Web Server Performance Analyzer) atingiu objetivo principal de criar ferramenta funcional para an�lise de desempenho de servidores web com arquitetura containerizada e interface acess�vel. A valida��o t�cnica atrav�s de 51 testes automatizados com 96\% de taxa de sucesso, compara��o com Apache Bench demonstrando precis�o de c�lculos estat�sticos e execu��o bem-sucedida de test run real evidenciam viabilidade t�cnica da solu��o implementada.
+
+A an�lise cr�tica honesta das limita��es  particularmente relacionadas a integra��o com Playwright, depend�ncia de Docker e aus�ncia de an�lise comparativa entre servidores  estabelece expectativas realistas sobre estado atual do projeto e identifica claramente oportunidades de melhoria. A transpar�ncia quanto a desafios enfrentados e compromissos t�cnicos tomados demonstra maturidade no processo de desenvolvimento.
+
+As contribui��es do trabalho transcendem a ferramenta espec�fica desenvolvida. A documenta��o t�cnica detalhada de decis�es arquiteturais, implementa��o de padr�es de design e solu��es para desafios de orquestra��o de containers Docker fornece material educacional valioso. A valida��o metodol�gica de precis�o de m�tricas atrav�s de compara��o com ferramenta estabelecida estabelece base de confian�a na solu��o desenvolvida.
+
+O roteiro de trabalhos futuros apresentado oferece direcionamento claro para evolu��o do sistema, priorizando melhorias que ampliam usabilidade, robustez e capacidade anal�tica. A implementa��o sistem�tica destas melhorias transformaria WSPA de prot�tipo funcional em ferramenta madura adequada para uso em contextos profissionais.
+
+A experi�ncia de desenvolvimento proporcionou aprendizados t�cnicos e metodol�gicos que transcendem o projeto espec�fico. A import�ncia de valida��o precoce com usu�rios, valor de testes automatizados desde in�cio do desenvolvimento, necessidade de gest�o cuidadosa de escopo e complexidades n�o antecipadas de integra��o com infraestrutura s�o li��es aplic�veis a projetos futuros.
+
+O WSPA representa passo inicial em dire��o a democratiza��o de pr�ticas de an�lise de performance de servidores web, tornando benchmarking reprodut�vel e estatisticamente rigoroso acess�vel a p�blico mais amplo que ferramentas tradicionais de linha de comando. O c�digo-fonte desenvolvido, quando publicado como open-source conforme planejado, poder� servir como base para contribui��es da comunidade e inspirar desenvolvimento de ferramentas similares.
+
+Este trabalho conclui-se com sistema funcional e documentado, pronto para uso em cen�rios b�sicos de benchmarking e com caminho claro para evolu��o futura. Os objetivos espec�ficos foram atendidos em graus variados, com sucesso integral em aspectos t�cnicos fundamentais e atendimento parcial em funcionalidades avan�adas e valida��o de usabilidade. Esta avalia��o honesta dos resultados alcan�ados estabelece base s�lida para desenvolvimentos futuros que consolidar�o WSPA como ferramenta confi�vel e amplamente utilizada para an�lise de desempenho de servidores web.

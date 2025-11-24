@@ -149,6 +149,17 @@ benchmarkRouter.delete("/:id", async (c) => {
       return c.json(formatErrorResponse(error), notFoundErrorCode);
     }
 
+    // Handle constraint violation (benchmark has test runs)
+    if (error instanceof Error && error.message.includes("Cannot delete benchmark")) {
+      return c.json(
+        {
+          error: "CONSTRAINT_VIOLATION",
+          message: error.message,
+        },
+        badRequestErrorCode
+      );
+    }
+
     return c.json(formatErrorResponse(error), internalErrorCode);
   }
 });

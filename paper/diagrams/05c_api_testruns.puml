@@ -1,0 +1,105 @@
+@startuml api_testruns
+!theme plain
+skinparam componentStyle rectangle
+skinparam rectangleBorderColor #FF9800
+skinparam rectangleBackgroundColor #FFF3E0
+
+title Endpoints da API REST - Recurso /test-runs
+
+rectangle "POST /test-runs" as POST_TR {
+  usecase "Criar e Iniciar Teste" as UC_POST
+}
+
+rectangle "GET /test-runs" as GET_TR_ALL {
+  usecase "Listar Test Runs\n(com filtros)" as UC_GET_ALL
+}
+
+rectangle "GET /test-runs/:id" as GET_TR_ID {
+  usecase "Obter Detalhes\ndo Test Run" as UC_GET_ID
+}
+
+rectangle "GET /test-runs/:id/metrics" as GET_TR_METRICS {
+  usecase "Obter Métricas\nAtuais/Finais" as UC_METRICS
+}
+
+rectangle "POST /test-runs/:id/cancel" as POST_TR_CANCEL {
+  usecase "Cancelar Teste\nem Execução" as UC_CANCEL
+}
+
+rectangle "GET /test-runs/compare" as GET_TR_COMPARE {
+  usecase "Comparar Múltiplos\nTestes" as UC_COMPARE
+}
+
+note right of POST_TR
+  **Request Body:**
+  {
+    "benchmarkId": "...",
+    "serverId": "..."
+  }
+
+  **Response:** 201 Created
+  **Errors:**
+  - 400 (configs inválidas)
+  - 429 (limite de 3 atingido)
+  - 500
+end note
+
+note right of GET_TR_ALL
+  **Query Params:**
+  ?benchmarkId=...
+  &serverId=...
+  &status=RUNNING
+
+  **Response:** 200 OK
+  Array de TestRun
+end note
+
+note right of GET_TR_ID
+  **Response:** 200 OK
+  TestRun completo
+
+  **Errors:** 404, 500
+end note
+
+note right of GET_TR_METRICS
+  **Endpoint de Polling**
+  Dashboard consulta a cada 2s
+
+  **Response (RUNNING):**
+  Métricas parciais +
+  elapsedTime +
+  estimatedCompletion
+
+  **Response (COMPLETED):**
+  PerformanceMetrics completo
+end note
+
+note right of POST_TR_CANCEL
+  **Response:** 200 OK
+  TestRun com status=CANCELLED
+
+  **Errors:**
+  - 400 (já finalizado)
+  - 404, 500
+
+  **Ação:** Para contêiner
+  e persiste métricas parciais
+end note
+
+note right of GET_TR_COMPARE
+  **Query Params:**
+  ?testRunIds[]=id1
+  &testRunIds[]=id2
+  &testRunIds[]=id3
+
+  **Response:** 200 OK
+  {
+    "runs": [...],
+    "comparison": {
+      "avgResponseTime": {...},
+      "throughput": {...}
+    }
+  }
+end note
+
+@enduml

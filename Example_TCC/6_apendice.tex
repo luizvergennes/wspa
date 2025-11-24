@@ -1,0 +1,666 @@
+\cleardoublepage
+\chapter{APÊNDICE}
+\label{cap:appendice}
+
+\section{Apêndice A1 - expansão de casos de uso aplicativo para visitantes}
+
+\noindent
+Caso de uso UC01 referente a configuração de idioma.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC01 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC01}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC01} & \textbf{Configuração de idioma} \\
+        \hline
+        Pré-condições & Dispositivo ligado \\
+        \hline
+        Pós-condições & Alteração do idioma na interface do aplicativo do usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a interface no idioma atual do dispositivo;
+            \item O usuário altera o idioma nas configurações nativas do dispositivo;
+            \item O aplicativo altera o idioma da interface para o idioma atual.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica \\
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC02 referente a criação de conta.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC02 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC02}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC02} & \textbf{Criar conta} \\
+        \hline
+        Pré-condições & Usuário não autenticado e não possuir conta \\
+        \hline
+        Pós-condições & Aplicativo criar uma conta para o usuário no banco de dados \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de login;
+            \item O usuário clica sobre "Ainda não tem conta?";
+            \item O aplicativo apresenta a tela de criação de contas;
+            \item O usuário informa os dados necessários;
+            \item O usuário envia os dados para o aplicativo;
+            \item O aplicativo cria a conta no banco de dados;
+            \item O aplicativo volta a tela de login.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & 7A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao usuário que os dados estão inválidos.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC03 referente a autenticação.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC03 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC03}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC03} & \textbf{Realizar autenticação} \\
+        \hline
+        Pré-condições & Usuário não autenticado \\
+        \hline
+        Pós-condições & Usuário autenticado no aplicativo \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de login;
+            \item O usuário informa suas credenciais;
+            \item O usuário submete ao login;
+            \item O aplicativo valida os dados;
+            \item O aplicativo apresenta a tela inicial.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & 4A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao usuário que os dados estão inválidos.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC04 referente a escolher um dos \textit{tours}.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC04 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC04}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC04} & \textbf{Escolhe um dos \textit{tour}} \\
+        \hline
+        Pré-condições & Dispositivo conectado a internet \\
+        \hline
+        Pós-condições & Usuário iniciar um \textit{tour} no aplicativo \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela principal;
+            \item O usuário clica sobre o botão "Iniciar";
+            \item O usuário seleciona um dos tipos de \textit{tour} cadastrados pelo museu;
+            \item O aplicativo inicia um \textit{tour}.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica\\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC05 referente a escutar sobre a obra quando se aproximar de um ponto de interesse.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC05 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC05} 
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC05} & \textbf{Escuta sobre a obra} \\
+        \hline
+        Pré-condições & Aplicativo e com \textit{tour} iniciado \\
+        \hline
+        Pós-condições & Guia comenta sobre a obra em que o usuário se aproxima \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de \textit{tour};
+            \item O usuário se aproxima de um ponto de interesse;
+            \item O aplicativo começa a falar sobre a obra.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de \textit{tour};
+            \item O usuário se aproxima de um ponto de interesse;
+            \item O aplicativo mostra um quiz.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica\\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC06 referente a responder quizzes.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC06 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC06}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC06} & \textbf{Responder quizzes} \\
+        \hline
+        Pré-condições & Usuário responde um quiz \\
+        \hline
+        Pós-condições & Aplicativo validar as respostas do quizz respondido pelo usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O usuário se aproxima de um ponto de interesse;
+            \item O aplicativo mostra uma tela para responder o quiz;
+            \item O usuário responde as perguntas;
+            \item O aplicativo mostra o seu desempenho.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC07 referente à adicionar obras aos favoritos.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC07 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC07}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC07} & \textbf{Favoritar obras} \\
+        \hline
+        Pré-condições & Usuário autenticado no aplicativo \\
+        \hline
+        Pós-condições & Aplicativo adiciona a obra aos favoritos do usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de apresentação de obra;
+            \item O usuário clica sobre o ícone de coração;
+            \item O aplicativo apresenta uma mensagem de sucesso.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & 
+        \begin{enumerate}
+        
+            \item O aplicativo apresenta a tela de apresentação de obra;
+            \item O usuário clica sobre o ícone de coração;
+            \item O aplicativo indica que a obra já foi favoritada anteriormente.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica\\
+        \hline
+\end{longtable}
+
+\newpage
+\noindent
+Caso de uso UC08 referente ao controle de áudio.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC08 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC08}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC08} & \textbf{Controle de áudio} \\
+        \hline
+        Pré-condições & Usuário autenticado no aplicativo \\
+        \hline
+        Pós-condições & Alterar velocidade, pausar ou resumir áudio do aplicativo usado pelo usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de \textit{tour};
+            \item O usuário faz o controle do áudio pela parte inferior da página;
+            \item O aplicativo realiza a alteração.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC09 referente ao recebimento de emblemas.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC09 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC09}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC09} & \textbf{Receber emblemas} \\
+        \hline
+        Pré-condições & Usuário ter finalizado um quizz \\
+        \hline
+        Pós-condições & Aplicativo armazena o emblema na conta do usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O usuário responde ao quizz em questão;
+            \item O aplicativo informa ao usuário o emblema que ele obteve com base na sua pontuação;
+            \item O usuário obtém o emblema para sua conta.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC010 referente a consulta de desempenho em \textit{quizzes}.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC10 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC010}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC010} & \textbf{Consultar desempenho de quizzes} \\
+        \hline
+        Pré-condições & Usuário ter finalizado um quizz \\
+        \hline
+        Pós-condições & Usuário consulta o desempenho de quizzes já respondidos \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O usuário seleciona o menu superior;
+            \item O usuário seleciona a opção de "Meu Perfil";
+            \item O aplicativo mostra a tela do perfil com pontação geral em quizzes;
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC11 referente ao compartilhamento de emblema.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+    % \caption{Expansão do caso de uso UC11 do aplicativo de visitante}
+    % \label{tab:Aplicativo/ExpansaoCasoDeUsoUC11} 
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+        \textbf{UC11} & \textbf{Compartilhar emblema} \\
+        \hline
+        Pré-condições & Usuário autenticado e ter finalizado um quizz \\
+        \hline
+        Pós-condições & Usuário compartilha o emblema de algum quizz já respondido \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O usuário seleciona "Meu Perfil";
+            \item O usuário seleciona "Emblemas";
+            \item O usuário seleciona a opção de "Compartilhar";
+            \item O usuário compartilha em uma rede social, ou salva a imagem;
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}
+
+\noindent
+Caso de uso UC12 referente à consulta de obras favoritas.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+    % \caption{Expansão do caso de uso UC12 do aplicativo de visitante}
+    % \label{tab:Aplicativo/ExpansaoCasoDeUsoUC12}
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+            \textbf{UC12} & \textbf{Consultar favoritos} \\
+            \hline
+            Pré-condições & Usuário autenticado \\
+            \hline
+            Pós-condições & Usuário visualiza suas obras favoritas \\
+            \hline
+            Atores & Usuário \\
+            \hline
+            Fluxo Principal & 
+            \begin{enumerate}
+                \item O usuário seleciona o menu superior;
+                \item O usuário seleciona a opção de "Meu Perfil"
+                \item O aplicativo mostra a tela de Meu Perfil;
+                \item O usuário clica sobre "Favoritos";
+                \item O aplicativo mostra a tela de favoritos.
+            \end{enumerate}
+            \\
+            \hline
+            Fluxo Alternativo & Não se aplica
+            \\
+            \hline
+            Fluxo de exceção & Não se aplica \\
+            \hline
+\end{longtable} 
+
+\noindent
+Caso de uso UC13 referente ao gerenciamento de dados pessoais.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC13 do aplicativo de visitante}
+% \label{tab:Aplicativo/ExpansaoCasoDeUsoUC16}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC13} & \textbf{Gerencia conta} \\
+        \hline
+        Pré-condições & Usuário autenticado no aplicativo \\
+        \hline
+        Pós-condições & Aplicativo altera os dados pessoais do usuário \\
+        \hline
+        Atores & Usuário \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de perfil;
+            \item O usuário seleciona a opção de "Editar Perfil";
+            \item O usuário altera uma ou mais informações e salva;
+            \item O Aplicativo altera os dados no banco de dados.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica
+        \\
+        \hline
+        Fluxo de exceção & 5A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao usuário que um ou mais dados estão inválidos e apresenta o motivo.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+\section{Apêndice A2 - expansão de casos de uso aplicativo para visitantes}
+
+Caso de uso UC01 referente a criação de contas.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |}
+% \caption{Expansão do caso de uso UC01 do aplicativo administrativo}
+% \label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC01} 
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC01} & \textbf{Adiciona administrador} \\
+        \hline
+        Pré-condições & Administrador conectado à internet e autenticado com conta de administrador \\
+        \hline
+        Pós-condições & Aplicativo armazena a conta administradora criada \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela principal;
+            \item O administrador abre o menu;
+            \item O administrador clica sobre "Administradores";
+            \item O aplicativo mostra a página de Administradores;
+            \item O administrador clica sobre ícone "+";
+            \item O aplicativo mostra a página de criação de administrador;
+            \item O administrador preenche os dados de e-mail e senha;
+            \item O administrador clica em "Salvar";
+            \item O aplicativo mostra ao administrador uma mensagem de "Sucesso".
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.
+        \\
+        \hline
+        Fluxo de exceção & 9A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao administrador que os dados estão inválidos e apresenta o motivo.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+Casos de uso UC02 referente a autenticação.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+\caption{Expansão do caso de uso UC02 do aplicativo administrativo}
+\label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC02}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC02} & \textbf{Realiza autenticação} \\
+        \hline
+        Pré-condições & Administrador conectado à internet \\
+        \hline
+        Pós-condições & Administrador autenticado no aplicativo \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de login;
+            \item O administrador digita o e-mail e senha;
+            \item O administrador clica sobre "Entrar";
+            \item O aplicativo valida os dados;
+            \item O aplicativo apresenta a tela principal;
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.
+        \\
+        \hline
+        Fluxo de exceção & 4A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao administrador que os dados estão inválidos.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+Casos de uso UC03 referente à criação de \textit{tour}.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC03 do aplicativo administrativo}
+% \label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC04}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC03} & \textbf{Criação de \protect\textit{tours}} \\
+        \hline
+        Pré-condições & Administrador conectado à internet e autenticado\\
+        \hline
+        Pós-condições & Aplicativo armazena o novo \textit{tour} \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de principal;
+            \item O administrador seleciona a opção de \textit{Tours};
+            \item O aplicativo apresenta a tela de \textit{Tours};
+            \item O administrador seleciona o ícone de "+";
+            \item O aplicativo mostra a tela de novo \textit{tour};
+            \item O administrador digita os dados necessários;
+            \item O administrador clica em "Salvar";
+            \item O aplicativo informa ao administrador que o \textit{tour} foi cadastrado com sucesso.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.
+        \\
+        \hline
+        Fluxo de exceção & 9A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao administrador que os dados estão inválidos e apresenta o motivo.
+        \end{enumerate}\\
+        \hline
+\end{longtable} 
+
+Casos de uso UC04 referente ao cadastro de pontos de interesse.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC04 do aplicativo administrativo}
+% \label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC05}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC04} & \textbf{Cadastro de pontos de interesse} \\
+        \hline
+        Pré-condições & Administrador conectado à internet e autenticado\\
+        \hline
+        Pós-condições & Aplicativo armazena o novo ponto de interesse \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela principal;
+            \item O administrador clica sobre "beacon";
+            \item O aplicativo mostra a página de beacons cadastrados;
+            \item O administrador seleciona o ícone de "+";
+            \item O aplicativo mostra a página de cadastro de beacon;
+            \item O administrador preenche os dados necessários;
+            \item O administrador seleciona "Salvar";
+            \item O aplicativo informa ao administrador uma mensagem de sucesso.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.
+        \\
+        \hline
+        Fluxo de exceção & 9A. Dado inválido: 
+        \begin{enumerate}
+            \item O aplicativo informa ao administrador que os dados estão inválidos e apresenta o motivo.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+Casos de uso UC05 referente a criação de falas.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC05 do aplicativo administrativo}
+% \label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC06}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC05} & \textbf{Cadastro de falas} \\
+        \hline
+        Pré-condições & Administrador conectado à internet e autenticado\\
+        \hline
+        Pós-condições & Aplicativo armazena uma fala a um ponto de interesse \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de principal;
+            \item O administrador abre o menu;
+            \item O administrador seleciona a opção de "peças de museu";
+            \item O aplicativo mostra a página de peças cadastradas;
+            \item O administrador seleciona o ícone de "+";
+            \item O aplicativo mostra a página de criação de fala;
+            \item O administrador preenche os dados necessários;
+            \item O administrador seleciona "Salvar";
+            \item O aplicativo informa ao administrador uma mensagem de sucesso.
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.
+        \\
+        \hline
+        Fluxo de exceção & 9A. Dado inválido: 
+        \begin{enumerate}
+            \item O painel informa ao administrador que os dados estão inválidos e apresenta o motivo.
+        \end{enumerate}\\
+        \hline
+\end{longtable}
+
+Casos de uso UC06 referente à criação de quizzes.
+
+\begin{longtable}{| p{.20\textwidth} | p{.80\textwidth} |} 
+% \caption{Expansão do caso de uso UC08 do aplicativo administrativo}
+% \label{tab:SistemaAdministrativo/ExpansaoCasoDeUsoUC08}
+\hline
+\rowcolor[HTML]{C0C0C0}
+        \textbf{UC06} & \textbf{Criar quizzes} \\
+        \hline
+        Pré-condições & Administrador conectado à internet e autenticado\\
+        \hline
+        Pós-condições & Aplicativo armazena o novo quizz  \\
+        \hline
+        Atores & Administrador \\
+        \hline
+        Fluxo Principal & 
+        \begin{enumerate}
+            \item O aplicativo apresenta a tela de principal;
+            \item O administrador seleciona a opção de \textit{quizzes};
+            \item O aplicativo apresenta a tela de \textit{quizzes} cadastrados;
+            \item O administrador seleciona o ícone de "+";
+            \item O aplicativo mostra a tela de configuração do quiz;
+            \item O administrador preenche os dados de um quizz;
+            \item O administrador clica sobre "Salvar";
+            \item O aplicativo mostra a mensagem de "Sucesso".
+        \end{enumerate}
+        \\
+        \hline
+        Fluxo Alternativo & Não se aplica.\\
+        \hline
+        Fluxo de exceção & Não se aplica \\
+        \hline
+\end{longtable}

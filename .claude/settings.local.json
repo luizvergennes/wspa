@@ -9,7 +9,11 @@
       "Bash(bun add:*)",
       "Bash(bun db:generate:*)",
       "Bash(bun db:push:*)",
-      "Bash(bunx prisma migrate:*)"
+      "Bash(bunx prisma migrate:*)",
+      "Bash(.specify/scripts/bash/create-new-feature.sh:*)",
+      "WebSearch",
+      "Bash(cat:*)",
+      "Bash(tree:*)"
     ],
     "deny": [],
     "ask": []
